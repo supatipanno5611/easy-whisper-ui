@@ -1,0 +1,63 @@
+# Easy Whisper
+
+통화 녹음을 노트북에서 받아쓰고, 찾아보고, 들으면서 읽는 Windows용 앱.
+받아쓰기는 [whisper.cpp](https://github.com/ggml-org/whisper.cpp)가 기기 안에서 처리하며 음성은 밖으로 나가지 않는다.
+
+## 지금 되는 것
+
+- 음성 파일 추가 (버튼 또는 창에 끌어다 놓기). 형식은 ffmpeg가 읽을 수 있으면 무엇이든 된다.
+- `통화 녹음 [이름]_YYMMDD_HHmmss` 파일명에서 상대방과 통화 시각을 읽는다.
+- 같은 파일은 내용 해시로 알아보고 다시 넣지 않는다.
+- 한 번에 한 파일씩 백그라운드에서 받아쓴다. 5분 단위로 진행 지점을 저장하므로
+  멈추거나 앱을 꺼도 그 지점부터 이어간다.
+- 받아쓴 구간이 생기는 대로 화면에 나타난다. 행을 누르면 그 시각부터 재생한다.
+- 통화 내용 전체 검색. 결과를 누르면 해당 통화의 그 행으로 간다.
+- 보관용 Opus(모노 24kbps, 시간당 약 11MB) 변환.
+
+## 준비물
+
+1. **ffmpeg** — `winget install Gyan.FFmpeg` 로 설치하거나, `ffmpeg.exe` 를 앱 실행 파일 옆에 두거나,
+   앱의 설정에서 위치를 지정한다.
+2. **모델 파일** — [ggml-large-v3-turbo-q5_0.bin](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin)
+   (약 550MB)을 내려받아 앱의 설정에서 지정한다.
+
+## 설치 파일
+
+`main` 에 올라갈 때마다 GitHub Actions가 Windows 설치 파일을 만든다.
+저장소의 Actions 탭 → 가장 최근 "Windows build" → Artifacts 에서 받는다.
+
+## 직접 빌드
+
+Rust, CMake, LLVM(libclang), Visual Studio C++ 빌드 도구, Node.js가 필요하다.
+
+```bash
+cd src-tauri
+npx @tauri-apps/cli@2 build
+```
+
+GUI 없이 핵심 로직만 돌려 볼 수도 있다. 이 노트북에서 속도가 얼마나 나오는지 잴 때 쓴다.
+
+```bash
+cargo run --release -p ewu -- 모델.bin 음성파일 [언어=auto] [DB경로=ewu.db]
+```
+
+`EWU_THREADS` 환경 변수로 스레드 수를 바꿀 수 있다.
+
+## 구성
+
+| 위치 | 내용 |
+|---|---|
+| `crates/core` | ffmpeg 호출, 받아쓰기, SQLite 저장과 검색, 처리 흐름 |
+| `crates/cli` | 핵심 로직을 명령줄에서 돌리는 도구 |
+| `src-tauri` | Tauri 앱 (명령, 설정, 받아쓰기 스레드) |
+| `ui` | 화면 (빌드 도구 없는 HTML/CSS/JS) |
+
+앱의 자료(DB, 보관 음성, 설정)는 `%APPDATA%\com.easywhisperui.app` 에 있다.
+
+## 앞으로
+
+1. 동기화 재생 다듬기: 따라가기 끄기, 빈 구간 건너뛰기, 단축키, 재생 속도
+2. 처리 중 절전 방지, 전원 연결 시에만 처리
+3. SD 카드에서 가져오기: 새 파일 감지, 복사 검증, SD에서 삭제
+4. 상대방·날짜별 보관함
+5. Google Drive 폴더로 올리기, DB 백업, 행 텍스트 수정

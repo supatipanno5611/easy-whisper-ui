@@ -1,0 +1,12 @@
+[package]
+name = "ewu-core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+blake3 = "1.8.9"
+chrono = "0.4.46"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.21"
+whisper-rs = "0.16.0"
