@@ -1,8 +1,22 @@
 //! SQLite 저장소: 녹음, 구간, 전문 검색.
+//!
+//! 기능별 쿼리는 하위 모듈에 나눠 둔다:
+//! `notes`(북마크·태그), `edit`(행 수정·단어 사전·찾아 바꾸기),
+//! `find`(필터 검색·맥락), `stats`(상대방·일별 집계).
+
+mod edit;
+mod find;
+mod notes;
+mod stats;
 
 use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, params};
+
+pub use edit::{DictEntry, DictPreview, DictPreviewItem, ReplacePreview, ReplaceSample};
+pub use find::{RecordingFilter, SearchGroup, SearchMatch, SearchQuery, SearchResults};
+pub use notes::{Bookmark, TagCount};
+pub use stats::{ContactStat, DayCount};
 
 use crate::error::{Error, Result};
 
@@ -32,7 +46,24 @@ pub struct Segment {
     pub recording_id: i64,
     pub start_ms: i64,
     pub end_ms: i64,
+    /// 지금 보이는 글(고쳤으면 고친 글). 검색은 이 글을 기준으로 한다.
     pub text: String,
+    /// 고치기 전 받아쓴 원문. 고친 적이 없으면 None.
+    pub original_text: Option<String>,
+    /// 토큰 확률 평균(0~1). 이 기능 전에 받아쓴 행은 None.
+    pub confidence: Option<f64>,
+    /// "me" | "other". 스테레오 원본에서만 추정한다. 모르면 None.
+    pub speaker: Option<String>,
+}
+
+/// 새로 저장할 구간.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct NewSegment {
+    pub start_ms: i64,
+    pub end_ms: i64,
+    pub text: String,
+    pub confidence: Option<f64>,
+    pub speaker: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -97,6 +128,58 @@ CREATE TRIGGER segments_au AFTER UPDATE OF text ON segments BEGIN
 END;
 ";
 
+/// v2: 행 수정·확신도·화자, 북마크, 태그, 단어 사전, 설정값.
+/// 기존 테이블은 ALTER로만 늘려 이미 받아쓴 내용을 그대로 둔다.
+const SCHEMA_V2: &str = "
+ALTER TABLE segments ADD COLUMN original_text TEXT;
+ALTER TABLE segments ADD COLUMN confidence REAL;
+ALTER TABLE segments ADD COLUMN speaker TEXT;
+CREATE TABLE bookmarks (
+    id           INTEGER PRIMARY KEY,
+    recording_id INTEGER NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+    at_ms        INTEGER NOT NULL,
+    note         TEXT NOT NULL DEFAULT '',
+    created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX bookmarks_by_recording ON bookmarks(recording_id, at_ms);
+CREATE TABLE tags (
+    id   INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE
+);
+CREATE TABLE recording_tags (
+    recording_id INTEGER NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+    tag_id       INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+    PRIMARY KEY (recording_id, tag_id)
+) WITHOUT ROWID;
+CREATE INDEX recording_tags_by_tag ON recording_tags(tag_id);
+CREATE TABLE dictionary (
+    id         INTEGER PRIMARY KEY,
+    wrong_text TEXT NOT NULL UNIQUE,
+    right_text TEXT NOT NULL
+);
+CREATE TABLE meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+";
+
+const SEGMENT_COLS: &str =
+    "id, recording_id, start_ms, end_ms, text, original_text, confidence, speaker";
+
+fn segment_from_row(r: &rusqlite::Row) -> rusqlite::Result<Segment> {
+    Ok(Segment {
+        id: r.get(0)?,
+        recording_id: r.get(1)?,
+        start_ms: r.get(2)?,
+        end_ms: r.get(3)?,
+        text: r.get(4)?,
+        original_text: r.get(5)?,
+        confidence: r.get(6)?,
+        speaker: r.get(7)?,
+    })
+}
+
 const RECORDING_COLS: &str = "id, hash, source_path, file_name, contact, recorded_at, \
      duration_ms, audio_path, status, progress_ms, language, error";
 
@@ -133,7 +216,37 @@ impl Db {
         if version < 1 {
             conn.execute_batch(&format!("BEGIN; {SCHEMA_V1} PRAGMA user_version = 1; COMMIT;"))?;
         }
+        if version < 2 {
+            conn.execute_batch(&format!("BEGIN; {SCHEMA_V2} PRAGMA user_version = 2; COMMIT;"))?;
+        }
         Ok(Self { conn })
+    }
+
+    pub(crate) fn meta(&self, key: &str) -> Result<Option<String>> {
+        Ok(self
+            .conn
+            .query_row("SELECT value FROM meta WHERE key = ?1", [key], |r| r.get(0))
+            .optional()?)
+    }
+
+    pub(crate) fn set_meta(&self, key: &str, value: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO meta (key, value) VALUES (?1, ?2)
+             ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            params![key, value],
+        )?;
+        Ok(())
+    }
+
+    pub fn segment(&self, id: i64) -> Result<Segment> {
+        self.conn
+            .query_row(
+                &format!("SELECT {SEGMENT_COLS} FROM segments WHERE id = ?1"),
+                [id],
+                segment_from_row,
+            )
+            .optional()?
+            .ok_or(Error::SegmentNotFound(id))
     }
 
     /// 같은 내용(해시)의 파일이 이미 있으면 그 id를 돌려준다. 두 번째 값은 새로 넣었는지 여부.
@@ -186,44 +299,81 @@ impl Db {
     }
 
     pub fn segments(&self, recording_id: i64) -> Result<Vec<Segment>> {
-        let mut stmt = self.conn.prepare(
-            "SELECT id, recording_id, start_ms, end_ms, text FROM segments
-             WHERE recording_id = ?1 ORDER BY start_ms, id",
-        )?;
-        let rows = stmt.query_map([recording_id], |r| {
-            Ok(Segment {
-                id: r.get(0)?,
-                recording_id: r.get(1)?,
-                start_ms: r.get(2)?,
-                end_ms: r.get(3)?,
-                text: r.get(4)?,
-            })
-        })?;
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT {SEGMENT_COLS} FROM segments
+             WHERE recording_id = ?1 ORDER BY start_ms, id"
+        ))?;
+        let rows = stmt.query_map([recording_id], segment_from_row)?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// 구간 추가와 진행 지점 갱신을 한 트랜잭션으로 묶는다.
-    /// 중간에 꺼져도 "구간은 들어갔는데 진행 지점은 그대로"인 상태가 생기지 않는다.
+    /// 글과 시각만 있는 구간을 더한다. [`Db::append_new_segments`] 참고.
     pub fn append_segments(
         &mut self,
         recording_id: i64,
         segments: &[(i64, i64, String)],
         progress_ms: i64,
     ) -> Result<Vec<Segment>> {
+        let segments: Vec<NewSegment> = segments
+            .iter()
+            .map(|(start_ms, end_ms, text)| NewSegment {
+                start_ms: *start_ms,
+                end_ms: *end_ms,
+                text: text.clone(),
+                ..Default::default()
+            })
+            .collect();
+        self.append_new_segments(recording_id, &segments, progress_ms)
+    }
+
+    /// 구간 추가와 진행 지점 갱신을 한 트랜잭션으로 묶는다.
+    /// 중간에 꺼져도 "구간은 들어갔는데 진행 지점은 그대로"인 상태가 생기지 않는다.
+    ///
+    /// 단어 사전 자동 적용이 켜져 있으면 사전대로 고친 글을 저장하고
+    /// 받아쓴 그대로의 글은 `original_text` 에 남긴다.
+    pub fn append_new_segments(
+        &mut self,
+        recording_id: i64,
+        segments: &[NewSegment],
+        progress_ms: i64,
+    ) -> Result<Vec<Segment>> {
+        let dict = if self.dict_auto_apply()? {
+            self.dictionary()?
+        } else {
+            Vec::new()
+        };
         let tx = self.conn.transaction()?;
         let mut stored = Vec::with_capacity(segments.len());
         {
             let mut insert = tx.prepare(
-                "INSERT INTO segments (recording_id, start_ms, end_ms, text) VALUES (?1, ?2, ?3, ?4)",
+                "INSERT INTO segments
+                   (recording_id, start_ms, end_ms, text, original_text, confidence, speaker)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             )?;
-            for (start_ms, end_ms, text) in segments {
-                insert.execute(params![recording_id, start_ms, end_ms, text])?;
+            for s in segments {
+                let fixed = edit::apply_dictionary(&dict, &s.text);
+                let (text, original_text) = match fixed {
+                    Some(fixed) => (fixed, Some(s.text.clone())),
+                    None => (s.text.clone(), None),
+                };
+                insert.execute(params![
+                    recording_id,
+                    s.start_ms,
+                    s.end_ms,
+                    text,
+                    original_text,
+                    s.confidence,
+                    s.speaker
+                ])?;
                 stored.push(Segment {
                     id: tx.last_insert_rowid(),
                     recording_id,
-                    start_ms: *start_ms,
-                    end_ms: *end_ms,
-                    text: text.clone(),
+                    start_ms: s.start_ms,
+                    end_ms: s.end_ms,
+                    text,
+                    original_text,
+                    confidence: s.confidence,
+                    speaker: s.speaker.clone(),
                 });
             }
         }
@@ -279,6 +429,7 @@ impl Db {
             return Ok(Vec::new());
         }
         const SELECT: &str = "SELECT s.id, s.recording_id, s.start_ms, s.end_ms, s.text,
+                    s.original_text, s.confidence, s.speaker,
                     r.file_name, r.contact, r.recorded_at
              FROM segments s JOIN recordings r ON r.id = s.recording_id";
         const ORDER: &str = "ORDER BY coalesce(r.recorded_at, r.created_at) DESC, s.start_ms LIMIT ?2";
@@ -301,16 +452,10 @@ impl Db {
         let mut stmt = self.conn.prepare(&sql)?;
         let rows = stmt.query_map(params![arg, limit], |r| {
             Ok(SearchHit {
-                segment: Segment {
-                    id: r.get(0)?,
-                    recording_id: r.get(1)?,
-                    start_ms: r.get(2)?,
-                    end_ms: r.get(3)?,
-                    text: r.get(4)?,
-                },
-                file_name: r.get(5)?,
-                contact: r.get(6)?,
-                recorded_at: r.get(7)?,
+                segment: segment_from_row(r)?,
+                file_name: r.get(8)?,
+                contact: r.get(9)?,
+                recorded_at: r.get(10)?,
             })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -321,7 +466,7 @@ impl Db {
 mod tests {
     use super::*;
 
-    fn sample(hash: &str) -> NewRecording {
+    pub(crate) fn sample(hash: &str) -> NewRecording {
         NewRecording {
             hash: hash.into(),
             source_path: "/x/a.m4a".into(),
@@ -386,6 +531,47 @@ mod tests {
             db.set_status(id, "done", None).unwrap();
         }
         assert_eq!(db.next_pending().unwrap(), None);
+    }
+
+    #[test]
+    fn v1_database_is_migrated_without_losing_rows() {
+        let path = std::env::temp_dir().join(format!(
+            "ewu-migrate-{}-{}.db",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(&format!("BEGIN; {SCHEMA_V1} PRAGMA user_version = 1; COMMIT;"))
+                .unwrap();
+            conn.execute_batch(
+                "INSERT INTO recordings (hash, source_path, file_name, duration_ms)
+                   VALUES ('h', '/a.m4a', 'a.m4a', 1000);
+                 INSERT INTO segments (recording_id, start_ms, end_ms, text)
+                   VALUES (1, 0, 1000, '예전에 받아쓴 회의실 이야기');",
+            )
+            .unwrap();
+        }
+        {
+            let db = Db::open(&path).unwrap();
+            let segs = db.segments(1).unwrap();
+            assert_eq!(segs.len(), 1);
+            assert_eq!(segs[0].text, "예전에 받아쓴 회의실 이야기");
+            assert_eq!(segs[0].confidence, None);
+            assert_eq!(segs[0].original_text, None);
+            assert_eq!(db.search("회의실", 10).unwrap().len(), 1);
+            db.attach_tag(1, "업무").unwrap();
+        }
+        // 다시 열어도 마이그레이션을 되풀이하지 않는다.
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.tags_for(1).unwrap(), vec!["업무".to_string()]);
+        drop(db);
+        for suffix in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
+        }
     }
 
     #[test]

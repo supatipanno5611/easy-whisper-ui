@@ -9,9 +9,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::audio;
-use crate::db::{Db, NewRecording, Segment};
+use crate::db::{Db, NewRecording, NewSegment, Segment};
 use crate::error::{Error, Result};
 use crate::filename;
+use crate::speaker;
 use crate::transcribe::{RawSegment, Transcriber};
 
 /// 한 번에 받아쓰는 조각 길이.
@@ -159,6 +160,8 @@ fn run(
     };
     let chunk_samples = (CHUNK_MS * audio::SAMPLE_RATE as i64 / 1000) as usize;
     let mut start = rec.progress_ms;
+    // 스테레오 원본이면 채널 에너지로 화자를 추정한다. 알아내지 못해도 받아쓰기는 계속한다.
+    let stereo = matches!(audio::probe_channels(&opts.ffmpeg, &input), Ok(Some(2)));
 
     loop {
         if cancel.load(Ordering::Relaxed) {
@@ -182,11 +185,31 @@ fn run(
         }
 
         let (kept, next) = settle_chunk(start, chunk_len, is_last, raw);
-        let rows: Vec<(i64, i64, String)> = kept
+        let channels = if stereo && !kept.is_empty() {
+            audio::decode_chunk_stereo(&opts.ffmpeg, &input, start, chunk_len).ok()
+        } else {
+            None
+        };
+        let rows: Vec<NewSegment> = kept
             .into_iter()
-            .map(|s| (s.start_ms, s.end_ms, s.text))
+            .map(|s| NewSegment {
+                speaker: channels.as_ref().and_then(|(l, r)| {
+                    speaker::speaker_for(
+                        l,
+                        r,
+                        audio::STEREO_RATE,
+                        s.start_ms - start,
+                        s.end_ms - start,
+                    )
+                    .map(String::from)
+                }),
+                confidence: s.confidence.map(|c| (c as f64 * 1000.0).round() / 1000.0),
+                start_ms: s.start_ms,
+                end_ms: s.end_ms,
+                text: s.text,
+            })
             .collect();
-        let stored = db.append_segments(recording_id, &rows, next)?;
+        let stored = db.append_new_segments(recording_id, &rows, next)?;
         if !stored.is_empty() {
             on_event(Event::Segments(stored));
         }
@@ -211,6 +234,7 @@ mod tests {
             start_ms,
             end_ms,
             text: "x".into(),
+            confidence: None,
         }
     }
 

@@ -3,8 +3,10 @@
 pub mod audio;
 pub mod db;
 pub mod error;
+pub mod export;
 pub mod filename;
 pub mod pipeline;
+pub mod speaker;
 pub mod transcribe;
 
 pub use error::{Error, Result};
