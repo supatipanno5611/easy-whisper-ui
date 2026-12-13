@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/transcript.css">
 <link rel="stylesheet" href="css/player.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/listen.css">
 </head>
 <body>
 <header class="topbar">
@@ -132,6 +133,11 @@
           <option value="en">영어</option>
         </select>
       </label>
+    </fieldset>
+    <fieldset id="settings-listen">
+      <legend>듣기와 고치기</legend>
+      <label class="check"><input id="pref-low-conf" type="checkbox"> 확신도가 낮은 행을 옅게 표시</label>
+      <button class="btn" type="button" id="open-dictionary">단어 교체 사전 관리…</button>
     </fieldset>
     <p id="data-dir" class="hint"></p>
     <div class="actions">
