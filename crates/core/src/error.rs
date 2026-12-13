@@ -17,6 +17,12 @@ pub enum Error {
     Cancelled,
     #[error("녹음을 찾을 수 없습니다 (id {0})")]
     NotFound(i64),
+    #[error("구간을 찾을 수 없습니다 (id {0})")]
+    SegmentNotFound(i64),
+    #[error("항목을 찾을 수 없습니다: {0}")]
+    Missing(String),
+    #[error("잘못된 입력: {0}")]
+    Invalid(String),
     #[error("데이터베이스 오류: {0}")]
     Db(#[from] rusqlite::Error),
     #[error("파일 오류: {0}")]
