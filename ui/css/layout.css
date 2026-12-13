@@ -1,0 +1,24 @@
+/* 큰 틀: 상단 막대 / 왼쪽 목록 / 오른쪽 화면(views). */
+.topbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex: none; }
+.topbar h1 { margin: 0; font-size: 1.071rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+.searchbox {
+  flex: 1 1 320px; min-width: 160px; display: flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 12px; border-radius: var(--radius);
+  background: var(--field); color: var(--muted); border: 1px solid transparent;
+}
+.searchbox:focus-within { border-color: var(--accent); background: var(--bg); }
+.searchbox input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--text); }
+.searchbox input::-webkit-search-cancel-button { cursor: pointer; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+.notice { padding: 9px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--line); font-size: 0.929rem; flex: none; }
+
+.shell { flex: 1; min-height: 0; display: flex; }
+.sidebar { width: 300px; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
+.views { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+@media (max-width: 860px) {
+  .sidebar { width: 240px; }
+  .topbar h1 { display: none; }
+}

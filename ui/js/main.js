@@ -1,0 +1,51 @@
+// 시작점. 화면 설정을 먼저 적용하고, 모듈을 켜고, 백엔드 이벤트를 상태·bus 로 옮긴다.
+import * as api from "./api.js";
+import { emit } from "./bus.js";
+import { state, refreshRecordings, refreshStatus } from "./state.js";
+import { applyPrefs, loadPrefs } from "./prefs.js";
+import { initNotice, showNotice } from "./notice.js";
+import { initList } from "./list.js";
+import { initPlayer } from "./player.js";
+import { initTranscript } from "./transcript.js";
+import { initSearch } from "./search.js";
+import { initSettings } from "./settings.js";
+import { initShortcuts } from "./shortcuts.js";
+import { initFiles } from "./files.js";
+
+applyPrefs(loadPrefs());
+
+initNotice();
+initList();
+initPlayer();
+initTranscript();
+initSearch();
+initSettings();
+initShortcuts();
+initFiles();
+
+// ---------- 백엔드 이벤트 → 상태 ----------
+
+api.listen(api.EVENTS.segments, (event) => {
+  const { recording_id, segments } = event.payload;
+  if (recording_id !== state.selectedId) return;
+  const offset = state.segments.length;
+  state.segments.push(...segments);
+  emit("segments-added", { offset, segments });
+});
+
+api.listen(api.EVENTS.progress, (event) => {
+  const { recording_id, done_ms } = event.payload;
+  const rec = state.recordings.find((r) => r.id === recording_id);
+  if (!rec) return;
+  rec.progress_ms = done_ms;
+  emit("progress", { id: recording_id, doneMs: done_ms });
+});
+
+api.listen(api.EVENTS.recordingChanged, () => refreshRecordings());
+api.listen(api.EVENTS.workerError, (event) => {
+  refreshStatus();
+  showNotice(String(event.payload));
+});
+
+refreshRecordings();
+refreshStatus();

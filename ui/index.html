@@ -4,64 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Easy Whisper</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/list.css">
+<link rel="stylesheet" href="css/transcript.css">
+<link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/settings.css">
 </head>
 <body>
 <header class="topbar">
   <h1>Easy Whisper</h1>
-  <button id="add" class="primary">파일 추가</button>
-  <input id="search" type="search" placeholder="통화 내용 검색" autocomplete="off">
-  <button id="open-settings">설정</button>
+  <label class="searchbox">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+    <input id="search" type="search" placeholder="모든 통화에서 찾기" aria-label="모든 통화에서 찾기" autocomplete="off" spellcheck="false">
+    <kbd>Ctrl K</kbd>
+  </label>
+  <div id="topbar-actions" class="topbar-actions">
+    <button id="add" class="btn primary" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>파일 추가
+    </button>
+    <button id="open-settings" class="btn icon-btn" type="button" aria-label="설정" title="설정">
+      <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </button>
+  </div>
 </header>
 
 <div id="notice" class="notice" hidden></div>
 
-<main>
-  <aside>
-    <ul id="recordings"></ul>
-    <p id="empty" class="hint" hidden>음성 파일을 추가하거나 창에 끌어다 놓으세요.</p>
+<div class="shell">
+  <aside class="sidebar">
+    <div id="filters" class="filters" role="toolbar" aria-label="목록 거르기"></div>
+    <p id="empty" class="hint pad" hidden>음성 파일을 추가하거나 창에 끌어다 놓으세요.</p>
+    <div id="recordings" class="recordings"></div>
   </aside>
 
-  <section id="detail">
-    <div id="detail-head" hidden>
-      <div class="title-row">
-        <h2 id="title"></h2>
-        <button id="toggle-run" hidden></button>
+  <main id="views" class="views">
+    <!-- 통화 하나: 제목·메타 + 받아쓴 행 -->
+    <section id="view-detail" class="view detail" data-view="detail">
+      <div id="detail-head" class="detail-head" hidden>
+        <div class="detail-title">
+          <h2 id="title"></h2>
+          <p id="meta" class="meta"></p>
+          <p id="error" class="error" hidden></p>
+        </div>
+        <div id="detail-actions" class="detail-actions">
+          <button id="toggle-run" class="btn" type="button" hidden></button>
+          <button id="copy-text" class="btn" type="button">텍스트 복사</button>
+        </div>
       </div>
-      <p id="meta" class="hint"></p>
-      <progress id="progress" max="1" value="0" hidden></progress>
-      <p id="error" class="error" hidden></p>
-      <audio id="player" controls preload="metadata" hidden></audio>
+      <div id="rows-scroll" class="rows-scroll" tabindex="-1">
+        <ol id="rows" class="rows"></ol>
+        <p id="detail-empty" class="hint pad">왼쪽에서 통화를 고르세요.</p>
+      </div>
+      <button id="follow-resume" class="btn follow-resume" type="button" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>현재 위치로
+      </button>
+    </section>
+
+    <!-- 모든 통화 검색 결과 -->
+    <section id="view-search" class="view search" data-view="search" hidden>
+      <div class="rows-scroll">
+        <p id="search-summary" class="hint pad"></p>
+        <ol id="search-rows" class="rows"></ol>
+      </div>
+    </section>
+
+    <!-- 하단 고정 재생 막대: 어느 화면에서든 보인다 -->
+    <div id="player-bar" class="player-bar" hidden>
+      <button id="pl-back" class="btn ghost round" type="button" aria-label="10초 뒤로" title="10초 뒤로">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+      </button>
+      <button id="pl-play" class="btn play" type="button" aria-label="재생" title="재생 (Space)">
+        <svg class="icon fill icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>
+        <svg class="icon fill icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg>
+      </button>
+      <button id="pl-fwd" class="btn ghost round" type="button" aria-label="10초 앞으로" title="10초 앞으로">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+      </button>
+      <span id="pl-now" class="mono muted">0:00</span>
+      <div id="pl-wave" class="wave" role="slider" tabindex="-1" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <canvas id="pl-canvas"></canvas>
+      </div>
+      <span id="pl-total" class="mono muted">0:00</span>
+      <button id="pl-rate" class="btn small mono" type="button" title="재생 속도 ([ / ])">1×</button>
+      <label class="follow-toggle"><input id="pl-follow" type="checkbox" checked>따라가기</label>
+      <audio id="audio" preload="metadata"></audio>
     </div>
-    <ol id="rows"></ol>
-    <p id="detail-empty" class="hint">왼쪽에서 통화를 고르세요.</p>
-  </section>
-</main>
+  </main>
+</div>
 
 <dialog id="settings">
   <form method="dialog">
     <h2>설정</h2>
-    <label>모델 파일
-      <span class="path-row"><input id="model-path" readonly><button type="button" id="pick-model">찾기</button></span>
-    </label>
-    <label>ffmpeg 실행 파일 <small>비워 두면 자동으로 찾습니다</small>
-      <span class="path-row"><input id="ffmpeg-path" readonly placeholder="자동"><button type="button" id="pick-ffmpeg">찾기</button><button type="button" id="clear-ffmpeg">비우기</button></span>
-    </label>
-    <label>언어
-      <select id="language">
-        <option value="auto">자동 감지</option>
-        <option value="ko">한국어</option>
-        <option value="en">영어</option>
-      </select>
-    </label>
+    <fieldset id="settings-look">
+      <legend>화면</legend>
+      <label>테마
+        <select id="pref-theme">
+          <option value="system">시스템 설정 따르기</option>
+          <option value="light">밝게</option>
+          <option value="dark">어둡게</option>
+        </select>
+      </label>
+      <label>글자 크기
+        <select id="pref-font">
+          <option value="13">작게</option>
+          <option value="14">보통</option>
+          <option value="15">조금 크게</option>
+          <option value="16">크게</option>
+          <option value="18">아주 크게</option>
+        </select>
+      </label>
+    </fieldset>
+    <fieldset id="settings-engine">
+      <legend>받아쓰기</legend>
+      <label>모델 파일
+        <span class="path-row"><input id="model-path" readonly><button class="btn" type="button" id="pick-model">찾기</button></span>
+      </label>
+      <label>ffmpeg 실행 파일 <small>비워 두면 자동으로 찾습니다</small>
+        <span class="path-row"><input id="ffmpeg-path" readonly placeholder="자동"><button class="btn" type="button" id="pick-ffmpeg">찾기</button><button class="btn" type="button" id="clear-ffmpeg">비우기</button></span>
+      </label>
+      <label>언어
+        <select id="language">
+          <option value="auto">자동 감지</option>
+          <option value="ko">한국어</option>
+          <option value="en">영어</option>
+        </select>
+      </label>
+    </fieldset>
     <p id="data-dir" class="hint"></p>
     <div class="actions">
-      <button type="button" id="cancel-settings">취소</button>
-      <button type="button" id="save-settings" class="primary">저장</button>
+      <button class="btn" type="button" id="cancel-settings">취소</button>
+      <button class="btn primary" type="button" id="save-settings">저장</button>
     </div>
   </form>
 </dialog>
 
-<script src="app.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
