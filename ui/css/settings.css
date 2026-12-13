@@ -1,0 +1,15 @@
+/* 설정 창 */
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); width: min(560px, 92vw); padding: 20px 22px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog h2 { margin: 0 0 12px; font-size: 1.214rem; }
+dialog fieldset { border: 0; margin: 0 0 6px; padding: 0; }
+dialog legend { padding: 0; margin-bottom: 8px; font-size: 0.857rem; font-weight: 600; color: var(--muted); }
+dialog label { display: block; margin-bottom: 14px; font-weight: 600; }
+dialog small { font-weight: 400; color: var(--muted); }
+dialog input, dialog select { height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); font-weight: 400; }
+dialog select { display: block; margin-top: 4px; min-width: 14em; }
+.path-row { display: flex; gap: 6px; margin-top: 4px; }
+.path-row input { flex: 1; min-width: 0; }
+#settings-look { display: flex; gap: 16px; flex-wrap: wrap; }
+#settings-look legend { width: 100%; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

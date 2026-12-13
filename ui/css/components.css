@@ -1,0 +1,64 @@
+/* 여러 화면이 함께 쓰는 부품: 버튼, 칩, 아바타, 상태 칩, 진행률 막대. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--bg); color: var(--text);
+  font-size: 0.929rem; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { border-color: var(--line-strong); background: var(--row-hover); }
+.btn.primary { height: 36px; padding: 0 14px; border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 1rem; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.icon-btn { width: 36px; height: 36px; padding: 0; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.ghost:hover { background: var(--row-hover); }
+.btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+.btn.small { height: 30px; padding: 0 10px; border-radius: 6px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--bg); color: var(--text);
+  font-size: 0.929rem; cursor: pointer;
+}
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--chip-on-bg); background: var(--chip-on-bg); color: var(--chip-on-text); }
+.chip .count { font-family: var(--font-mono); font-size: 0.786rem; opacity: 0.8; }
+
+.avatar {
+  width: 34px; height: 34px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--avatar-1); color: var(--avatar-text);
+  font-weight: 600; font-size: 0.929rem;
+}
+.avatar[data-tint="2"] { background: var(--avatar-2); }
+.avatar[data-tint="3"] { background: var(--avatar-3); }
+.avatar[data-tint="4"] { background: var(--avatar-4); }
+.avatar[data-tint="5"] { background: var(--avatar-5); }
+.avatar[data-tint="6"] { background: var(--avatar-6); }
+
+/* 상태 칩: data-status = queued | running | paused | done | failed */
+.status {
+  display: inline-block; padding: 0 7px; border-radius: 999px;
+  font-size: 0.786rem; font-weight: 500; line-height: 1.6; white-space: nowrap;
+  background: var(--wait-soft); color: var(--muted);
+}
+.status[data-status="running"], .status[data-status="paused"] { background: var(--accent-soft); color: var(--accent); }
+.status[data-status="done"] { background: var(--ok-soft); color: var(--ok); }
+.status[data-status="failed"] { background: var(--danger-soft); color: var(--danger); }
+
+.bar { height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 2px; background: var(--accent); width: 0; transition: width 0.3s; }
+
+kbd {
+  font-family: var(--font-mono); font-size: 0.786rem;
+  padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 4px;
+  background: var(--bg); color: var(--muted);
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+  padding: 8px 14px; border-radius: var(--radius);
+  background: var(--chip-on-bg); color: var(--chip-on-text); box-shadow: var(--shadow);
+  font-size: 0.929rem; z-index: 50; pointer-events: none;
+}

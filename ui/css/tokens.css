@@ -1,0 +1,103 @@
+/* 색·글꼴·간격 토큰. 테마는 <html data-theme="light|dark"> (없으면 시스템 설정). */
+:root {
+  --font-sans: "IBM Plex Sans KR", "Pretendard", "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "D2Coding", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --bg: #ffffff;
+  --panel: #f7f7f5;          /* 왼쪽 목록 바탕 */
+  --field: #f3f4f6;          /* 검색창 바탕 */
+  --line: #e4e6ea;
+  --line-strong: #d5d8de;
+  --text: #1b1d22;
+  --muted: #5f6672;
+  --accent: #2f55d4;
+  --accent-hover: #1e3fa8;
+  --accent-soft: #e6ecfb;    /* 고른 항목 */
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --ok: #1f7a4d;
+  --ok-soft: #e3f3ea;
+  --wait-soft: #eceef2;
+  --row-current: #fff4d6;
+  --row-current-ring: #f0d48a;
+  --row-hover: #f5f6f8;
+  --mark: #ffe29a;           /* 검색 강조 */
+  --track: #e1e5f0;          /* 얇은 진행률 막대 바탕 */
+  --wave-played: var(--accent);
+  --wave-done: #c9d0dc;      /* 받아쓰기 끝났지만 아직 안 들은 부분 */
+  --wave-rest: #eceef2;      /* 아직 받아쓰지 않은 부분 */
+  --chip-on-bg: #1b1d22;
+  --chip-on-text: #ffffff;
+  --shadow: 0 6px 24px rgb(20 24 40 / 0.14);
+  --avatar-1: #dce6fb; --avatar-2: #f6e3c7; --avatar-3: #d9eff3; --avatar-4: #eeddf3; --avatar-5: #f3dada; --avatar-6: #d9efe3;
+  --avatar-text: #1b1d22;
+  --radius: 8px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #17181c;
+  --panel: #1d1f24;
+  --field: #24262c;
+  --line: #2f323a;
+  --line-strong: #3b3f48;
+  --text: #e8e9ed;
+  --muted: #9aa1ad;
+  --accent: #7ea2ff;
+  --accent-hover: #a3bdff;
+  --accent-soft: #263457;
+  --on-accent: #10131a;
+  --danger: #ff8a7a;
+  --danger-soft: #3a2220;
+  --ok: #6fd3a0;
+  --ok-soft: #1d3329;
+  --wait-soft: #2a2d34;
+  --row-current: #3a3220;
+  --row-current-ring: #6b5a2c;
+  --row-hover: #212329;
+  --mark: #6b5418;
+  --track: #2c3348;
+  --wave-done: #4a5163;
+  --wave-rest: #2a2d34;
+  --chip-on-bg: #e8e9ed;
+  --chip-on-text: #17181c;
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+  --avatar-1: #2c3a5e; --avatar-2: #4a3b26; --avatar-3: #23434a; --avatar-4: #42304a; --avatar-5: #4a2c2c; --avatar-6: #24402f;
+  --avatar-text: #e8e9ed;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181c;
+    --panel: #1d1f24;
+    --field: #24262c;
+    --line: #2f323a;
+    --line-strong: #3b3f48;
+    --text: #e8e9ed;
+    --muted: #9aa1ad;
+    --accent: #7ea2ff;
+    --accent-hover: #a3bdff;
+    --accent-soft: #263457;
+    --on-accent: #10131a;
+    --danger: #ff8a7a;
+    --danger-soft: #3a2220;
+    --ok: #6fd3a0;
+    --ok-soft: #1d3329;
+    --wait-soft: #2a2d34;
+    --row-current: #3a3220;
+    --row-current-ring: #6b5a2c;
+    --row-hover: #212329;
+    --mark: #6b5418;
+    --track: #2c3348;
+    --wave-done: #4a5163;
+    --wave-rest: #2a2d34;
+    --chip-on-bg: #e8e9ed;
+    --chip-on-text: #17181c;
+    --shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+    --avatar-1: #2c3a5e; --avatar-2: #4a3b26; --avatar-3: #23434a; --avatar-4: #42304a; --avatar-5: #4a2c2c; --avatar-6: #24402f;
+    --avatar-text: #e8e9ed;
+    color-scheme: dark;
+  }
+}

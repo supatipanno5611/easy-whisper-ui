@@ -1,0 +1,26 @@
+/* 본문: 제목·메타, 받아쓴 행, 현재 행, 진행 행, "현재 위치로". 검색 결과도 같은 행 모양을 쓴다. */
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 28px 14px; border-bottom: 1px solid var(--line); flex: none; }
+.detail-title { min-width: 0; }
+.detail-title h2 { margin: 0; font-size: 1.429rem; font-weight: 700; overflow-wrap: anywhere; }
+.meta { margin: 4px 0 0; color: var(--muted); font-size: 0.929rem; overflow-wrap: anywhere; }
+.detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.rows-scroll { flex: 1; min-height: 0; overflow-y: auto; outline: none; }
+.rows { list-style: none; margin: 0; padding: 12px 28px 24px; max-width: 820px; }
+.row { display: flex; gap: 14px; padding: 6px 10px; border-radius: var(--radius); cursor: pointer; }
+.row:hover { background: var(--row-hover); }
+.row.current { background: var(--row-current); box-shadow: inset 0 0 0 1px var(--row-current-ring); }
+.row time { flex: none; width: 4.3em; padding-top: 3px; font-family: var(--font-mono); font-size: 0.857rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row .text { line-height: 1.75; overflow-wrap: anywhere; min-width: 0; }
+.row .where { display: block; color: var(--muted); font-size: 0.857rem; line-height: 1.5; }
+.row-progress { display: flex; align-items: center; gap: 14px; padding: 10px; color: var(--muted); font-size: 0.929rem; cursor: default; }
+.row-progress::before { content: ""; flex: none; width: 4.3em; }
+.row-progress .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; animation: pulse 1.4s ease-in-out infinite; }
+.row-progress[data-status="paused"] .dot { animation: none; background: var(--muted); }
+@keyframes pulse { 50% { opacity: 0.3; } }
+
+.follow-resume {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  border-radius: 999px; box-shadow: var(--shadow); z-index: 5; background: var(--bg);
+}
+#search-summary { padding: 16px 38px 0; }
