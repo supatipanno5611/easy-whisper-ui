@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod data;
+mod jobs;
 mod settings;
 mod worker;
 
@@ -191,6 +192,21 @@ fn main() {
             data::export_recording,
             data::export_file_name,
             data::export_recording_to_file,
+            jobs::get_queue,
+            jobs::set_queue_order,
+            jobs::prioritize,
+            jobs::power_status,
+            jobs::check_setup,
+            jobs::list_models,
+            jobs::model_size,
+            jobs::download_model,
+            jobs::cancel_model_download,
+            jobs::delete_partial_model,
+            jobs::run_benchmark,
+            jobs::list_removable_drives,
+            jobs::scan_sd,
+            jobs::import_sd_files,
+            jobs::delete_sd_files,
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작할 수 없습니다");
