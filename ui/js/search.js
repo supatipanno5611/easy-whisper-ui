@@ -68,6 +68,12 @@ export function setResultRenderer(fn) {
   renderResults = fn;
 }
 
+/** 결과를 가져오는 함수: fetch(query) → renderResults 에 넘길 값. 기본은 평평한 api.search. */
+let fetchHits = (query) => api.search(query);
+export function setSearchFetcher(fn) {
+  fetchHits = fn;
+}
+
 let timer = 0;
 async function run() {
   const query = searchInput().value.trim();
@@ -75,7 +81,7 @@ async function run() {
     if (currentView() === "search") showView("detail");
     return;
   }
-  const hits = await api.search(query);
+  const hits = await fetchHits(query);
   if (searchInput().value.trim() !== query) return; // 그사이 입력이 바뀌었다
   showView("search");
   renderResults(hits, query);

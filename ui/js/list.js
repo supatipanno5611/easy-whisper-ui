@@ -93,6 +93,11 @@ function render() {
   renderItems();
 }
 
+/** 필터 칩과 목록을 다시 그린다 (FILTERS 를 바꾼 뒤). */
+export function rerenderList() {
+  render();
+}
+
 function replaceItem(id) {
   const rec = state.recordings.find((r) => r.id === id);
   const old = $("recordings").querySelector(`.rec[data-id="${id}"]`);
