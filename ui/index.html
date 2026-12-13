@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/transcript.css">
 <link rel="stylesheet" href="css/player.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/jobs.css">
+<link rel="stylesheet" href="css/setup.css">
 </head>
 <body>
 <header class="topbar">
@@ -70,6 +72,9 @@
         <ol id="search-rows" class="rows"></ol>
       </div>
     </section>
+
+    <!-- 받아쓰기 작업 현황 (ui-jobs, js/jobs/queue.js 가 채운다) -->
+    <section id="view-jobs" class="view jobs" data-view="jobs" hidden></section>
 
     <!-- 하단 고정 재생 막대: 어느 화면에서든 보인다 -->
     <div id="player-bar" class="player-bar" hidden>
@@ -132,6 +137,16 @@
           <option value="en">영어</option>
         </select>
       </label>
+    </fieldset>
+    <fieldset id="settings-jobs">
+      <legend>작업</legend>
+      <label class="check"><input type="checkbox" checked disabled>받아쓰는 동안 절전 막기 <small>늘 켜져 있습니다</small></label>
+      <label class="check"><input id="set-power-only" type="checkbox">전원에 연결됐을 때만 받아쓰기</label>
+      <label class="check"><input id="set-notify" type="checkbox">다 끝나면 알림</label>
+      <label>SD 카드에서 녹음을 찾을 폴더 <small>쉼표로 나눕니다. 예: Call, Recordings/Call</small>
+        <input id="set-sd-folders" spellcheck="false">
+      </label>
+      <button class="btn" type="button" id="open-setup-wizard">첫 실행 준비 다시 열기</button>
     </fieldset>
     <p id="data-dir" class="hint"></p>
     <div class="actions">

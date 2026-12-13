@@ -13,6 +13,14 @@ function render() {
   problems.push(...extra);
   $("notice").hidden = problems.length === 0;
   $("notice").textContent = problems.join(" ");
+  for (const fn of noticeHooks) fn($("notice"), status);
+}
+
+const noticeHooks = [];
+/** 알림 줄을 그린 뒤 불린다: fn(node, status). 단추를 붙이거나 글을 바꾼다 (ui-jobs: 마법사 열기). */
+export function onNoticeRender(fn) {
+  noticeHooks.push(fn);
+  render();
 }
 
 /** 한 번 보여 줄 말. 다음 상태 갱신까지 남는다. */
