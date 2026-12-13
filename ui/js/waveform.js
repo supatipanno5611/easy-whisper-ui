@@ -127,6 +127,16 @@ export function draw(canvas, view) {
       const x = Math.round((m.ms / view.durationMs) * width);
       ctx.fillStyle = m.color || colors.marker;
       ctx.fillRect(x - dpr, 0, 2 * dpr, height);
+      if (m.kind === "bookmark") {
+        // 북마크는 위에 작은 마름모를 얹어 검색 위치와 가른다.
+        const r = 4 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + r, r);
+        ctx.lineTo(x, 2 * r);
+        ctx.lineTo(x - r, r);
+        ctx.fill();
+      }
     }
   }
 }

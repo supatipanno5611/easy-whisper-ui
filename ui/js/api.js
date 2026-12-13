@@ -29,3 +29,23 @@ export const EVENTS = {
   workerError: "worker-error",
   dragDrop: "tauri://drag-drop",
 };
+
+// ---- ui-listen ----
+export const listBookmarks = (recordingId) => invoke("list_bookmarks", { recordingId });
+export const addBookmark = (recordingId, atMs, note = null) => invoke("add_bookmark", { recordingId, atMs, note });
+export const updateBookmark = (id, { atMs = null, note = null } = {}) => invoke("update_bookmark", { id, atMs, note });
+export const deleteBookmark = (id) => invoke("delete_bookmark", { id });
+export const editSegment = (segmentId, text) => invoke("edit_segment", { segmentId, text });
+export const revertSegment = (segmentId) => invoke("revert_segment", { segmentId });
+export const setSegmentSpeaker = (segmentId, speaker) => invoke("set_segment_speaker", { segmentId, speaker });
+export const swapSpeakers = (recordingId) => invoke("swap_speakers", { recordingId });
+export const listDictionary = () => invoke("list_dictionary");
+export const addDictEntry = (wrong, right) => invoke("add_dict_entry", { wrong, right });
+export const updateDictEntry = (id, wrong, right) => invoke("update_dict_entry", { id, wrong, right });
+export const deleteDictEntry = (id) => invoke("delete_dict_entry", { id });
+export const getDictAutoApply = () => invoke("get_dict_auto_apply");
+export const setDictAutoApply = (on) => invoke("set_dict_auto_apply", { on });
+export const previewDictionary = (recordingId = null) => invoke("preview_dictionary", { recordingId });
+export const applyDictionary = (recordingId = null) => invoke("apply_dictionary", { recordingId });
+export const previewReplace = (find, replace, recordingId = null) => invoke("preview_replace", { find, replace, recordingId });
+export const applyReplace = (find, replace, recordingId = null) => invoke("apply_replace", { find, replace, recordingId });
