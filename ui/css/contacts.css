@@ -1,0 +1,60 @@
+/* ui-search: 상대방별 보관함(시안 D). 왼쪽 상대방 목록 + 오른쪽 머리·12주 달력·통화 기록. */
+:root { --cal-0: #eceef2; --cal-1: #c7d4f6; --cal-2: #8da6ec; --cal-3: #2f55d4; }
+:root[data-theme="dark"] { --cal-0: #2a2d34; --cal-1: #2f3f6b; --cal-2: #4d6bc4; --cal-3: #7ea2ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --cal-0: #2a2d34; --cal-1: #2f3f6b; --cal-2: #4d6bc4; --cal-3: #7ea2ff; }
+}
+
+.view.contacts { flex-direction: row; }
+.ct-people { width: 260px; flex: none; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--panel); }
+.ct-people-head { padding: 16px 14px 10px; }
+.ct-people-count { margin: 0 0 10px; font-size: 1.143rem; }
+.ct-filter { width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg); }
+.ct-list { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+.ct-person { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 8px; border: 0; border-radius: var(--radius); background: transparent; text-align: left; cursor: pointer; }
+.ct-person:hover { background: var(--row-hover); }
+.ct-person.selected { background: var(--accent-soft); }
+.ct-person-body { display: block; flex: 1; min-width: 0; }
+.ct-line { display: flex; justify-content: space-between; gap: 6px; }
+.ct-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-n { font-size: 0.857rem; color: var(--muted); flex: none; font-family: var(--font-mono); }
+.ct-last { display: block; font-size: 0.857rem; color: var(--muted); margin-top: 2px; }
+
+.ct-main { flex: 1; min-width: 0; overflow-y: auto; padding: 24px 32px 32px; outline: none; }
+.ct-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.ct-big-avatar { width: 56px; height: 56px; font-size: 1.571rem; font-weight: 700; }
+.ct-title { flex: 1; min-width: 200px; }
+.ct-title h2 { margin: 0; font-size: 1.714rem; overflow-wrap: anywhere; }
+
+.ct-cal { margin-top: 22px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; max-width: 760px; }
+.ct-cal-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.929rem; color: var(--muted); margin-bottom: 10px; }
+.ct-legend { display: inline-flex; align-items: center; gap: 3px; font-size: 0.786rem; }
+.ct-legend .ct-cal-cell { width: 11px; height: 11px; }
+.ct-cal-months, .ct-cal-grid { display: grid; grid-template-columns: 1.6em repeat(12, minmax(0, 1fr)); gap: 4px; }
+.ct-cal-months { font-size: 0.714rem; color: var(--muted); margin-bottom: 4px; }
+.ct-cal-days, .ct-cal-week { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; }
+.ct-cal-days { font-size: 0.714rem; color: var(--muted); line-height: 14px; }
+.ct-cal-cell { display: block; border-radius: 3px; background: var(--cal-0); }
+.ct-cal-cell[data-level="1"] { background: var(--cal-1); }
+.ct-cal-cell[data-level="2"] { background: var(--cal-2); }
+.ct-cal-cell[data-level="3"] { background: var(--cal-3); }
+.ct-cal-cell.future { background: transparent; }
+
+.ct-history { margin-top: 22px; max-width: 760px; }
+.ct-history-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 0.857rem; }
+.ct-history-head h3 { margin: 0; font-size: 1.071rem; }
+.ct-call { display: flex; gap: 16px; width: 100%; padding: 14px 4px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; border-radius: 0; }
+.ct-call:hover { background: var(--row-hover); }
+.ct-when { width: 92px; flex: none; display: block; }
+.ct-date { display: block; font-weight: 600; }
+.ct-time { display: block; font-size: 0.857rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-call-body { flex: 1; min-width: 0; display: block; }
+.ct-preview { line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ct-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.ct-tags:empty { display: none; }
+.ct-dur { width: 64px; flex: none; text-align: right; font-family: var(--font-mono); font-size: 0.857rem; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .ct-people { width: 200px; }
+  .ct-main { padding: 20px; }
+}

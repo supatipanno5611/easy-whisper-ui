@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/transcript.css">
 <link rel="stylesheet" href="css/player.css">
 <link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/search.css">
+<link rel="stylesheet" href="css/contacts.css">
 </head>
 <body>
 <header class="topbar">
@@ -22,6 +24,9 @@
     <kbd>Ctrl K</kbd>
   </label>
   <div id="topbar-actions" class="topbar-actions">
+    <button id="open-contacts" class="btn" type="button" title="상대방별 보관함">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>상대방
+    </button>
     <button id="add" class="btn primary" type="button">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>파일 추가
     </button>
@@ -70,6 +75,9 @@
         <ol id="search-rows" class="rows"></ol>
       </div>
     </section>
+
+    <!-- 상대방별 보관함 (ui-search, js/search/contacts.js 가 채운다) -->
+    <section id="view-contacts" class="view contacts" data-view="contacts" hidden></section>
 
     <!-- 하단 고정 재생 막대: 어느 화면에서든 보인다 -->
     <div id="player-bar" class="player-bar" hidden>

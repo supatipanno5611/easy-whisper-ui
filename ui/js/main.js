@@ -11,6 +11,7 @@ import { initSearch } from "./search.js";
 import { initSettings } from "./settings.js";
 import { initShortcuts } from "./shortcuts.js";
 import { initFiles } from "./files.js";
+import { initSearchUi } from "./search/index.js";
 
 applyPrefs(loadPrefs());
 
@@ -22,6 +23,7 @@ initSearch();
 initSettings();
 initShortcuts();
 initFiles();
+initSearchUi();
 
 // ---------- 백엔드 이벤트 → 상태 ----------
 

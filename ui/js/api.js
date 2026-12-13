@@ -29,3 +29,16 @@ export const EVENTS = {
   workerError: "worker-error",
   dragDrop: "tauri://drag-drop",
 };
+
+// ---- ui-search ----
+// 묶음 검색·맥락·집계·태그 (명령은 docs/redesign/data-api.md)
+export const searchGrouped = (query) => invoke("search_grouped", { query });
+export const segmentContext = (segmentId, n = 2) => invoke("segment_context", { segmentId, n });
+export const contactStats = () => invoke("contact_stats");
+export const dailyCounts = (from = null, to = null) => invoke("daily_counts", { from, to });
+export const filterRecordings = (filter) => invoke("filter_recordings", { filter });
+export const listTags = () => invoke("list_tags");
+export const recordingTags = (recordingId) => invoke("recording_tags", { recordingId });
+export const allRecordingTags = () => invoke("all_recording_tags");
+export const attachTag = (recordingId, name) => invoke("attach_tag", { recordingId, name });
+export const detachTag = (recordingId, name) => invoke("detach_tag", { recordingId, name });
