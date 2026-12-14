@@ -67,3 +67,8 @@ cargo run --release -p ewu -- 모델.bin 음성파일 [언어=auto] [DB경로=ew
 3. SD 카드에서 가져오기: 새 파일 감지, 복사 검증, SD에서 삭제
 4. 상대방·날짜별 보관함
 5. Google Drive 폴더로 올리기, DB 백업, 행 텍스트 수정
+
+## 라이선스
+
+[MIT](LICENSE). 함께 들어 있는 Pretendard 글꼴은 SIL OFL 1.1(`ui/fonts/OFL-Pretendard.txt`),
+속도 재기용 음성 `src-tauri/assets/jfk.opus` 는 퍼블릭 도메인이다.
