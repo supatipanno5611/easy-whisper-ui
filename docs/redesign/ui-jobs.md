@@ -83,9 +83,13 @@ tools/ui-fake/    브라우저 확인용 가짜 Tauri 층 (아래)
 - 설정 창: 값 보이기, 저장(SD 폴더 다듬기), 마법사 다시 열기
 - 팔레트: `palette-ready` 로 명령 7개 등록
 
-### 실제 앱
+### 실제 앱 (2026-12-14)
 
-(아래 빌드 절 참고)
+- 빌드: `CARGO_TARGET_DIR=C:\rust-fast\ewu-target-jobs`, `-j1`, `src-tauri` 에서 `npx @tauri-apps/cli@2 build --no-bundle --config <{"identifier":"com.easywhisperui.uijobs-test"}>`. 처음이라 19분 51초. **식별자를 바꾼 시험용 빌드**라 자료 폴더는 `%APPDATA%\com.easywhisperui.uijobs-test` 이고, 실제 `com.easywhisperui.app` 은 건드리지 않았다.
+- `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9343` + 따로 둔 `WEBVIEW2_USER_DATA_FOLDER` 로 띄우고 CDP 로 다시 읽기 → 콘솔 오류·예외 없음.
+- 실제 백엔드로 확인: 빈 자료 폴더라 마법사가 자동으로 뜸, ffmpeg 확인 결과(`C:\ProgramData\chocolatey\bin\ffmpeg.exe · 8.1-essentials_build-www.gyan.dev`), 모델 세 개 목록, 알림 줄 "받아쓰기 준비가 덜 됐습니다 (모델 파일 없음). [준비 마법사 열기]", 작업 현황(쉬는 중, 전원 연결됨), SD 창(꽂힌 카드 없음), 설정 창 "작업" 묶음과 SD 폴더 값, 내보내기 단추. `dialog.save()` 를 부르면 거절되지 않고 저장 대화상자가 열린다(`dialog:allow-save` 가 들어감).
+- 못 한 것: 실제 모델 내려받기·속도 재기(모델을 받지 않기로 함), 실제 녹음으로 받아쓰기 진행·끌기·내보내기 파일 쓰기(자료 폴더가 비어 있음), 실제 SD 카드. 이것들은 가짜 층에서만 확인했다.
+- `cargo test --release -p ewu-core`: 34개 통과.
 
 ## 조율 세션에 넘길 것
 
