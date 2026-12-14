@@ -43,3 +43,6 @@
 /* 보통 화면 머리는 시안처럼 가볍게: "이 통화에서 찾기"는 Ctrl+F 와 크게 보며 듣기 화면에서 */
 #view-detail:not(.reading) #listen-find-open { display: none; }
 .detail-title .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 원본 파일이 사라진 통화 */
+.source-missing { margin: 4px 0 0; color: var(--muted); font-size: 0.933rem; }

@@ -12,7 +12,7 @@ import { pickFiles } from "../files.js";
 import { live, estimate, expectedMs, refreshQueue, refreshPower } from "./live.js";
 import { todayKey } from "./fmt.js";
 import { about, speedSentence } from "./progress.js";
-import { openSdImport, sdState, rescanSd } from "./sd.js";
+import { folderSummary } from "../folders.js";
 
 // ---------- 오늘 완료 (DB 에 완료 시각이 없어 화면이 본 것을 localStorage 에 적는다) ----------
 
@@ -378,27 +378,9 @@ function addSection() {
   box.append(h2("녹음 더 넣기"));
   box.append(el("p", "jobs-hint", "파일을 이 창에 끌어다 놓아도 돼요. 이미 넣은 녹음은 알아서 건너뛰어요."));
   const buttons = el("div", "add-buttons");
-  const sd = button("SD 카드에서 가져오기", "text-btn", () => openSdImport());
-  sd.id = "jobs-sd-button";
-  buttons.append(button("파일 고르기", "text-btn", pickFiles), sd);
-  const sdNote = el("p", "jobs-hint sd-note");
-  sdNote.id = "jobs-sd-note";
-  box.append(buttons, sdNote);
-  paintSdNote(sdNote);
+  buttons.append(button("파일 고르기", "text-btn", pickFiles));
+  box.append(buttons, folderSummary());
   return box;
-}
-
-function paintSdNote(node = $("jobs-sd-note")) {
-  if (!node) return;
-  const n = sdState.files.length;
-  node.textContent = sdState.scanning
-    ? "SD 카드를 살펴보고 있어요…"
-    : n
-      ? `SD 카드에 새 녹음이 ${n}개 있어요.`
-      : sdState.drives.length
-        ? "SD 카드에 새 녹음은 없어요."
-        : "";
-  node.classList.toggle("has-new", n > 0);
 }
 
 function render() {
@@ -527,7 +509,6 @@ export function initQueue() {
     if (name === "jobs") {
       refreshQueue();
       refreshPower();
-      rescanSd(); // 앱이 뜰 때 이미 꽂혀 있던 카드는 이벤트가 지나갔을 수 있다
       render();
     }
   });
@@ -544,6 +525,6 @@ export function initQueue() {
   on("jobs-tick", () => {
     if (currentView() === "jobs") tickNow();
   });
-  on("jobs-sd", () => paintSdNote());
+  on("folders", render);
   paintBadge();
 }

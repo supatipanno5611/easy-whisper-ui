@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod data;
+mod folders;
 mod jobs;
 mod settings;
 mod worker;
@@ -68,6 +69,8 @@ fn save_settings(app: State<App>, settings: Settings) -> CmdResult<()> {
     *app.settings.lock().unwrap() = settings;
     // 모델이 없어서 멈춰 있었다면 다시 시도한다.
     app.worker.wake();
+    // 녹음 폴더가 바뀌었을 수 있다
+    folders::kick();
     Ok(())
 }
 
@@ -152,6 +155,9 @@ pub fn remove_archived_audio(data_dir: &std::path::Path, audio_path: Option<Stri
 /// 그동안 목록에서는 숨긴다.
 #[tauri::command]
 fn delete_recording(app: State<App>, recording_id: i64) -> CmdResult<()> {
+    // 녹음 폴더에 원본이 남아 있어도 다시 넣지 않도록 기억해 둔다
+    let hash = app.db.lock().unwrap().recording(recording_id).map_err(text)?.hash;
+    folders::dismiss(&app.data_dir, &hash);
     if app.worker.delete_when_stopped(recording_id) {
         return Ok(());
     }
@@ -238,10 +244,9 @@ fn main() {
             jobs::delete_partial_model,
             jobs::run_benchmark,
             jobs::cancel_benchmark,
-            jobs::list_removable_drives,
-            jobs::scan_sd,
-            jobs::import_sd_files,
-            jobs::delete_sd_files,
+            folders::folder_status,
+            folders::scan_folders_now,
+            folders::source_exists,
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작할 수 없습니다");
