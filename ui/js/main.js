@@ -13,6 +13,9 @@ import { initShortcuts } from "./shortcuts.js";
 import { initFiles } from "./files.js";
 import { initListen } from "./listen/index.js";
 import { initSearchUi } from "./search/index.js";
+import { initJobs } from "./jobs/index.js";
+import { registerCommand } from "./search/palette.js";
+import { registerJobCommands } from "./jobs/commands.js";
 
 applyPrefs(loadPrefs());
 
@@ -26,6 +29,9 @@ initShortcuts();
 initFiles();
 initListen();
 initSearchUi();
+initJobs();
+// ui-jobs 명령을 팔레트에 넣는다 (이름이 다른 필드를 맞춘다: title→label, enabled→when)
+registerJobCommands((c) => registerCommand({ ...c, label: c.title, when: c.enabled, group: "작업" }));
 
 // ---------- 백엔드 이벤트 → 상태 ----------
 

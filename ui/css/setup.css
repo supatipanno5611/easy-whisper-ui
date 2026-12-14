@@ -1,0 +1,56 @@
+/* 시안 F: 첫 실행 마법사 (<dialog id="setup-wizard">). */
+.setup-dialog { width: min(700px, 94vw); padding: 30px 34px; border-radius: 16px; max-height: 92vh; overflow-y: auto; }
+.setup-dialog h2 { margin: 4px 0 6px; font-size: 1.714rem; }
+.setup-dialog > .hint { line-height: 1.6; }
+.setup-dialog label { margin: 0; }
+
+.setup-steps { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.setup-step { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; }
+.setup-step.ok { border-color: color-mix(in srgb, var(--ok) 30%, var(--line)); background: var(--ok-soft); }
+.setup-step.active { border: 2px solid var(--accent); padding: 15px 17px; }
+.setup-step.bad { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); background: var(--danger-soft); }
+.setup-step.todo { color: var(--muted); }
+.setup-badge {
+  width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--wait-soft); font-weight: 700;
+}
+.setup-step.ok .setup-badge { background: var(--ok); color: var(--bg); }
+.setup-step.active .setup-badge { background: var(--accent); color: var(--on-accent); }
+.setup-step.bad .setup-badge { background: var(--danger); color: var(--bg); }
+.setup-badge .icon { stroke-width: 2.6; }
+.setup-step-body { flex: 1; min-width: 0; }
+.setup-step-title { font-weight: 700; color: var(--text); padding-top: 3px; }
+.setup-step-body > .muted, .setup-step-body > .error-text { margin-top: 4px; line-height: 1.6; font-size: 0.929rem; }
+.setup-path { margin-top: 4px; font-size: 0.857rem; color: var(--muted); overflow-wrap: anywhere; }
+.setup-side { display: flex; flex-direction: column; gap: 6px; }
+.setup-help p { margin: 4px 0 6px; font-size: 0.929rem; }
+.setup-help code { display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); user-select: all; }
+
+.model-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+@media (max-width: 620px) { .model-grid { grid-template-columns: 1fr; } }
+.model-card { display: block; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; }
+.model-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.model-card:has(input:disabled) { cursor: default; }
+.model-top { display: flex; align-items: center; gap: 6px; }
+.setup-dialog .model-top input { height: auto; margin: 0; padding: 0; accent-color: var(--accent); }
+.model-label { font-weight: 700; flex: 1; }
+.model-desc { font-size: 0.857rem; color: var(--muted); margin-top: 6px; line-height: 1.5; font-weight: 400; }
+.model-file { font-size: 0.786rem; color: var(--muted); margin-top: 6px; font-weight: 400; }
+
+.model-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.model-progress { flex: 1; min-width: 220px; font-size: 0.929rem; }
+.progress-line { display: flex; justify-content: space-between; font-size: 0.857rem; color: var(--muted); }
+.model-progress .bar.big { height: 8px; margin-top: 6px; }
+.btn.primary-soft { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.btn.primary-soft:hover { background: var(--accent-soft); }
+
+.bench-result { margin-top: 6px; }
+.bench-big { font-size: 1.286rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.setup-foot { display: flex; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.setup-lang { display: flex !important; align-items: center; gap: 8px; font-weight: 400 !important; font-size: 0.929rem; }
+.setup-lang select { margin: 0; min-width: 8em; }
+.setup-foot .btn { height: 42px; padding: 0 18px; }
+.setup-foot .btn.primary { padding: 0 22px; border-radius: 10px; }
+.setup-foot .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.setup-foot .spacer { flex: 1; }
