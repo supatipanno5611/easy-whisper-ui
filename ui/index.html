@@ -25,13 +25,13 @@
   <button class="nav-item" type="button" data-nav="search" id="nav-search">찾기<span class="nav-count"></span></button>
   <button class="nav-item" type="button" data-nav="contacts" id="open-contacts">상대방<span class="nav-count" id="nav-contacts-count"></span></button>
   <button class="nav-item" type="button" data-nav="jobs" id="open-jobs">작업<span class="nav-count" id="jobs-badge"></span></button>
+  <button class="nav-item" type="button" data-nav="settings" id="open-settings">설정<span class="nav-count"></span></button>
   <span class="rail-spacer"></span>
   <button id="rail-status" class="rail-status" type="button" hidden>
     <span class="rail-status-label">받아쓰는 중</span>
     <span class="rail-status-name" id="rail-status-name"></span>
     <span class="bar"><span id="rail-status-bar"></span></span>
   </button>
-  <button id="open-settings" class="nav-item" type="button">설정</button>
 </nav>
 
 <div class="app-main">
@@ -106,45 +106,11 @@
     <!-- 받아쓰기 작업 현황 (ui-jobs, js/jobs/queue.js 가 채운다) -->
     <section id="view-jobs" class="view jobs" data-view="jobs" hidden></section>
 
-    <!-- 하단 고정 재생 막대: 어느 화면에서든 보인다 -->
-    <div id="player-bar" class="player-bar" hidden>
-      <button id="pl-back" class="btn ghost round" type="button" aria-label="10초 뒤로" title="10초 뒤로">
-        <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-      </button>
-      <button id="pl-play" class="btn play" type="button" aria-label="재생" title="재생 (Space)">
-        <svg class="icon fill icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>
-        <svg class="icon fill icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg>
-      </button>
-      <button id="pl-fwd" class="btn ghost round" type="button" aria-label="10초 앞으로" title="10초 앞으로">
-        <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
-      </button>
-      <span id="pl-now" class="mono muted">0:00</span>
-      <div id="pl-wave" class="wave" role="slider" tabindex="-1" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
-        <canvas id="pl-canvas"></canvas>
-      </div>
-      <span id="pl-total" class="mono muted">0:00</span>
-      <button id="pl-rate" class="btn small mono" type="button" title="재생 속도 ([ / ])">1배</button>
-      <label class="follow-toggle"><input id="pl-follow" type="checkbox" checked>읽는 곳 따라가기</label>
-      <audio id="audio" preload="metadata"></audio>
-    </div>
-  </main>
-</div>
-</div>
-
-<dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
-  <form method="dialog">
-    <h2 id="delete-title">이 통화를 지울까요?</h2>
-    <p id="delete-lead" class="hint">받아쓴 글과 북마크도 함께 지워져요. 휴대폰에서 옮긴 원본 파일은 그대로 남아요.</p>
-    <div class="actions">
-      <button class="btn" type="submit" value="close">닫기</button>
-      <button id="delete-confirm" class="btn delete-confirm" type="button">지우기</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="settings">
-  <form method="dialog">
-    <h2>설정</h2>
+    <section id="view-settings" class="view settings" data-view="settings" hidden>
+<div class="settings-scroll">
+  <form id="settings" class="settings-page" autocomplete="off">
+    <h1>설정</h1>
+    <p class="settings-lead">바꾸면 바로 저장돼요.</p>
     <fieldset id="settings-look">
       <legend>화면</legend>
       <label>테마
@@ -196,12 +162,47 @@
       <button class="btn" type="button" id="open-setup-wizard">처음 준비 다시 하기</button>
     </fieldset>
     <p id="data-dir" class="hint"></p>
+  </form>
+</div>
+    </section>
+
+    <!-- 하단 고정 재생 막대: 어느 화면에서든 보인다 -->
+    <div id="player-bar" class="player-bar" hidden>
+      <button id="pl-back" class="btn ghost round" type="button" aria-label="10초 뒤로" title="10초 뒤로">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+      </button>
+      <button id="pl-play" class="btn play" type="button" aria-label="재생" title="재생 (Space)">
+        <svg class="icon fill icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>
+        <svg class="icon fill icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg>
+      </button>
+      <button id="pl-fwd" class="btn ghost round" type="button" aria-label="10초 앞으로" title="10초 앞으로">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+      </button>
+      <span id="pl-now" class="mono muted">0:00</span>
+      <div id="pl-wave" class="wave" role="slider" tabindex="-1" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <canvas id="pl-canvas"></canvas>
+      </div>
+      <span id="pl-total" class="mono muted">0:00</span>
+      <button id="pl-rate" class="btn small mono" type="button" title="재생 속도 ([ / ])">1배</button>
+      <label class="follow-toggle"><input id="pl-follow" type="checkbox" checked>읽는 곳 따라가기</label>
+      <audio id="audio" preload="metadata"></audio>
+    </div>
+  </main>
+</div>
+</div>
+
+<dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
+  <form method="dialog">
+    <h2 id="delete-title">이 통화를 지울까요?</h2>
+    <p id="delete-lead" class="hint">받아쓴 글과 북마크도 함께 지워져요. 휴대폰에서 옮긴 원본 파일은 그대로 남아요.</p>
     <div class="actions">
-      <button class="btn" type="button" id="cancel-settings">취소</button>
-      <button class="btn primary" type="button" id="save-settings">저장</button>
+      <button class="btn" type="submit" value="close">닫기</button>
+      <button id="delete-confirm" class="btn delete-confirm" type="button">지우기</button>
     </div>
   </form>
 </dialog>
+
+
 
 <script type="module" src="js/main.js"></script>
 </body>

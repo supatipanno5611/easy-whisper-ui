@@ -24,7 +24,6 @@ export function initJobSettings() {
     draft.sd_folders = folders.length ? folders : ["Call", "Recordings"];
   });
   $("open-setup-wizard").addEventListener("click", () => {
-    $("cancel-settings").click(); // 저장하지 않은 설정 창은 취소(미리 보기 되돌림)하고 마법사를 연다
     openSetup();
   });
 }
