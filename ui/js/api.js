@@ -80,6 +80,7 @@ export const cancelBenchmark = () => invoke("cancel_benchmark");
 export const folderStatus = () => invoke("folder_status");
 export const scanFoldersNow = () => invoke("scan_folders_now");
 export const transcriptsHeld = () => invoke("transcripts_held");
+export const openSupport = () => invoke("open_support");
 export const transcriptsBackfill = () => invoke("transcripts_backfill");
 export const sourceExists = (path) => invoke("source_exists", { path });
 export const exportFileName = (recordingId, format) => invoke("export_file_name", { recordingId, format });
