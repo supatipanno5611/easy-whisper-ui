@@ -13,6 +13,7 @@ export function searchInput() {
 
 /** Ctrl+K: 검색창으로. 이미 쓴 말은 골라 둔다. */
 export function focusSearch() {
+  if (currentView() !== "search") showView("search");
   const input = searchInput();
   input.focus();
   input.select();
@@ -20,7 +21,6 @@ export function focusSearch() {
 
 export function clearSearch() {
   searchInput().value = "";
-  if (currentView() === "search") showView("detail");
 }
 
 /** text 안의 query 를 모두 <mark> 로 감싼 요소. */
@@ -47,8 +47,8 @@ function where(hit) {
 /** 결과 그리기. 2단계에서 바꿔 끼울 수 있게 내보낸다. */
 export let renderResults = function (hits, query) {
   $("search-summary").textContent = hits.length
-    ? `"${query}" ${hits.length}건`
-    : `"${query}"에 해당하는 내용이 없습니다.`;
+    ? `'${query}'를 ${hits.length}번 찾았어요`
+    : `'${query}'는 어느 통화에도 없어요.`;
   $("search-rows").replaceChildren(
     ...hits.map((hit) => {
       const li = el("li", "row");
@@ -77,10 +77,7 @@ export function setSearchFetcher(fn) {
 let timer = 0;
 async function run() {
   const query = searchInput().value.trim();
-  if (!query) {
-    if (currentView() === "search") showView("detail");
-    return;
-  }
+  if (!query) return;
   const hits = await fetchHits(query);
   if (searchInput().value.trim() !== query) return; // 그사이 입력이 바뀌었다
   showView("search");

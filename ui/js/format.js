@@ -57,11 +57,11 @@ export function fullDate(date) {
 }
 
 export const STATUS_LABEL = {
-  queued: "대기",
+  queued: "차례를 기다려요",
   running: "받아쓰는 중",
-  paused: "멈춤",
-  done: "완료",
-  failed: "실패",
+  paused: "잠깐 멈췄어요",
+  done: "다 받아썼어요",
+  failed: "손봐야 해요",
 };
 
 export function percent(rec) {
@@ -69,7 +69,9 @@ export function percent(rec) {
 }
 
 export function statusText(rec) {
-  if (rec.status === "running" || rec.status === "paused") return `${STATUS_LABEL[rec.status]} ${percent(rec)}%`;
+  if (rec.status === "running") return `받아쓰는 중 ${percent(rec)}%`;
+  if (rec.status === "paused") return `${percent(rec)}%에서 멈췄어요`;
+  if (rec.status === "failed") return rec.error ? `손봐야 해요 · ${shortError(rec.error)}` : "손봐야 해요";
   return STATUS_LABEL[rec.status] || rec.status;
 }
 
@@ -88,4 +90,12 @@ export function tint(name) {
   let h = 0;
   for (const ch of name || "") h = (h * 31 + ch.codePointAt(0)) >>> 0;
   return (h % 6) + 1;
+}
+
+/** 목록 한 줄에 넣을 짧은 오류 말 */
+export function shortError(text) {
+  const t = String(text || "");
+  if (/ffmpeg|decode|열지|open/i.test(t)) return "파일을 열지 못했어요";
+  if (/model|모델/i.test(t)) return "모델을 찾지 못했어요";
+  return t.length > 24 ? t.slice(0, 24) + "…" : t;
 }

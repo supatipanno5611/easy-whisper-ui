@@ -5,9 +5,9 @@ import * as api from "../api.js";
 import { state } from "../state.js";
 
 export const FORMATS = [
-  { key: "txt", label: "텍스트 (TXT)", hint: "행마다 글 한 줄", ext: "txt", filter: "텍스트" },
-  { key: "srt", label: "자막 (SRT)", hint: "영상 편집기·플레이어용", ext: "srt", filter: "SubRip 자막" },
-  { key: "timestamped", label: "시각 포함 텍스트", hint: "[mm:ss] 글", ext: "txt", filter: "텍스트" },
+  { key: "txt", label: "텍스트 (TXT)", hint: "말한 것을 한 줄씩 적어요", ext: "txt", filter: "텍스트" },
+  { key: "srt", label: "자막 (SRT)", hint: "영상 편집기나 플레이어에서 써요", ext: "srt", filter: "SubRip 자막" },
+  { key: "timestamped", label: "시각을 붙인 텍스트", hint: "줄마다 [분:초]를 앞에 붙여요", ext: "txt", filter: "텍스트" },
 ];
 
 let menu = null;
@@ -40,10 +40,10 @@ export async function exportSelected(format) {
     });
     if (!path) return;
     await api.exportRecordingToFile(id, format, path);
-    toast(`저장했습니다: ${path.split(/[\\/]/).pop()}`, 2400);
+    toast(`저장했어요: ${path.split(/[\\/]/).pop()}`, 2400);
   } catch (err) {
     console.error("[export]", err);
-    toast(`내보내지 못했습니다: ${err}`, 3000);
+    toast(`내보내지 못했어요: ${err}`, 3000);
   }
 }
 

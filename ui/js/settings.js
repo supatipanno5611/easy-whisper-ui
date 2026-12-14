@@ -32,7 +32,7 @@ export async function openSettings() {
   draft = { ...status.settings };
   prefsDraft = loadPrefs();
   showDraft();
-  $("data-dir").textContent = `자료 폴더: ${status.data_dir}`;
+  $("data-dir").textContent = `받아쓴 자료는 ${status.data_dir} 에 있어요.`;
   for (const fn of openHooks) fn(status);
   $("settings").showModal();
 }
@@ -52,6 +52,9 @@ async function save() {
 }
 
 export function initSettings() {
+  // 켜고 끄는 칸은 스위치로 보인다 (모양만, 동작은 그대로)
+  for (const box of document.querySelectorAll('#settings label.check input[type="checkbox"]')) box.classList.add("switch");
+
   $("open-settings").addEventListener("click", openSettings);
 
   $("pref-theme").addEventListener("change", () => {
@@ -64,14 +67,14 @@ export function initSettings() {
   });
 
   $("pick-model").addEventListener("click", async () => {
-    const path = await api.openDialog({ title: "모델 파일 선택", filters: [{ name: "Whisper 모델", extensions: ["bin"] }] });
+    const path = await api.openDialog({ title: "모델 파일을 골라 주세요", filters: [{ name: "Whisper 모델", extensions: ["bin"] }] });
     if (path) {
       draft.model_path = path;
       showDraft();
     }
   });
   $("pick-ffmpeg").addEventListener("click", async () => {
-    const path = await api.openDialog({ title: "ffmpeg 실행 파일 선택" });
+    const path = await api.openDialog({ title: "ffmpeg 실행 파일을 골라 주세요" });
     if (path) {
       draft.ffmpeg_path = path;
       showDraft();
@@ -90,8 +93,8 @@ export function initSettings() {
   });
   $("save-settings").addEventListener("click", () =>
     save().catch((err) => {
-      console.error("[settings] 저장 실패", err);
-      alert(`설정을 저장하지 못했습니다: ${err}`);
+      console.error("[settings] 저장하지 못했어요", err);
+      alert(`설정을 저장하지 못했어요: ${err}`);
     }),
   );
 }

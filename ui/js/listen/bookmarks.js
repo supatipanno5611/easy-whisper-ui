@@ -44,7 +44,7 @@ export async function addHere() {
   const rec = selected();
   if (!rec) return;
   if (!player.hasAudio() && !state.segments.length) {
-    toast("아직 들을 수 있는 부분이 없습니다");
+    toast("아직 들을 수 있는 부분이 없어요");
     return;
   }
   const at = hereMs();
@@ -56,9 +56,9 @@ export async function addHere() {
     setPanelOpen(true);
     editingId = bm.id;
     render();
-    toast(`${clock(at)}에 북마크를 달았습니다`);
+    toast(`${clock(at)}에 북마크를 남겼어요`);
   } catch (err) {
-    toast(`북마크를 달지 못했습니다: ${err}`);
+    toast(`북마크를 남기지 못했어요: ${err}`);
   }
 }
 
@@ -71,7 +71,7 @@ async function saveNote(bm, note) {
     const i = bookmarks.findIndex((b) => b.id === bm.id);
     if (i >= 0) bookmarks[i] = updated;
   } catch (err) {
-    toast(`메모를 저장하지 못했습니다: ${err}`);
+    toast(`메모를 저장하지 못했어요: ${err}`);
   }
   render();
 }
@@ -82,9 +82,9 @@ async function remove(bm) {
     bookmarks = bookmarks.filter((b) => b.id !== bm.id);
     if (editingId === bm.id) editingId = null;
     render();
-    toast("북마크를 지웠습니다");
+    toast("북마크를 지웠어요");
   } catch (err) {
-    toast(`북마크를 지우지 못했습니다: ${err}`);
+    toast(`북마크를 지우지 못했어요: ${err}`);
   }
 }
 
@@ -96,19 +96,19 @@ function card(bm) {
   const head = el("div", "bm-head");
   const time = el("button", "bm-time mono", clock(bm.at_ms));
   time.type = "button";
-  time.title = "이 위치로 가기";
+  time.title = "누르면 이 위치로 가요";
   time.addEventListener("click", () => goTo(bm.at_ms));
   const tools = el("span", "bm-tools");
   const edit = el("button", "btn ghost small", "메모");
   edit.type = "button";
-  edit.title = "메모 고치기";
+  edit.title = "메모를 고쳐요";
   edit.addEventListener("click", () => {
     editingId = bm.id;
     render();
   });
   const del = el("button", "btn ghost small danger", "지우기");
   del.type = "button";
-  del.title = "북마크 지우기";
+  del.title = "북마크를 지워요";
   del.addEventListener("click", () => remove(bm));
   tools.append(edit, del);
   head.append(time, tools);
@@ -118,7 +118,7 @@ function card(bm) {
     const area = el("textarea", "bm-note-edit");
     area.value = bm.note || "";
     area.rows = 3;
-    area.placeholder = "메모 (Enter 저장, Shift+Enter 줄바꿈, Esc 취소)";
+    area.placeholder = "메모를 적어요 · Enter 저장 · Shift+Enter 줄바꿈 · Esc 취소";
     area.setAttribute("aria-label", `${clock(bm.at_ms)} 북마크 메모`);
     let done = false;
     area.addEventListener("keydown", (event) => {
@@ -144,7 +144,7 @@ function card(bm) {
       area.setSelectionRange(area.value.length, area.value.length);
     });
   } else {
-    const note = el("button", "bm-note" + (bm.note ? "" : " empty"), bm.note || "메모 없음 — 누르면 그 위치로");
+    const note = el("button", "bm-note" + (bm.note ? "" : " empty"), bm.note || "메모가 없어요. 누르면 이 위치로 가요");
     note.type = "button";
     note.addEventListener("click", () => goTo(bm.at_ms));
     note.addEventListener("dblclick", () => {
@@ -206,12 +206,12 @@ export function setPanelOpen(open) {
 export function buildPanel() {
   const aside = el("aside", "listen-panel");
   aside.id = "listen-panel";
-  aside.setAttribute("aria-label", "북마크와 메모");
+  aside.setAttribute("aria-label", "북마크");
   aside.innerHTML = `
-    <h3>북마크와 메모 <span id="bm-count" class="count mono"></span></h3>
+    <h3>북마크 <span id="bm-count" class="count mono"></span></h3>
     <ol id="bm-list" class="bm-list"></ol>
-    <p id="bm-empty" class="hint bm-empty">아직 북마크가 없습니다.</p>
-    <button id="bm-add" class="bm-add" type="button">지금 위치에 북마크 <kbd>B</kbd></button>
+    <p id="bm-empty" class="hint bm-empty">북마크가 아직 없어요. B를 누르면 지금 위치를 남겨요.</p>
+    <button id="bm-add" class="text-btn bm-add" type="button">지금 위치 북마크하기 (B)</button>
     <h3 class="keys-title">단축키</h3>
     <dl id="listen-keys" class="listen-keys"></dl>`;
   return aside;
@@ -224,7 +224,7 @@ export function initBookmarks() {
   setPanelOpen(listenPrefs().panel);
   render();
 
-  bind("B", addHere, { description: "지금 위치에 북마크" });
+  bind("B", addHere, { description: "지금 위치 북마크하기" });
 
   on("select", ({ id, changed }) => {
     if (changed) load(id);

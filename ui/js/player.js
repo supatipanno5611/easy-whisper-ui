@@ -63,7 +63,7 @@ export function setRate(rate) {
   const value = RATES.includes(rate) ? rate : 1;
   audio().playbackRate = value;
   localStorage.setItem(RATE_KEY, String(value));
-  $("pl-rate").textContent = `${value}×`;
+  $("pl-rate").textContent = `${value}배`;
   emitState();
 }
 
@@ -225,7 +225,7 @@ export function initPlayer() {
     redraw();
   });
   a.addEventListener("ended", emitState);
-  a.addEventListener("ratechange", () => ($("pl-rate").textContent = `${a.playbackRate}×`));
+  a.addEventListener("ratechange", () => ($("pl-rate").textContent = `${a.playbackRate}배`));
   a.addEventListener("error", () => {
     if (loadedId != null) console.warn("[player] 오디오를 열 수 없습니다:", a.error?.message || a.error?.code);
   });

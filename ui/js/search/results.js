@@ -1,11 +1,11 @@
-// 시안 C: 검색 우선 화면. 결과를 통화별로 묶고(일치 위치 막대), 필터 칩(상대방·기간·태그·정확히 일치·정렬),
-// 오른쪽 맥락 미리보기("여기부터 듣기", "통화 열기"). ↑↓ 로 결과를 옮기고 Enter 로 연다.
+// 찾기 화면: 결과를 통화별로 묶고, 위에 결과를 한 문장으로 말하는 제목과 글자 고르기 단추(상대방·기간·태그·정확히 일치·정렬),
+// 오른쪽 회색 칸에 앞뒤 대화("여기부터 듣기", "통화 전체 열기"). ↑↓ 로 결과를 옮기고 Enter 로 연다.
 // search.js 의 setSearchFetcher / setResultRenderer 로 기본 평평한 결과를 바꿔 끼운다.
 import { $, el } from "../dom.js";
 import * as api from "../api.js";
 import { on } from "../bus.js";
 import { selectRecording } from "../state.js";
-import { clock, dayLabel, displayName, longDuration, parseLocal, timeOfDay } from "../format.js";
+import { clock, dayLabel, displayName, parseLocal, timeOfDay } from "../format.js";
 import { currentView, showView } from "../views.js";
 import * as search from "../search.js";
 import * as player from "../player.js";
@@ -83,14 +83,14 @@ async function rerun() {
 let shell = null; // { chips, summary, list, preview }
 
 function buildShell() {
-  const view = $("view-search");
+  const view = $("search-body"); // 위쪽 큰 검색칸(index.html)은 그대로 두고 아래만 바꾼다
   const head = el("div", "sr-head");
+  const summary = el("h1", "sr-summary");
+  summary.setAttribute("aria-live", "polite");
   const chips = el("div", "sr-chips");
   chips.setAttribute("role", "toolbar");
-  chips.setAttribute("aria-label", "검색 조건");
-  const summary = el("span", "sr-summary");
-  summary.setAttribute("aria-live", "polite");
-  head.append(chips, summary);
+  chips.setAttribute("aria-label", "찾는 조건");
+  head.append(summary, chips);
 
   const body = el("div", "sr-body");
   const list = el("div", "sr-list");
@@ -98,7 +98,7 @@ function buildShell() {
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", "검색 결과");
   const preview = el("aside", "sr-preview");
-  preview.setAttribute("aria-label", "미리 보기");
+  preview.setAttribute("aria-label", "앞뒤 대화");
   body.append(list, preview);
   view.replaceChildren(head, body);
   shell = { chips, summary, list, preview };
@@ -112,26 +112,40 @@ function buildShell() {
   renderChips();
 }
 
-// ---------- 필터 칩 ----------
+// ---------- 고르기 단추 (글자 + 작은 꺾쇠) ----------
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function chevron() {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "sr-chev");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", "M6 9l6 6 6-6");
+  svg.append(path);
+  return svg;
+}
 
 function chipButton(label, active, onClick, { menu = false, pressed = null } = {}) {
-  const b = el("button", "sr-chip" + (active ? " active" : ""), label + (menu ? " ▾" : ""));
+  const b = el("button", "sr-chip" + (active ? " active" : ""));
   b.type = "button";
+  b.append(el("span", "sr-chip-label", label));
+  if (menu) b.append(chevron());
   if (menu) b.setAttribute("aria-haspopup", "true");
   if (pressed != null) b.setAttribute("aria-pressed", String(pressed));
   b.addEventListener("click", () => onClick(b));
   return b;
 }
 
-/** 켜진 필터 칩 옆의 ✕ (풀기). */
+/** 켜진 조건 옆의 작은 × (풀기). */
 function chipGroup(button, active, clear, what) {
   const group = el("span", "sr-chip-group");
   group.append(button);
   if (active) {
-    const x = el("button", "sr-chip-x", "✕");
+    const x = el("button", "sr-chip-x", "×");
     x.type = "button";
     x.setAttribute("aria-label", `${what} 조건 풀기`);
-    x.title = `${what} 조건 풀기`;
+    x.title = `${what} 조건을 풀어요`;
     x.addEventListener("click", clear);
     group.append(x);
   }
@@ -146,25 +160,25 @@ function renderChips() {
   const focusedAt = [...shell.chips.querySelectorAll(".sr-chip")].indexOf(document.activeElement);
   shell.chips.replaceChildren(
     chipGroup(
-      chipButton(`상대방: ${filters.contact || "전체"}`, !!filters.contact, contactMenu, { menu: true }),
+      chipButton(filters.contact || "모든 사람", !!filters.contact, contactMenu, { menu: true }),
       !!filters.contact,
       () => setFilters({ contact: null }),
       "상대방",
     ),
     chipGroup(
-      chipButton(`기간: ${period.key === "all" ? "전체" : period.label}`, period.key !== "all", periodMenu, { menu: true }),
+      chipButton(period.label, period.key !== "all", periodMenu, { menu: true }),
       period.key !== "all",
       () => setFilters({ period: "all" }),
       "기간",
     ),
     chipGroup(
-      chipButton(filters.tags.length ? `태그: ${filters.tags.map((t) => "#" + t).join(" ")}` : "태그: 전체", filters.tags.length > 0, tagMenu, { menu: true }),
+      chipButton(filters.tags.length ? filters.tags.map((t) => "#" + t).join(" ") : "모든 태그", filters.tags.length > 0, tagMenu, { menu: true }),
       filters.tags.length > 0,
       () => setFilters({ tags: [] }),
       "태그",
     ),
     chipButton("정확히 일치", filters.exact, () => setFilters({ exact: !filters.exact }), { pressed: filters.exact }),
-    chipButton(`정렬: ${sort.label}`, false, sortMenu, { menu: true }),
+    chipButton(sort.label, false, sortMenu, { menu: true }),
   );
   if (focusedAt >= 0) shell.chips.querySelectorAll(".sr-chip")[focusedAt]?.focus();
 }
@@ -202,7 +216,7 @@ async function contactMenu(anchor) {
   const box = el("div", "menu");
   const input = el("input", "menu-filter");
   input.type = "search";
-  input.placeholder = "이름이나 번호";
+  input.placeholder = "이름이나 번호로 찾기";
   input.setAttribute("aria-label", "상대방 찾기");
   const holder = el("div", "menu-scroll");
   box.append(input, holder);
@@ -224,8 +238,8 @@ async function contactMenu(anchor) {
     };
     holder.replaceChildren(
       menuList([
-        { label: "전체", on: !filters.contact, pick: pick(null) },
-        ...people.map((c) => ({ label: c.name, sub: `${c.recordings}건`, on: filters.contact === c.name, pick: pick(c.name) })),
+        { label: "모든 사람", on: !filters.contact, pick: pick(null) },
+        ...people.map((c) => ({ label: c.name, sub: `통화 ${c.recordings}개`, on: filters.contact === c.name, pick: pick(c.name) })),
       ]),
     );
   };
@@ -263,7 +277,7 @@ function tagMenu(anchor) {
   const tags = tagList();
   const box = el("div", "menu");
   if (!tags.length) {
-    box.append(el("p", "hint pad", "아직 붙인 태그가 없습니다. 통화 머리의 \"+ 태그\"로 붙이세요."));
+    box.append(el("p", "hint pad", "아직 단 태그가 없어요. 통화 위의 '태그 달기'로 달 수 있어요."));
     openPopover(anchor, box);
     return;
   }
@@ -271,7 +285,7 @@ function tagMenu(anchor) {
     const list = menuList(
       tags.map((t) => ({
         label: `#${t.name}`,
-        sub: `${t.count}건`,
+        sub: `통화 ${t.count}개`,
         on: filters.tags.some((x) => x.toLowerCase() === t.name.toLowerCase()),
         pick: () => {
           const on = filters.tags.some((x) => x.toLowerCase() === t.name.toLowerCase());
@@ -284,7 +298,7 @@ function tagMenu(anchor) {
       })),
       { multi: true },
     );
-    box.replaceChildren(el("p", "menu-note", "고른 태그가 모두 붙은 통화만"), list);
+    box.replaceChildren(el("p", "menu-note", "고른 태그가 모두 달린 통화만 보여요"), list);
   };
   draw();
   openPopover(anchor, box);
@@ -331,32 +345,15 @@ function whenText(rec) {
 
 function card(group, query, exact) {
   const rec = group.recording;
-  const node = el("section", "sr-card");
+  const node = el("section", "sr-group");
   node.dataset.id = rec.id;
-  const head = el("div", "sr-card-head");
+  const head = el("h2", "sr-group-head");
   const name = el("button", "sr-name", displayName(rec));
   name.type = "button";
-  name.title = "통화 열기";
+  name.title = "통화를 열어요";
   name.addEventListener("click", () => openCall(rec.id, group.matches[0]?.segment.start_ms ?? null));
-  head.append(name, el("span", "sr-when", `${whenText(rec)} · ${clock(rec.duration_ms)}`), el("span", "sr-count", `${group.match_count}곳`));
+  head.append(name, el("span", "sr-when", whenText(rec)));
   node.append(head);
-
-  // 통화 안 일치 위치 막대
-  const track = el("div", "sr-track");
-  track.setAttribute("aria-hidden", "true");
-  for (const m of group.matches) {
-    const tick = el("span", "sr-tick");
-    tick.style.left = `${Math.max(0, Math.min(1, m.position)) * 100}%`;
-    tick.title = clock(m.segment.start_ms);
-    tick.addEventListener("click", () => {
-      expanded.add(rec.id);
-      render(last.res, last.query, true);
-      const i = flat.findIndex((f) => f.match.segment.id === m.segment.id);
-      if (i >= 0) select(i);
-    });
-    track.append(tick);
-  }
-  node.append(track);
 
   const hits = el("div", "sr-hits");
   const all = expanded.has(rec.id) ? group.matches : group.matches.slice(0, SHOW);
@@ -376,7 +373,7 @@ function card(group, query, exact) {
   }
   node.append(hits);
   if (group.matches.length > all.length) {
-    const more = el("button", "btn ghost small sr-more", `${group.matches.length - all.length}곳 더 보기`);
+    const more = el("button", "text-btn sr-more", `${group.matches.length - all.length}번 더 보기`);
     more.type = "button";
     more.addEventListener("click", () => {
       const keep = flat[selectedIndex]?.match.segment.id;
@@ -399,17 +396,21 @@ function render(res, query, keepScroll = false, keepSegmentId = null) {
   const cards = groups.map((g) => card(g, query, res.exact));
 
   if (groups.length) {
-    shell.summary.textContent = `통화 ${groups.length}개에서 ${res.total_matches}곳 찾음${res.truncated ? " (일부만)" : ""}`;
-    shell.list.replaceChildren(...cards);
+    shell.summary.textContent = `통화 ${groups.length}개에서 ${res.total_matches}번 찾았어요`;
+    const nodes = [...cards];
+    if (res.truncated) nodes.push(el("p", "sr-note", "너무 많아서 앞쪽 결과만 보여요. 말을 더 붙여 좁혀 볼까요?"));
+    shell.list.replaceChildren(...nodes);
   } else {
-    shell.summary.textContent = "";
+    shell.summary.textContent = `'${query}'${hasBatchim(query) ? "은" : "는"} 어느 통화에도 없어요`;
     const empty = el("div", "sr-empty");
-    empty.append(el("p", "", `"${query}"에 해당하는 내용이 없습니다.`));
     if (anyFilter()) {
-      const b = el("button", "btn", "조건 모두 풀고 다시 찾기");
+      empty.append(el("p", "", "조건을 풀어 볼까요?"));
+      const b = el("button", "btn", "조건 풀고 다시 찾기");
       b.type = "button";
       b.addEventListener("click", clearFilters);
       empty.append(b);
+    } else {
+      empty.append(el("p", "", "다른 말로 찾아 볼까요?"));
     }
     shell.list.replaceChildren(empty);
   }
@@ -429,13 +430,13 @@ function select(index, { scroll = true } = {}) {
   if (prev) {
     prev.node.classList.remove("selected");
     prev.node.setAttribute("aria-selected", "false");
-    prev.node.closest(".sr-card")?.classList.remove("selected");
+    prev.node.closest(".sr-group")?.classList.remove("selected");
   }
   selectedIndex = index;
   const cur = flat[index];
   cur.node.classList.add("selected");
   cur.node.setAttribute("aria-selected", "true");
-  cur.node.closest(".sr-card")?.classList.add("selected");
+  cur.node.closest(".sr-group")?.classList.add("selected");
   if (scroll) cur.node.scrollIntoView({ block: "nearest" });
   renderPreview(cur);
 }
@@ -446,26 +447,47 @@ export function moveSelection(dir) {
   return true;
 }
 
+/** 끝 글자에 받침이 있나. 한글이 아니면 null. */
+function hasBatchim(word) {
+  const code = word.charCodeAt(word.length - 1) - 0xac00;
+  if (!(code >= 0 && code <= 11171)) return null;
+  return code % 28 !== 0;
+}
+
+/** "김민수와 통화" — 받침에 따라 와/과. 한글로 끝나지 않으면 이름만. */
+function callTitle(name) {
+  const b = hasBatchim(name);
+  return b == null ? name : `${name}${b ? "과" : "와"} 통화`;
+}
+
+function speakerName(s, rec) {
+  if (s.speaker === "me") return "나";
+  if (s.speaker === "other") return rec.contact || "상대방";
+  return null;
+}
+
 let previewSeq = 0;
 async function renderPreview(item) {
   const box = shell.preview;
   const seq = ++previewSeq;
   if (!item) {
-    box.replaceChildren(el("p", "hint pad", "결과를 고르면 앞뒤 맥락이 보입니다."));
+    box.replaceChildren(el("p", "sr-pv-empty", "결과를 고르면 앞뒤 대화가 보여요."));
     return;
   }
   const rec = item.group.recording;
   const seg = item.match.segment;
   const head = el("div", "sr-pv-head");
-  head.append(el("div", "sr-pv-label", "미리 보기"));
   const date = parseLocal(rec.recorded_at);
-  head.append(el("div", "sr-pv-title", [displayName(rec), date ? dayLabel(date) : null, clock(seg.start_ms)].filter(Boolean).join(" · ")));
+  head.append(
+    el("h2", "sr-pv-title", callTitle(displayName(rec))),
+    el("div", "sr-pv-sub", [date ? dayLabel(date) : null, `${clock(seg.start_ms)} 앞뒤`].filter(Boolean).join(" · ")),
+  );
   const rows = el("ol", "sr-pv-rows");
   const actions = el("div", "sr-pv-actions");
   const listen = el("button", "btn primary", "여기부터 듣기");
   listen.type = "button";
   listen.addEventListener("click", () => openCall(rec.id, seg.start_ms, { play: true }));
-  const open = el("button", "btn", "통화 열기");
+  const open = el("button", "btn ghost", "통화 전체 열기");
   open.type = "button";
   open.addEventListener("click", () => openCall(rec.id, seg.start_ms));
   actions.append(listen, open);
@@ -482,13 +504,16 @@ async function renderPreview(item) {
   rows.replaceChildren(
     ...context.map((s) => {
       const li = el("li", "sr-pv-row" + (s.id === seg.id ? " current" : ""));
-      li.append(el("time", "", clock(s.start_ms)), s.id === seg.id ? markWords(s.text, last.query, last.res.exact) : el("span", "text", s.text));
-      li.title = "이 행부터 통화 열기";
+      const meta = el("div", "sr-pv-meta");
+      const who = speakerName(s, rec);
+      if (who) meta.append(el("b", "", who), " · ");
+      meta.append(el("time", "", clock(s.start_ms)));
+      li.append(meta, s.id === seg.id ? markWords(s.text, last.query, last.res.exact) : el("span", "text", s.text));
+      li.title = "여기부터 통화를 열어요";
       li.addEventListener("click", () => openCall(rec.id, s.start_ms));
       return li;
     }),
   );
-  if (rec.duration_ms) head.append(el("div", "sr-pv-sub", `${longDuration(rec.duration_ms)} 중 ${clock(seg.start_ms)}`));
 }
 
 /** 통화를 그 시각에서 연다. play 면 바로 듣는다. */

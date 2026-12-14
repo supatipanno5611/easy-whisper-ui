@@ -3,7 +3,7 @@ import { $, el, toast } from "./dom.js";
 import { on } from "./bus.js";
 import * as api from "./api.js";
 import { state, selected, indexAt, setActive, refreshRecordings } from "./state.js";
-import { clock, displayName, fullDate, longDuration, parseLocal, percent, STATUS_LABEL } from "./format.js";
+import { clock, displayName, fullDate, longDuration, parseLocal, percent } from "./format.js";
 import * as player from "./player.js";
 import { currentView, showView } from "./views.js";
 
@@ -43,10 +43,10 @@ function renderHead() {
   if (!rec) return;
 
   $("title").textContent = displayName(rec);
+  // 시안 A: 날짜 · 길이만. 파일 이름은 마우스를 올리면 보인다. 상태는 아래 진행 문장이 말한다.
   const parts = [fullDate(parseLocal(rec.recorded_at)), longDuration(rec.duration_ms)];
-  if (rec.status !== "done") parts.push(STATUS_LABEL[rec.status]);
-  parts.push(rec.file_name);
   $("meta").textContent = parts.filter(Boolean).join(" · ");
+  $("meta").title = rec.file_name;
 
   $("error").hidden = !rec.error;
   $("error").textContent = rec.error || "";
@@ -87,14 +87,26 @@ function renderRows() {
 }
 
 function progressText(rec) {
-  if (rec.status === "queued") return "대기 중 · 차례가 오면 받아씁니다";
-  const head = rec.status === "paused" ? "멈춤" : "받아쓰는 중";
-  const parts = [`${head} · ${clock(rec.progress_ms)}까지 완료 (${percent(rec)}%)`];
+  // 해요체 한두 문장: "19분 44초까지 받아썼어요. 나머지는 29분쯤 걸려요."
+  let head;
+  if (rec.status === "queued") head = "차례를 기다리고 있어요. 차례가 오면 받아써 드릴게요.";
+  else if (rec.status === "paused") head = `${spoken(rec.progress_ms)}까지 받아쓰고 멈췄어요.`;
+  else head = rec.progress_ms > 0 ? `${spoken(rec.progress_ms)}까지 받아썼어요.` : "받아쓰기를 시작했어요.";
+  const parts = [head];
   for (const fn of progressSuffixes) {
     const extra = fn(rec);
     if (extra) parts.push(extra);
   }
-  return parts.join(" · ");
+  return parts.join(" ");
+}
+
+/** 1184000 → "19분 44초" */
+function spoken(ms) {
+  const sec = Math.floor((ms || 0) / 1000);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  return [h && `${h}시간`, m && `${m}분`, (s || (!h && !m)) && `${s}초`].filter(Boolean).join(" ");
 }
 
 function renderProgressRow() {

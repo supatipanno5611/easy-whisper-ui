@@ -41,7 +41,7 @@ function entryRow(entry) {
       entries = entries.filter((e) => e.id !== entry.id);
       render();
     } catch (err) {
-      toast(`지우지 못했습니다: ${err}`);
+      toast(`지우지 못했어요: ${err}`);
     }
   });
   const save = async () => {
@@ -50,7 +50,7 @@ function entryRow(entry) {
     if (w === entry.wrong && r === entry.right) return;
     if (!w) {
       wrong.value = entry.wrong;
-      toast("틀린 말은 비울 수 없습니다");
+      toast("틀린 말은 비워 둘 수 없어요");
       return;
     }
     try {
@@ -58,7 +58,7 @@ function entryRow(entry) {
       Object.assign(entry, updated);
       updateApply();
     } catch (err) {
-      toast(`고치지 못했습니다: ${err}`);
+      toast(`고치지 못했어요: ${err}`);
       wrong.value = entry.wrong;
       right.value = entry.right;
     }
@@ -100,7 +100,7 @@ async function add() {
     $("dc-new-wrong").focus();
     render();
   } catch (err) {
-    toast(`더하지 못했습니다: ${err}`);
+    toast(`넣지 못했어요: ${err}`);
   }
 }
 
@@ -113,22 +113,22 @@ async function preview() {
     if (k !== previewKey()) return;
     previewedKey = result.segments ? k : null;
     $("dc-summary").textContent = result.segments
-      ? `${result.segments}행이 바뀝니다.`
+      ? `문장 ${result.segments}개가 바뀌어요.`
       : entries.length
-        ? "바뀌는 곳이 없습니다."
-        : "사전이 비어 있습니다.";
+        ? "바뀌는 곳이 없어요."
+        : "사전이 아직 비어 있어요.";
     $("dc-preview-list").replaceChildren(
       ...result.items
         .filter((item) => item.occurrences > 0)
         .map((item) => {
           const li = el("li");
-          li.append(el("span", "", `${item.wrong} → ${item.right || "(지움)"}`), el("span", "mono muted", `${item.segments}행 · ${item.occurrences}곳`));
+          li.append(el("span", "", `${item.wrong} → ${item.right || "(지워요)"}`), el("span", "mono muted", `문장 ${item.segments}개 · ${item.occurrences}곳`));
           return li;
         }),
     );
   } catch (err) {
     previewedKey = null;
-    $("dc-summary").textContent = `미리 보지 못했습니다: ${err}`;
+    $("dc-summary").textContent = `미리 보지 못했어요: ${err}`;
   }
   updateApply();
 }
@@ -138,12 +138,12 @@ async function apply() {
   try {
     const changed = await api.applyDictionary(scopeId());
     previewedKey = null;
-    $("dc-summary").textContent = `${changed}행을 바꿨습니다. 행마다 원문으로 되돌릴 수 있습니다.`;
+    $("dc-summary").textContent = `문장 ${changed}개를 바꿨어요. 문장마다 원문으로 되돌릴 수 있어요.`;
     $("dc-preview-list").replaceChildren();
     updateApply();
     await reloadSegments();
   } catch (err) {
-    toast(`적용하지 못했습니다: ${err}`);
+    toast(`바꾸지 못했어요: ${err}`);
   }
 }
 
@@ -163,7 +163,7 @@ export async function openDictionary() {
     $("dc-auto").checked = !!auto;
   } catch (err) {
     entries = [];
-    toast(`사전을 불러오지 못했습니다: ${err}`);
+    toast(`사전을 불러오지 못했어요: ${err}`);
   }
   render();
   $("listen-dictionary").showModal();
@@ -176,22 +176,22 @@ export function buildDictionaryDialog() {
   dialog.setAttribute("aria-labelledby", "dc-title");
   dialog.innerHTML = `
     <h2 id="dc-title">단어 교체 사전</h2>
-    <p class="hint">자주 잘못 받아쓰는 말을 바른 말로 바꿉니다. 긴 말부터, 대소문자를 가려 그대로 바꿉니다.</p>
-    <label class="check dc-auto"><input id="dc-auto" type="checkbox"> 새로 받아쓴 글에 자동으로 적용 <small>(받아쓴 원문은 남습니다)</small></label>
+    <p class="hint">자주 잘못 받아쓰는 말을 바른 말로 바꿔요. 긴 말부터 바꾸고, 대소문자까지 같아야 바꿔요.</p>
+    <label class="dc-auto"><span>새로 받아쓴 글도 바로 바꾸기<small>받아쓴 원문은 그대로 남아요</small></span><input id="dc-auto" class="switch" type="checkbox"></label>
     <form id="dc-new" class="dc-entry dc-new">
       <input id="dc-new-wrong" placeholder="틀린 말 (예: 잔 금)" aria-label="새 틀린 말" spellcheck="false">
       <span class="dc-arrow" aria-hidden="true">→</span>
       <input id="dc-new-right" placeholder="바른 말 (예: 잔금)" aria-label="새 바른 말" spellcheck="false">
-      <button class="btn" type="submit">더하기</button>
+      <button class="btn" type="submit">넣기</button>
     </form>
     <ol id="dc-list" class="dc-list"></ol>
-    <p id="dc-empty" class="hint">아직 항목이 없습니다.</p>
-    <h3 class="dc-sub">이미 받아쓴 글에 적용</h3>
+    <p id="dc-empty" class="hint">아직 넣은 말이 없어요.</p>
+    <h3 class="dc-sub">이미 받아쓴 글도 바꾸기</h3>
     <div class="rp-scope" role="radiogroup" aria-label="범위">
       <label class="check"><input type="radio" name="dc-scope" id="dc-scope-one" checked><span id="dc-scope-one-label">이 통화</span></label>
       <label class="check"><input type="radio" name="dc-scope" id="dc-scope-all">모든 통화</label>
-      <button id="dc-preview" class="btn" type="button">미리보기</button>
-      <button id="dc-apply" class="btn primary" type="button" disabled>적용</button>
+      <button id="dc-preview" class="btn" type="button">미리 보기</button>
+      <button id="dc-apply" class="btn primary" type="button" disabled>바꾸기</button>
     </div>
     <p id="dc-summary" class="hint" aria-live="polite"></p>
     <ul id="dc-preview-list" class="dc-preview"></ul>
@@ -207,9 +207,9 @@ export function initDictionary() {
   $("dc-auto").addEventListener("change", async () => {
     try {
       await api.setDictAutoApply($("dc-auto").checked);
-      toast($("dc-auto").checked ? "새로 받아쓴 글에 사전을 적용합니다" : "자동 적용을 껐습니다");
+      toast($("dc-auto").checked ? "이제 새로 받아쓴 글도 바로 바꿔요" : "새로 받아쓴 글은 그대로 둬요");
     } catch (err) {
-      toast(`바꾸지 못했습니다: ${err}`);
+      toast(`설정을 바꾸지 못했어요: ${err}`);
       $("dc-auto").checked = !$("dc-auto").checked;
     }
   });

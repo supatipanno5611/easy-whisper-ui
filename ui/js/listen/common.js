@@ -8,7 +8,7 @@ import { resumeFollow } from "../transcript.js";
 // ---------- 설정 (localStorage "ewu.listen") ----------
 
 const PREFS_KEY = "ewu.listen";
-const DEFAULTS = { dimLowConfidence: true, lowConfidence: 0.5, reading: false, panel: true };
+const DEFAULTS = { dimLowConfidence: true, lowConfidence: 0.5, reading: false, panel: false };
 
 export function listenPrefs() {
   try {
@@ -78,7 +78,8 @@ function cssColor(name, fallback) {
 }
 
 export function markerColor(kind) {
-  return kind === "bookmark" ? cssColor("--listen-bookmark", "#2f55d4") : cssColor("--listen-hit", "#d08a00");
+  // 북마크는 파란색(--accent), 찾은 곳은 잘 안 들린 부분 밑줄과 같은 색(--low-conf)
+  return kind === "bookmark" ? cssColor("--accent", "#2d5be3") : cssColor("--low-conf", "#b06a00");
 }
 
 export function setMarkerSource(name, list) {

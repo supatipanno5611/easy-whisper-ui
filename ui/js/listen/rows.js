@@ -1,5 +1,5 @@
 // 행 꾸미기와 행 고치기: 고친 행 표시·원문 보기·되돌리기, 더블클릭(또는 E)으로 고치기,
-// 확신도 낮은 행 옅게, 화자(나/상대방) 표시와 행별 지정, 통화 전체 나/상대방 바꾸기.
+// 잘 안 들린 행에 점선 밑줄, 화자(나/상대) 이름 표시와 행별 지정, 통화 전체 나/상대 바꾸기.
 import { $, el, toast } from "../dom.js";
 import { on } from "../bus.js";
 import * as api from "../api.js";
@@ -10,8 +10,7 @@ import * as player from "../player.js";
 import { bind } from "../shortcuts.js";
 import { listenPrefs, reloadSegments, replaceSegment, selected } from "./common.js";
 
-const SPEAKER_LABEL = { me: "나", other: "상대" };
-const SPEAKER_NAME = { me: "나", other: "상대방" };
+const LOW_CONF_TIP = "잘 안 들린 부분이에요. 두 번 눌러서 고칠 수 있어요";
 const NEXT_SPEAKER = { null: "me", me: "other", other: null };
 
 let editingIndex = -1;
@@ -21,14 +20,13 @@ let editingIndex = -1;
 export function decorateRow(li, segment, index) {
   const text = li.querySelector(".text");
 
-  // 화자
+  // 화자: 문장 위에 굵은 작은 글씨로 "나" 또는 상대 이름
   const spk = el("button", "spk");
   spk.type = "button";
   spk.dataset.speaker = segment.speaker || "none";
-  spk.textContent = segment.speaker ? SPEAKER_LABEL[segment.speaker] : "?";
-  spk.title = segment.speaker
-    ? `화자: ${SPEAKER_NAME[segment.speaker]} (눌러서 바꾸기)`
-    : "화자 모름 (눌러서 나/상대방 지정)";
+  const name = speakerName(segment.speaker);
+  spk.textContent = name || "누가 말했나요?";
+  spk.title = name ? `${name}의 말이에요. 누르면 화자를 바꿔요` : "누르면 나 또는 상대로 정해요";
   spk.setAttribute("aria-label", spk.title);
   spk.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -42,7 +40,7 @@ export function decorateRow(li, segment, index) {
   const conf = segment.confidence;
   if (conf != null && conf < listenPrefs().lowConfidence) {
     li.classList.add("low-conf");
-    li.title = `확신도 ${Math.round(conf * 100)}% — 잘못 받아썼을 수 있습니다`;
+    text.title = LOW_CONF_TIP;
   }
 
   // 고친 행
@@ -50,7 +48,7 @@ export function decorateRow(li, segment, index) {
     li.classList.add("edited");
     const mark = el("button", "edit-mark", "고침");
     mark.type = "button";
-    mark.title = "고친 행 — 눌러서 원문 보기";
+    mark.title = "고친 문장이에요. 누르면 원문을 보여 드려요";
     mark.setAttribute("aria-expanded", "false");
     mark.addEventListener("click", (event) => {
       event.stopPropagation();
@@ -66,6 +64,13 @@ export function decorateRow(li, segment, index) {
     window.getSelection()?.removeAllRanges();
     startEdit(index);
   });
+}
+
+/** "나", 상대 이름(연락처가 있으면) 또는 "상대". 화자를 모르면 "". */
+function speakerName(speaker) {
+  if (speaker === "me") return "나";
+  if (speaker === "other") return selected()?.contact || "상대";
+  return "";
 }
 
 function stopInside(node) {
@@ -109,9 +114,9 @@ async function revertRow(index) {
   try {
     const updated = await api.revertSegment(seg.id);
     replaceSegment(updated, refreshRow);
-    toast("원문으로 되돌렸습니다");
+    toast("원문으로 되돌렸어요");
   } catch (err) {
-    toast(`되돌리지 못했습니다: ${err}`);
+    toast(`되돌리지 못했어요: ${err}`);
   }
 }
 
@@ -181,7 +186,7 @@ async function saveEdit(index, value) {
   if (!seg) return;
   const text = value.replace(/\s+$/, "").replace(/^\s+/, "");
   if (!text) {
-    toast("빈 글로는 고칠 수 없습니다");
+    toast("빈칸으로는 고칠 수 없어요");
     refreshRow(index);
     return;
   }
@@ -192,9 +197,9 @@ async function saveEdit(index, value) {
   try {
     const updated = await api.editSegment(seg.id, text);
     replaceSegment(updated, refreshRow);
-    toast(updated.original_text != null ? "고쳤습니다 · 원문은 남아 있습니다" : "원문과 같아져 고친 표시를 지웠습니다");
+    toast(updated.original_text != null ? "고쳤어요. 원문은 그대로 남아 있어요" : "원문과 같아져서 고침 표시를 지웠어요");
   } catch (err) {
-    toast(`고치지 못했습니다: ${err}`);
+    toast(`고치지 못했어요: ${err}`);
     refreshRow(index);
   }
 }
@@ -210,7 +215,7 @@ async function cycleSpeaker(index) {
     replaceSegment(updated, refreshRow);
     updateSwapButton();
   } catch (err) {
-    toast(`화자를 바꾸지 못했습니다: ${err}`);
+    toast(`화자를 바꾸지 못했어요: ${err}`);
   }
 }
 
@@ -220,9 +225,9 @@ async function swapAll() {
   try {
     const changed = await api.swapSpeakers(rec.id);
     await reloadSegments();
-    toast(`나와 상대방을 맞바꿨습니다 (${changed}행)`);
+    toast(`나와 상대를 서로 바꿨어요. 문장 ${changed}개가 바뀌었어요`);
   } catch (err) {
-    toast(`바꾸지 못했습니다: ${err}`);
+    toast(`바꾸지 못했어요: ${err}`);
   }
 }
 
@@ -232,7 +237,7 @@ function updateSwapButton() {
   $("view-detail").classList.toggle("has-speakers", state.segments.some((s) => s.speaker));
 }
 
-// ---------- 확신도 표시 켜고 끄기 ----------
+// ---------- 잘 안 들린 부분 밑줄 켜고 끄기 ----------
 
 export function applyDimSetting() {
   $("view-detail").classList.toggle("dim-low", !!listenPrefs().dimLowConfidence);
@@ -257,8 +262,8 @@ export function initRows() {
     "E",
     () => {
       if (state.activeIndex >= 0) startEdit(state.activeIndex);
-      else toast("고칠 행을 먼저 고르세요");
+      else toast("고칠 문장을 먼저 골라 주세요");
     },
-    { description: "현재 행 고치기" },
+    { description: "지금 문장 고치기" },
   );
 }

@@ -1,16 +1,13 @@
 // 시안 D: 상대방별 보관함 (views 의 "contacts" 화면).
-// 왼쪽 상대방 목록(통화 수·마지막 통화), 오른쪽 머리·12주 통화 달력·통화 기록(첫 줄 미리보기·태그 칩).
+// 왼쪽 상대방 목록(이름·마지막 통화 날짜), 오른쪽 이름·한 줄 요약·이 사람과 한 통화에서 찾기·통화 목록.
 import { $, el } from "../dom.js";
 import * as api from "../api.js";
 import { on } from "../bus.js";
-import { clock, dayLabel, initial, longDuration, parseLocal, timeOfDay, tint } from "../format.js";
+import { dayLabel, longDuration, parseLocal, timeOfDay } from "../format.js";
 import { currentView, showView } from "../views.js";
 import * as search from "../search.js";
-import { tagsOf, tagChip, ymd } from "./store.js";
+import { tagsOf } from "./store.js";
 import { openCall, setFilters } from "./results.js";
-
-const WEEKS = 12;
-const WEEKDAY = ["월", "화", "수", "목", "금", "토", "일"];
 
 let people = []; // contact_stats
 let chosen = null; // 고른 상대방 이름
@@ -62,7 +59,20 @@ function build() {
 
 function lastLabel(text) {
   const date = parseLocal(text);
-  return date ? dayLabel(date) : "날짜 없음";
+  return date ? dayLabel(date) : "";
+}
+
+// 숫자 끝의 받침 여부 (0 영, 1 일, 3 삼, 6 육, 7 칠, 8 팔 은 받침이 있다)
+const DIGIT_BATCHIM = { 0: true, 1: true, 2: false, 3: true, 4: false, 5: false, 6: true, 7: true, 8: true, 9: false };
+
+/** 이름 뒤에 붙는 "와/과". */
+function withParticle(name) {
+  const last = name.trim().slice(-1);
+  const code = last.charCodeAt(0) - 0xac00;
+  let batchim = false;
+  if (code >= 0 && code < 11172) batchim = code % 28 !== 0;
+  else if (last in DIGIT_BATCHIM) batchim = DIGIT_BATCHIM[last];
+  return `${name}${batchim ? "과" : "와"}`;
 }
 
 function renderPeople() {
@@ -75,20 +85,13 @@ function renderPeople() {
       b.type = "button";
       b.setAttribute("role", "option");
       b.setAttribute("aria-selected", String(p.name === chosen));
-      const avatar = el("span", "avatar", initial(p.name));
-      avatar.dataset.tint = tint(p.name);
-      avatar.setAttribute("aria-hidden", "true");
-      const body = el("span", "ct-person-body");
-      const top = el("span", "ct-line");
-      top.append(el("span", "ct-name", p.name), el("span", "ct-n", `${p.recordings}건`));
-      body.append(top, el("span", "ct-last", `마지막 ${lastLabel(p.last_at)}`));
-      b.append(avatar, body);
-      b.title = p.is_contact ? p.name : `${p.name} (상대방 정보 없음, 파일 이름)`;
+      b.append(el("span", "ct-name", p.name), el("span", "ct-last", lastLabel(p.last_at)));
+      b.title = p.is_contact ? `${p.name} · ${p.recordings}번 통화` : `${p.name} · 상대방 정보가 없어 파일 이름으로 묶었어요`;
       b.addEventListener("click", () => choose(p.name));
       return b;
     }),
   );
-  if (!shown.length) nodes.list.append(el("p", "hint pad", people.length ? "맞는 상대방이 없습니다." : "아직 통화가 없습니다."));
+  if (!shown.length) nodes.list.append(el("p", "ct-empty", people.length ? "맞는 상대방이 없어요." : "아직 통화가 없어요."));
 }
 
 let chooseSeq = 0;
@@ -114,102 +117,80 @@ async function choose(name) {
 
 // ---------- 오른쪽 ----------
 
+function monthDay(date) {
+  const md = `${date.getMonth() + 1}월 ${date.getDate()}일`;
+  return date.getFullYear() === new Date().getFullYear() ? md : `${date.getFullYear()}년 ${md}`;
+}
+
+/** 31분, 1시간 2분 (1분이 안 되면 초) */
+function minutes(ms) {
+  if (ms < 60000) return longDuration(ms);
+  const m = Math.round(ms / 60000);
+  const h = Math.floor(m / 60);
+  if (!h) return `${m}분`;
+  return m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`;
+}
+
+/** "11월 28일부터 7번 통화했어요. 모두 2시간 14분이에요." */
+function summary(p, list) {
+  let first = null;
+  for (const r of list) {
+    const d = parseLocal(r.recorded_at);
+    if (d && (!first || d < first)) first = d;
+  }
+  const n = p.recordings;
+  const parts = [
+    n === 1
+      ? first ? `${monthDay(first)}에 한 번 통화했어요.` : "한 번 통화했어요."
+      : first ? `${monthDay(first)}부터 ${n}번 통화했어요.` : `${n}번 통화했어요.`,
+  ];
+  if (p.total_ms > 0) {
+    const t = minutes(p.total_ms);
+    // 받침이 있으면 "이에요", 없으면 "예요" (18초예요 / 2시간 14분이에요)
+    const code = t.charCodeAt(t.length - 1) - 0xac00;
+    const batchim = code >= 0 && code < 11172 && code % 28 !== 0;
+    parts.push(n === 1 ? `${t} 동안이었어요.` : `모두 ${t}${batchim ? "이에요" : "예요"}.`);
+  }
+  if (!p.is_contact) parts.push("상대방 정보가 없어 파일 이름으로 묶었어요.");
+  return parts.join(" ");
+}
+
 function renderMain() {
   const p = people.find((x) => x.name === chosen);
   const main = nodes.main;
   if (!p) {
-    main.replaceChildren(el("p", "hint pad", people.length ? "왼쪽에서 상대방을 고르세요." : "통화를 추가하면 상대방별로 모아 보여 줍니다."));
+    main.replaceChildren(el("p", "ct-empty", people.length ? "왼쪽에서 상대방을 골라 주세요." : "통화를 넣으면 상대방별로 모아 보여 드려요."));
     return;
   }
-  const head = el("div", "ct-head");
-  const avatar = el("span", "avatar ct-big-avatar", initial(p.name));
-  avatar.dataset.tint = tint(p.name);
-  avatar.setAttribute("aria-hidden", "true");
-  const title = el("div", "ct-title");
-  title.append(el("h2", "", p.name));
-  const meta = [`통화 ${p.recordings}건`, `모두 ${longDuration(p.total_ms)}`];
-  if (!p.is_contact) meta.push("상대방 정보가 없어 파일 이름으로 묶음");
-  title.append(el("p", "meta", meta.join(" · ")));
-  const find = el("button", "btn", "이 사람과의 통화에서 찾기");
-  find.type = "button";
-  find.addEventListener("click", () => {
+  const wrap = el("div", "ct-wrap");
+  const name = el("h2", "ct-name-big", p.name);
+  const sub = el("p", "ct-summary", summary(p, calls));
+
+  // 이 사람과 한 통화에서 찾기: 상대방 필터를 걸고 위쪽 검색창으로 넘긴다.
+  const find = el("label", "ct-find");
+  find.innerHTML =
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5"></path></svg>';
+  const input = el("input", "ct-find-input");
+  input.type = "search";
+  input.placeholder = `${withParticle(p.name)} 한 통화에서 찾기`;
+  input.setAttribute("aria-label", input.placeholder);
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing || event.key !== "Enter") return;
+    event.preventDefault();
+    const q = input.value.trim();
     setFilters({ contact: p.name });
     search.focusSearch();
-  });
-  head.append(avatar, title, find);
-
-  main.replaceChildren(head, calendar(calls), history(calls));
-  main.scrollTop = 0;
-}
-
-/** 최근 12주 통화 달력: 열 = 주(월~일), 칸 = 하루. 짙을수록 통화가 많다. */
-function calendar(list) {
-  const counts = new Map();
-  for (const r of list) {
-    const d = parseLocal(r.recorded_at);
-    if (!d) continue;
-    const key = ymd(d);
-    counts.set(key, (counts.get(key) || 0) + 1);
-  }
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  const start = new Date(monday);
-  start.setDate(monday.getDate() - (WEEKS - 1) * 7);
-
-  const section = el("section", "ct-cal");
-  const head = el("div", "ct-cal-head");
-  let inRange = 0;
-  const grid = el("div", "ct-cal-grid");
-  grid.setAttribute("role", "img");
-  const labels = el("div", "ct-cal-days");
-  labels.setAttribute("aria-hidden", "true");
-  WEEKDAY.forEach((w, i) => labels.append(el("span", "", i % 2 === 0 ? w : "")));
-  grid.append(labels);
-  const months = el("div", "ct-cal-months");
-  months.setAttribute("aria-hidden", "true");
-  months.append(el("span"));
-  let lastMonth = -1;
-  for (let w = 0; w < WEEKS; w++) {
-    const col = el("div", "ct-cal-week");
-    const first = new Date(start);
-    first.setDate(start.getDate() + w * 7);
-    months.append(el("span", "", first.getMonth() !== lastMonth ? `${first.getMonth() + 1}월` : ""));
-    lastMonth = first.getMonth();
-    for (let d = 0; d < 7; d++) {
-      const day = new Date(first);
-      day.setDate(first.getDate() + d);
-      const cell = el("span", "ct-cal-cell");
-      if (day > today) {
-        cell.classList.add("future");
-      } else {
-        const n = counts.get(ymd(day)) || 0;
-        inRange += n;
-        cell.dataset.level = String(Math.min(3, n));
-        cell.title = `${day.getMonth() + 1}월 ${day.getDate()}일 · ${n ? `통화 ${n}건` : "통화 없음"}`;
-      }
-      col.append(cell);
+    if (q) {
+      const box = search.searchInput();
+      box.value = q;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
     }
-    grid.append(col);
-  }
-  grid.setAttribute("aria-label", `최근 ${WEEKS}주 통화 ${inRange}건`);
-  head.append(el("span", "", `최근 ${WEEKS}주 통화 ${inRange}건`), legend());
-  section.append(head, months, grid);
-  return section;
-}
+  });
+  find.append(input);
 
-function legend() {
-  const box = el("span", "ct-legend");
-  box.setAttribute("aria-hidden", "true");
-  box.append("적음 ");
-  for (let i = 0; i <= 3; i++) {
-    const c = el("span", "ct-cal-cell");
-    c.dataset.level = String(i);
-    box.append(c);
-  }
-  box.append(" 많음 · 칸 하나 = 하루");
-  return box;
+  wrap.append(name, sub, find, history(calls));
+  main.replaceChildren(wrap);
+  main.scrollTop = 0;
 }
 
 let previewObserver = null;
@@ -217,9 +198,7 @@ const previewCache = new Map(); // recording id → 첫 줄들
 
 function history(list) {
   const section = el("section", "ct-history");
-  const head = el("div", "ct-history-head");
-  head.append(el("h3", "", "통화 기록"), el("span", "muted", "최신순"));
-  section.append(head);
+  section.setAttribute("aria-label", "통화 목록, 최근 것부터");
   previewObserver?.disconnect();
   previewObserver = new IntersectionObserver(
     (entries) => {
@@ -231,22 +210,19 @@ function history(list) {
     },
     { root: nodes.main, rootMargin: "200px" },
   );
-  if (!list.length) section.append(el("p", "hint pad", "통화가 없습니다."));
+  if (!list.length) section.append(el("p", "ct-empty", "아직 통화가 없어요."));
   for (const rec of list) {
     const row = el("button", "ct-call");
     row.type = "button";
     row.dataset.id = rec.id;
     const date = parseLocal(rec.recorded_at);
-    const when = el("span", "ct-when");
-    when.append(el("span", "ct-date", date ? dayLabel(date) : "날짜 없음"), el("span", "ct-time", date ? timeOfDay(date) : rec.file_name));
-    const body = el("span", "ct-call-body");
+    const top = el("span", "ct-call-top");
+    top.append(el("span", "ct-date", date ? `${monthDay(date)} ${timeOfDay(date)}` : rec.file_name), el("span", "ct-dur", minutes(rec.duration_ms)));
     const preview = el("span", "ct-preview");
     preview.textContent = previewCache.get(rec.id) ?? (rec.status === "done" ? "…" : statusLine(rec));
-    const tags = el("span", "ct-tags");
-    tags.append(...tagsOf(rec.id).map(tagChip));
-    body.append(preview, tags);
-    row.append(when, body, el("span", "ct-dur", clock(rec.duration_ms)));
-    row.title = `${rec.file_name} 열기`;
+    const tags = el("span", "ct-tags", tagText(rec.id));
+    row.append(top, preview, tags);
+    row.title = rec.file_name;
     row.addEventListener("click", () => openCall(rec.id, null));
     section.append(row);
     if (!previewCache.has(rec.id)) previewObserver.observe(row);
@@ -255,7 +231,12 @@ function history(list) {
 }
 
 function statusLine(rec) {
-  return { queued: "받아쓰기 대기 중", running: "받아쓰는 중", paused: "받아쓰기 멈춤", failed: "받아쓰기 실패" }[rec.status] || "";
+  return { queued: "받아쓰기를 기다리고 있어요.", running: "받아쓰고 있어요.", paused: "받아쓰기를 멈췄어요.", failed: "받아쓰지 못했어요." }[rec.status] || "";
+}
+
+/** "#계약 #잔금" (글자만) */
+function tagText(id) {
+  return tagsOf(id).map((t) => `#${t}`).join(" ");
 }
 
 async function loadPreview(id, row) {
@@ -277,7 +258,7 @@ async function loadPreview(id, row) {
 function renderTags() {
   if (!nodes) return;
   for (const row of nodes.main.querySelectorAll(".ct-call")) {
-    row.querySelector(".ct-tags").replaceChildren(...tagsOf(Number(row.dataset.id)).map(tagChip));
+    row.querySelector(".ct-tags").textContent = tagText(Number(row.dataset.id));
   }
 }
 

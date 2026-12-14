@@ -3,7 +3,7 @@
 import { $, el } from "../dom.js";
 import * as api from "../api.js";
 import { state } from "../state.js";
-import { dayLabel, displayName, parseLocal, timeOfDay, clock, initial, tint } from "../format.js";
+import { dayLabel, displayName, parseLocal, timeOfDay, clock } from "../format.js";
 import { bind, listBindings } from "../shortcuts.js";
 import * as search from "../search.js";
 import { openCall } from "./results.js";
@@ -25,7 +25,7 @@ const commands = new Map(); // id → command
  */
 export function registerCommand(command) {
   if (!command || !command.id || !command.label || typeof command.run !== "function") {
-    throw new Error("registerCommand: id, label, run 이 필요합니다");
+    throw new Error("registerCommand: id, label, run 이 있어야 해요");
   }
   commands.set(command.id, command);
   if (command.shortcut && !isBound(command.shortcut)) {
@@ -136,8 +136,8 @@ function collect(query) {
   const items = [];
   if (query.trim()) {
     items.push({
-      group: "본문 검색",
-      label: `모든 통화 본문에서 "${query.trim()}" 찾기`,
+      group: "대화 내용에서 찾기",
+      label: `모든 통화에서 '${query.trim()}' 찾기`,
       kbd: null,
       icon: "search",
       run: () => {
@@ -166,7 +166,7 @@ function collect(query) {
       items.push({
         group: "상대방",
         label: c.name,
-        sub: `통화 ${c.recordings}건 · 보관함 열기`,
+        sub: `통화 ${c.recordings}개`,
         avatar: c.name,
         run: () => commands.get("contacts.open")?.run(c.name),
       });
@@ -183,26 +183,6 @@ let input = null;
 let listNode = null;
 let items = [];
 let active = 0;
-
-function iconFor(item) {
-  if (item.avatar) {
-    const a = el("span", "avatar pal-avatar", initial(item.avatar));
-    a.dataset.tint = tint(item.avatar);
-    return a;
-  }
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("class", "icon pal-icon");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(ns, "path");
-  path.setAttribute(
-    "d",
-    item.icon === "search" ? "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-3.5-3.5" : item.icon === "key" ? "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8" : "M5 12h14M13 6l6 6-6 6",
-  );
-  svg.append(path);
-  return svg;
-}
 
 function draw() {
   items = collect(input.value);
@@ -221,13 +201,13 @@ function draw() {
     const text = el("span", "pal-text");
     text.append(el("span", "pal-label", item.label));
     if (item.sub) text.append(el("span", "pal-sub", item.sub));
-    li.append(iconFor(item), text);
+    li.append(text);
     if (item.kbd) li.append(kbdFor(item.kbd));
     li.addEventListener("mousemove", () => setActive(i, false));
     li.addEventListener("click", () => runItem(i));
     nodes.push(li);
   });
-  if (!items.length) nodes.push(el("li", "pal-empty", "맞는 항목이 없습니다."));
+  if (!items.length) nodes.push(el("li", "pal-empty", "맞는 게 없어요. 다른 말로 찾아 볼까요?"));
   listNode.replaceChildren(...nodes);
   input.setAttribute("aria-activedescendant", items.length ? `pal-item-${active}` : "");
 }
@@ -254,16 +234,16 @@ async function runItem(i) {
 function build() {
   dialog = el("dialog", "palette");
   dialog.id = "palette";
-  dialog.setAttribute("aria-label", "커맨드 팔레트");
+  dialog.setAttribute("aria-label", "빠른 이동");
   const box = el("div", "pal-box");
   const field = el("label", "pal-field");
   input = el("input");
   input.type = "text";
-  input.placeholder = "통화·상대방·명령 찾기, 또는 본문에서 찾을 말";
+  input.placeholder = "통화, 사람, 할 일을 찾아요";
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-controls", "pal-list");
   input.setAttribute("aria-expanded", "true");
-  input.setAttribute("aria-label", "커맨드 팔레트");
+  input.setAttribute("aria-label", "빠른 이동");
   input.autocomplete = "off";
   input.spellcheck = false;
   field.append(input, el("kbd", "", "Esc"));
@@ -271,7 +251,7 @@ function build() {
   listNode.id = "pal-list";
   listNode.setAttribute("role", "listbox");
   const foot = el("div", "pal-foot");
-  foot.append(kbdFor("ArrowUp"), kbdFor("ArrowDown"), " 옮기기  ", el("kbd", "", "Enter"), " 실행  ", el("kbd", "", "Esc"), " 닫기");
+  foot.append(kbdFor("ArrowUp"), kbdFor("ArrowDown"), " 옮기기   ", el("kbd", "", "Enter"), " 열기   ", el("kbd", "", "Esc"), " 닫기");
   box.append(field, listNode, foot);
   dialog.append(box);
   document.body.append(dialog);
@@ -325,6 +305,6 @@ export function togglePalette() {
 }
 
 export function initPalette() {
-  bind("Ctrl+K", togglePalette, { inInputs: true, description: "커맨드 팔레트" });
-  bind("/", () => search.focusSearch(), { description: "검색창으로" });
+  bind("Ctrl+K", togglePalette, { inInputs: true, description: "빠른 이동 열기" });
+  bind("/", () => search.focusSearch(), { description: "찾기 칸으로 가기" });
 }

@@ -75,12 +75,12 @@ function renderPick() {
   const nodes = header(
     "SD 카드에서 가져오기",
     sdState.scanning
-      ? "SD 카드를 살펴보는 중…"
+      ? "SD 카드를 살펴보고 있어요…"
       : !sdState.drives.length
-        ? "꽂힌 SD 카드가 없습니다. 카드를 꽂으면 자동으로 찾습니다."
+        ? "꽂힌 SD 카드가 없어요. 카드를 꽂으면 알아서 찾아요."
         : files.length
-          ? `${driveText}에서 아직 없는 녹음 ${files.length}개를 찾았습니다.`
-          : `${driveText}에 새 녹음이 없습니다.`,
+          ? `${driveText}에서 새 녹음을 ${files.length}개 찾았어요. 가져올 것을 골라 주세요.`
+          : `${driveText}에는 새 녹음이 없어요.`,
   );
 
   const list = el("ul", "sd-list");
@@ -94,13 +94,16 @@ function renderPick() {
       chosen = all.checked ? new Set(files.map((f) => f.path)) : new Set();
       renderPick();
     });
-    const label = el("label");
-    label.append(all, ` 모두 고르기 (${chosen.size}/${files.length})`);
+    const label = el("label", "sd-file");
+    const text = el("span", "sd-file-body");
+    text.append(el("span", "sd-name", "모두 고르기"), el("span", "muted", `${files.length}개 가운데 ${chosen.size}개를 골랐어요`));
+    label.append(all, text);
     allRow.append(label);
     list.append(allRow);
   }
   for (const file of files) {
     const li = el("li");
+    li.classList.toggle("on", chosen.has(file.path));
     const label = el("label", "sd-file");
     const box = el("input");
     box.type = "checkbox";
@@ -137,8 +140,8 @@ function renderProgress() {
   bar.append(fill);
   const now = progress.path ? progress.path.split(/[\\/]/).pop() : "";
   dialog.replaceChildren(
-    ...header("가져오는 중", "복사한 뒤 내용이 같은지 확인하고 받아쓰기 대기열에 넣습니다."),
-    el("div", "sd-progress-text mono", `${progress.done} / ${progress.total}`),
+    ...header("가져오고 있어요", "복사한 뒤 내용이 같은지 확인하고, 받아쓸 차례에 넣어요."),
+    el("div", "sd-progress-text mono", `${progress.total}개 가운데 ${progress.done}개를 가져왔어요`),
     bar,
     el("p", "hint small sd-now", now),
   );
@@ -148,13 +151,13 @@ function renderResult() {
   const added = results.filter((r) => r.status === "added");
   const dup = results.filter((r) => r.status === "duplicate");
   const failed = results.filter((r) => r.status === "failed");
-  const parts = [`${added.length}개 가져옴`];
-  if (dup.length) parts.push(`${dup.length}개는 이미 있음`);
-  if (failed.length) parts.push(`${failed.length}개 실패`);
-  const nodes = header("가져오기 끝", parts.join(" · "));
+  const parts = [`${added.length}개를 가져왔어요.`];
+  if (dup.length) parts.push(`${dup.length}개는 이미 있어서 건너뛰었어요.`);
+  if (failed.length) parts.push(`${failed.length}개는 가져오지 못했어요.`);
+  const nodes = header(added.length || !failed.length ? "다 가져왔어요" : "가져오지 못했어요", parts.join(" "));
   if (failed.length) {
     const ul = el("ul", "sd-failed");
-    for (const r of failed) ul.append(el("li", "error-text", `${r.path.split(/[\\/]/).pop()}: ${r.error || "알 수 없는 오류"}`));
+    for (const r of failed) ul.append(el("li", "error-text", `${r.path.split(/[\\/]/).pop()}: ${r.error || "알 수 없는 문제가 생겼어요"}`));
     nodes.push(ul);
   }
 
@@ -162,7 +165,7 @@ function renderResult() {
   const actions = el("div", "actions");
   if (removable.length) {
     const del = button(`SD 카드에서 ${removable.length}개 지우기…`, "", () => confirmDelete(removable));
-    del.title = "PC에 같은 내용이 남아 있는 파일만 지웁니다";
+    del.title = "PC에 똑같이 남아 있는 파일만 지워요";
     actions.append(del);
   }
   actions.append(el("span", "spacer"), button("닫기", "primary", () => dialog.close()));
@@ -173,8 +176,8 @@ function confirmDelete(paths) {
   const box = el("div", "sd-confirm");
   box.setAttribute("role", "alertdialog");
   box.append(
-    el("p", "", `SD 카드에서 녹음 ${paths.length}개를 지웁니다. 되돌릴 수 없습니다.`),
-    el("p", "hint small", "PC에 같은 내용이 남아 있는 파일만 지우고, 나머지는 그대로 둡니다."),
+    el("p", "sd-confirm-title", `SD 카드에서 녹음 ${paths.length}개를 지울까요? 지우면 되돌릴 수 없어요.`),
+    el("p", "hint small", "PC에 똑같이 남아 있는 파일만 지우고, 나머지는 그대로 둬요."),
   );
   const row = el("div", "actions");
   row.append(
@@ -184,11 +187,11 @@ function confirmDelete(paths) {
       try {
         const out = await api.deleteSdFiles(paths);
         const n = out.filter((r) => r.deleted).length;
-        toast(n === paths.length ? `SD 카드에서 ${n}개를 지웠습니다` : `${n}개 지움, ${paths.length - n}개는 그대로 둠`);
+        toast(n === paths.length ? `SD 카드에서 ${n}개를 지웠어요` : `${n}개를 지우고 ${paths.length - n}개는 그대로 뒀어요`);
         dialog.close();
         rescanSd();
       } catch (err) {
-        toast(`지우지 못했습니다: ${err}`);
+        toast(`지우지 못했어요: ${err}`);
       }
     }),
   );
@@ -247,7 +250,7 @@ export function initSd() {
     if (!sdState.drives.some((d) => d.path === drive.path)) sdState.drives.push(drive);
     changed();
     if (dialog?.open) return;
-    showNotice(`SD 카드(${drive.label || drive.path})에 새 녹음 ${files.length}개가 있습니다.`);
+    showNotice(`SD 카드(${drive.label || drive.path})에 새 녹음이 ${files.length}개 있어요.`);
     sdNoticeButton();
   });
   // 상태가 바뀌어 알림 줄을 다시 그려도 "가져오기" 단추를 남긴다

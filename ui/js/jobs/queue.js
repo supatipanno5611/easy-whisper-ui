@@ -1,33 +1,18 @@
-// 시안 E: 받아쓰기 작업 현황 화면 (views "jobs").
-// 지금 받아쓰는 통화(진행·속도·남은 시간·다음 저장 지점·멈추기), 순서(끌어서 바꾸기·다음에 처리),
-// 멈춤·실패(이유·다시 시도), 오늘 완료, 언제 받아쓸까(전원·알림), 끌어다 놓는 곳과 SD 가져오기.
+// 시안 E: 받아쓰기 작업 화면 (views "jobs").
+// 왼쪽(넓은 칸): 지금 받아쓰는 녹음(진행·남은 시간·보기·멈추기), 다음 차례(끌어서 바꾸기·먼저 하기),
+// 잠깐 멈춘 녹음, 손볼 녹음(쉬운 말로 이유·다시 해 보기), 오늘 끝낸 것.
+// 오른쪽(좁은 칸): 받아쓰는 방법(스위치), 녹음 더 넣기(파일 고르기·SD 가져오기).
 import { $, el, toast } from "../dom.js";
 import { on } from "../bus.js";
 import * as api from "../api.js";
 import { state, recordingById, refreshRecordings, refreshStatus, selectRecording } from "../state.js";
-import { clock, displayName, fullDate, longDuration, parseLocal, percent } from "../format.js";
+import { clock, dayLabel, displayName, longDuration, parseLocal, timeOfDay } from "../format.js";
 import { currentView, showView } from "../views.js";
 import { pickFiles } from "../files.js";
 import { live, estimate, expectedMs, refreshQueue, refreshPower } from "./live.js";
-import { approx, speedText, todayKey } from "./fmt.js";
+import { todayKey } from "./fmt.js";
+import { about, speedSentence } from "./progress.js";
 import { openSdImport, sdState, rescanSd } from "./sd.js";
-
-const ICON = {
-  grip: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g class="grip"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></svg>',
-  upload: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>',
-  jobs: '<svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>',
-};
-
-function svg(markup) {
-  const t = document.createElement("template");
-  t.innerHTML = markup;
-  return t.content.firstChild;
-}
-
-const title = (rec) => {
-  const date = fullDate(parseLocal(rec.recorded_at));
-  return date ? `${displayName(rec)} · ${date}` : displayName(rec);
-};
 
 // ---------- 오늘 완료 (DB 에 완료 시각이 없어 화면이 본 것을 localStorage 에 적는다) ----------
 
@@ -77,82 +62,29 @@ export function doneToday() {
 
 let dragging = false;
 
-function counts() {
-  const waiting = live.queue.filter((id) => id !== live.current).length;
-  const failed = state.recordings.filter((r) => r.status === "failed").length;
-  return { waiting, failed, done: doneToday().length };
+function h2(text) {
+  return el("h2", "jobs-h", text);
 }
 
-function stat(label, value, id) {
-  const box = el("div", "stat");
-  const v = el("div", "stat-value", value ?? "—");
-  if (id) v.id = id;
-  box.append(el("div", "stat-label", label), v);
-  return box;
+function button(text, cls, fn) {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
 }
 
-function nowCard() {
-  const card = el("section", "card now");
-  const rec = live.current != null ? recordingById(live.current) : null;
-  const head = el("div", "now-head");
-  const text = el("div", "now-text");
+/** 오늘 오전 11:05 / 12월 13일 오후 5:50 */
+function whenText(rec) {
+  const date = parseLocal(rec.recorded_at);
+  return date ? `${dayLabel(date)} ${timeOfDay(date)}` : "";
+}
 
-  if (!rec) {
-    const waiting = live.queue.length;
-    const label = live.waitingPower ? "전원 연결을 기다리는 중" : waiting ? "곧 시작합니다" : "쉬는 중";
-    text.append(el("div", "eyebrow", label));
-    text.append(
-      el(
-        "div",
-        "now-title",
-        live.waitingPower
-          ? "배터리로 쓰는 동안은 받아쓰지 않도록 설정되어 있습니다"
-          : waiting
-            ? `${waiting}개가 기다리고 있습니다`
-            : "기다리는 통화가 없습니다",
-      ),
-    );
-    head.append(text);
-    card.append(head);
-    card.classList.add("idle");
-    return card;
-  }
-
-  text.append(
-    el("div", "eyebrow", live.waitingPower ? "전원 연결을 기다리는 중" : "지금 받아쓰는 중"),
-    el("div", "now-title", title(rec)),
-  );
-  const pause = el("button", "btn", "멈추기");
-  pause.type = "button";
-  pause.addEventListener("click", async () => {
-    pause.disabled = true;
-    try {
-      await api.pauseCurrent();
-      await refreshRecordings();
-    } finally {
-      pause.disabled = false;
-    }
-  });
-  const open = el("button", "btn", "열어 보기");
-  open.type = "button";
-  open.addEventListener("click", () => selectRecording(rec.id));
-  head.append(text, pause, open);
-
-  const bar = el("div", "bar big");
-  const fill = el("span");
-  fill.id = "jobs-now-fill";
-  fill.style.width = `${nowPercent(rec)}%`; // 다시 그릴 때 0에서 다시 차오르지 않게 처음부터 지금 값으로
-  bar.append(fill);
-
-  const stats = el("div", "stats");
-  stats.append(
-    stat("진행", null, "jobs-now-progress"),
-    stat("속도", null, "jobs-now-speed"),
-    stat("남은 시간", null, "jobs-now-eta"),
-    stat("다음 저장 지점", null, "jobs-now-save"),
-  );
-  card.append(head, bar, stats);
-  return card;
+/** 이름 누르면 그 통화를 연다 */
+function nameNode(rec, cls = "job-name") {
+  const name = el("div", cls, displayName(rec));
+  name.title = "열어 보기";
+  name.addEventListener("click", () => selectRecording(rec.id));
+  return name;
 }
 
 function nowPercent(rec) {
@@ -162,138 +94,243 @@ function nowPercent(rec) {
   return totalMs ? Math.min(100, (doneMs / totalMs) * 100) : 0;
 }
 
-/** 지금 카드의 숫자만 고친다 (1초마다). */
+function nowBlock() {
+  const box = el("section", "now");
+  const rec = live.current != null ? recordingById(live.current) : null;
+
+  if (!rec) {
+    const waiting = live.queue.length;
+    box.classList.add("idle");
+    box.append(
+      el(
+        "p",
+        "now-idle",
+        live.waitingPower ? "전원을 꽂으면 받아쓰기 시작해요" : waiting ? "곧 받아쓰기 시작해요" : "지금은 받아쓸 녹음이 없어요",
+      ),
+    );
+    const line = live.waitingPower
+      ? "배터리로 쓸 땐 기다리도록 해 두었어요."
+      : waiting
+        ? `${waiting}개가 기다리고 있어요.`
+        : "녹음을 넣으면 바로 받아써요.";
+    box.append(el("p", "now-line", line));
+    return box;
+  }
+
+  const name = displayName(rec);
+  box.append(
+    el(
+      "p",
+      "now-line",
+      live.waitingPower ? `${name} 통화는 전원을 꽂으면 이어서 받아써요` : `${name} 통화를 받아쓰고 있어요`,
+    ),
+  );
+  const big = el("div", "now-big");
+  const pct = el("span", "now-pct", `${Math.floor(nowPercent(rec))}%`);
+  pct.id = "jobs-now-pct";
+  const eta = el("span", "now-eta");
+  eta.id = "jobs-now-eta";
+  big.append(pct, eta);
+
+  const bar = el("div", "bar now-bar");
+  const fill = el("span");
+  fill.id = "jobs-now-fill";
+  fill.style.width = `${nowPercent(rec)}%`; // 다시 그릴 때 0에서 다시 차오르지 않게 처음부터 지금 값으로
+  bar.append(fill);
+
+  const detail = el("p", "now-detail");
+  detail.id = "jobs-now-detail";
+
+  const open = button("받아쓴 데까지 보기", "btn primary", () => selectRecording(rec.id));
+  const pause = button("잠깐 멈추기", "btn", async () => {
+    pause.disabled = true;
+    try {
+      await api.pauseCurrent();
+      await refreshRecordings();
+    } finally {
+      pause.disabled = false;
+    }
+  });
+  const actions = el("div", "now-actions");
+  actions.append(open, pause);
+  box.append(big, bar, detail, actions);
+  return box;
+}
+
+/** 지금 받아쓰는 녹음의 숫자만 고친다 (1초마다). */
 function tickNow() {
   const rec = live.current != null ? recordingById(live.current) : null;
   if (!rec || !$("jobs-now-fill")) return;
   const est = estimate(rec.id);
   const doneMs = est ? est.doneMs : rec.progress_ms;
   const totalMs = est?.totalMs || rec.duration_ms;
-  $("jobs-now-fill").style.width = `${nowPercent(rec)}%`;
-  $("jobs-now-progress").textContent = `${clock(doneMs)} / ${clock(totalMs)}`;
-  $("jobs-now-speed").textContent = est?.speed
-    ? speedText(est.speed) + (est.speedMeasured ? "" : " (지난번)")
-    : "재는 중";
-  $("jobs-now-eta").textContent = est?.etaMs != null ? approx(est.etaMs) : "재는 중";
-  $("jobs-now-save").textContent = est ? clock(est.nextSaveMs) : "—";
-  $("jobs-now-save").title = est?.nextSaveEtaMs != null ? `${approx(est.nextSaveEtaMs)} 뒤 저장` : "";
+  const pct = nowPercent(rec);
+  $("jobs-now-fill").style.width = `${pct}%`;
+  $("jobs-now-pct").textContent = `${Math.floor(pct)}%`;
+  const left = about(est?.etaMs);
+  $("jobs-now-eta").textContent = left ? (left === "1분 안" ? "곧 끝나요" : `${left} 남았어요`) : "남은 시간을 재고 있어요";
+  const parts = [`${longDuration(totalMs)} 가운데 ${longDuration(doneMs)}까지 받아썼어요.`];
+  const speed = speedSentence(est?.speed);
+  if (speed) parts.push(est.speedMeasured ? `${speed}.` : `지난번 속도로 보면 ${speed}.`);
+  const detail = $("jobs-now-detail");
+  detail.textContent = parts.join(" ");
+  detail.title = est?.nextSaveMs != null ? `${clock(est.nextSaveMs)}까지 받아쓰면 저장해요` : "";
 }
 
-function chip(text, kind) {
-  const c = el("span", "status", text);
-  c.dataset.status = kind;
-  return c;
-}
-
-function jobItem(rec, kind, index) {
+/** 다음 차례 한 줄 */
+function queueItem(rec, n, isFirst) {
   const li = el("li", "job");
   li.dataset.id = rec.id;
-  li.dataset.kind = kind;
+  li.dataset.kind = "queued";
   const body = el("div", "job-body");
-  const name = el("div", "job-name", title(rec));
-  const sub = el("div", "job-sub");
-  const actions = el("div", "job-actions");
+  const exp = expectedMs(rec.duration_ms - rec.progress_ms);
+  const sub = [whenText(rec), `${longDuration(rec.duration_ms)} 녹음`, exp && `${about(exp)} 걸려요`]
+    .filter(Boolean)
+    .join(" · ");
+  body.append(nameNode(rec), el("div", "job-sub", sub));
+  li.append(el("span", "job-n", String(n)), body);
+  if (!isFirst) {
+    const next = button("먼저 하기", "text-btn job-next", () => prioritize(rec.id));
+    next.title = "다음 차례로 옮겨요";
+    li.append(next);
+  }
+  li.draggable = true;
+  li.tabIndex = 0;
+  li.setAttribute("aria-roledescription", "끌어서 순서 바꾸기");
+  li.title = "끌어서 순서를 바꿀 수 있어요 (Alt+↑↓)";
+  return li;
+}
 
-  if (kind === "running") {
-    const est = estimate(rec.id);
-    const eta = est?.etaMs != null ? `${approx(est.etaMs)} 남음` : "받아쓰는 중";
-    sub.textContent = `${longDuration(rec.duration_ms)} · ${eta}`;
-    actions.append(chip(`${est ? Math.floor((est.doneMs / est.totalMs) * 100) : percent(rec)}%`, "running"));
-  } else if (kind === "queued") {
-    const exp = expectedMs(rec.duration_ms - rec.progress_ms);
-    sub.textContent = [longDuration(rec.duration_ms), exp && `예상 ${approx(exp).replace("약 ", "")}`]
-      .filter(Boolean)
-      .join(" · ");
-    if (index > 0) {
-      const next = el("button", "btn small", "다음에 처리");
-      next.type = "button";
-      next.addEventListener("click", () => prioritize(rec.id));
-      actions.append(next);
-    }
-    actions.append(chip("대기", "queued"));
-  } else if (kind === "failed" || kind === "paused") {
-    if (kind === "failed") {
-      sub.textContent = rec.error || "이유를 알 수 없는 실패";
-      sub.classList.add("error-text");
-    } else {
-      sub.textContent = `${longDuration(rec.duration_ms)} · ${clock(rec.progress_ms)}까지 받아씀`;
-    }
-    const retry = el("button", "btn small", kind === "failed" ? "다시 시도" : "이어서 하기");
-    retry.type = "button";
-    retry.addEventListener("click", async () => {
+/** 모두 끝날 때까지 걸릴 시간 */
+function queueTotalMs(ids) {
+  const est = estimate();
+  if (est?.queueEtaMs != null) return est.queueEtaMs;
+  let sum = est?.etaMs || 0;
+  for (const id of ids) {
+    const rec = recordingById(id);
+    const exp = rec && expectedMs(rec.duration_ms - rec.progress_ms);
+    if (exp == null) return null;
+    sum += exp;
+  }
+  return sum;
+}
+
+function nextSection() {
+  const ids = live.queue.filter((id) => id !== live.current && recordingById(id));
+  if (!ids.length) return null;
+  const box = el("section", "jobs-section");
+  box.append(h2("다음 차례"));
+  const total = about(queueTotalMs(ids));
+  const hint = [
+    ids.length > 1 && "끌어서 순서를 바꿀 수 있어요.",
+    total && (total === "1분 안" ? "모두 곧 끝나요." : `모두 끝나려면 ${total} 걸려요.`),
+  ]
+    .filter(Boolean)
+    .join(" ");
+  if (hint) box.append(el("p", "jobs-hint", hint));
+  const list = el("ol", "jobs-list");
+  list.id = "jobs-order";
+  ids.forEach((id, i) => list.append(queueItem(recordingById(id), i + 1, i === 0)));
+  box.append(list);
+  bindDrag(list);
+  return box;
+}
+
+function pausedSection() {
+  const paused = state.recordings.filter((r) => r.status === "paused");
+  if (!paused.length) return null;
+  const box = el("section", "jobs-section");
+  box.append(h2("잠깐 멈춘 녹음"));
+  const list = el("ul", "jobs-list");
+  for (const rec of paused) {
+    const li = el("li", "job");
+    li.dataset.id = rec.id;
+    li.dataset.kind = "paused";
+    const body = el("div", "job-body");
+    const sub = [whenText(rec), `${longDuration(rec.progress_ms)}까지 받아썼어요`].filter(Boolean).join(" · ");
+    body.append(nameNode(rec), el("div", "job-sub", sub));
+    const resume = button("이어서 하기", "text-btn", async () => {
+      resume.disabled = true;
+      await api.requeue(rec.id);
+      await refreshRecordings();
+    });
+    li.append(body, resume);
+    list.append(li);
+  }
+  box.append(list);
+  return box;
+}
+
+/** 오류를 쉬운 말로: 무슨 일인지 + 어떻게 하면 되는지 */
+function failReason(rec) {
+  const t = String(rec.error || "");
+  if (/ffmpeg|decode|열지|open|format|codec/i.test(t))
+    return "이 파일을 열지 못했어요. 녹음이 끝나기 전에 옮겨졌거나 파일이 상했을 수 있어요. 휴대폰에서 다시 옮긴 뒤 해 봐 주세요.";
+  if (/model|모델/i.test(t)) return "받아쓰기 모델을 찾지 못했어요. 설정에서 모델을 다시 골라 주세요.";
+  if (/memory|메모리|alloc/i.test(t)) return "메모리가 모자랐어요. 다른 프로그램을 닫고 다시 해 봐 주세요.";
+  if (/disk|space|공간/i.test(t)) return "저장할 공간이 모자랐어요. 디스크를 조금 비운 뒤 다시 해 봐 주세요.";
+  return "받아쓰다가 문제가 생겼어요. 다시 해 보면 대개 잘 돼요.";
+}
+
+function fixSection() {
+  const failed = state.recordings.filter((r) => r.status === "failed");
+  if (!failed.length) return null;
+  const box = el("section", "jobs-section");
+  box.append(h2(`손볼 녹음 ${failed.length}개`));
+  for (const rec of failed) {
+    const item = el("div", "fix");
+    item.dataset.id = rec.id;
+    const head = el("div", "fix-title");
+    head.append(nameNode(rec, "fix-name"));
+    const when = whenText(rec);
+    if (when) head.append(el("span", "fix-when", ` · ${when}`));
+    const reason = el("p", "fix-reason", failReason(rec));
+    if (rec.error) reason.title = String(rec.error);
+    const retry = button("다시 해 보기", "btn fix-retry", async () => {
       retry.disabled = true;
       await api.requeue(rec.id);
       await refreshRecordings();
     });
-    actions.append(retry, chip(kind === "failed" ? "실패" : "멈춤", kind));
-  } else if (kind === "done") {
-    const took = index.tookMs ? ` · ${approx(index.tookMs).replace("약 ", "")} 걸림` : "";
-    sub.textContent = `${longDuration(rec.duration_ms)}${took}`;
-    actions.append(chip("완료", "done"));
+    const actions = el("div", "fix-actions");
+    actions.append(retry);
+    item.append(head, reason, actions);
+    box.append(item);
   }
-
-  body.append(name, sub);
-  name.addEventListener("click", () => selectRecording(rec.id));
-  name.title = "열어 보기";
-
-  if (kind === "queued" || kind === "running") {
-    const grip = svg(ICON.grip);
-    grip.classList.add("job-grip");
-    li.append(grip);
-    li.draggable = true;
-    li.tabIndex = 0;
-    li.setAttribute("aria-roledescription", "끌어서 순서 바꾸기");
-    li.title = "끌어서 순서 바꾸기 (Alt+↑↓)";
-  } else {
-    li.append(el("span", "job-grip"));
-  }
-  li.append(body, actions);
-  return li;
+  return box;
 }
 
-function orderSection() {
-  const card = el("section", "card order");
-  const h = el("h3", "", "순서 ");
-  h.append(el("small", "", "끌어서 바꾸기"));
-  card.append(h);
-
-  const list = el("ol", "jobs-list");
-  list.id = "jobs-order";
-  live.queue.forEach((id, i) => {
-    const rec = recordingById(id);
-    if (rec) list.append(jobItem(rec, id === live.current ? "running" : "queued", i));
-  });
-  if (!list.children.length) card.append(el("p", "hint pad-x", "기다리는 통화가 없습니다."));
-  card.append(list);
-  bindDrag(list);
-
-  const stuck = state.recordings.filter((r) => r.status === "failed" || r.status === "paused");
-  if (stuck.length) {
-    card.append(el("h3", "", "멈춤 · 실패"));
-    const ol = el("ol", "jobs-list");
-    for (const rec of stuck) ol.append(jobItem(rec, rec.status, 0));
-    card.append(ol);
-  }
-
+function doneSection() {
   const done = doneToday();
-  card.append(el("h3", "", `오늘 완료 ${done.length ? done.length : ""}`.trim()));
-  if (!done.length) card.append(el("p", "hint pad-x", "오늘 끝낸 통화가 아직 없습니다."));
-  else {
-    const ol = el("ol", "jobs-list");
-    for (const item of done) ol.append(jobItem(item.rec, "done", item));
-    card.append(ol);
+  if (!done.length) return null;
+  const box = el("section", "jobs-section");
+  box.append(h2("오늘 끝낸 것"));
+  const list = el("ul", "jobs-list quiet");
+  for (const item of done) {
+    const li = el("li", "job");
+    li.dataset.id = item.rec.id;
+    li.dataset.kind = "done";
+    const body = el("div", "job-body");
+    const took = item.tookMs ? about(item.tookMs) : null;
+    const sub = [`${longDuration(item.rec.duration_ms)} 녹음`, took && `${took} 걸렸어요`].filter(Boolean).join(" · ");
+    body.append(nameNode(item.rec), el("div", "job-sub", sub));
+    li.append(body);
+    list.append(li);
   }
-  return card;
+  box.append(list);
+  return box;
 }
 
-function toggleRow(label, checked, onChange) {
-  const row = el("label", "toggle");
-  const box = el("input");
+function switchRow(label, hint, checked, onChange) {
+  const row = el("label", "switch-row");
+  const text = el("span", "switch-text");
+  text.append(el("span", "switch-label", label), el("span", "switch-hint", hint));
+  const box = el("input", "switch");
   box.type = "checkbox";
   box.checked = checked;
+  box.setAttribute("aria-label", label);
   if (onChange) box.addEventListener("change", () => onChange(box.checked, box));
   else box.disabled = true;
-  row.append(el("span", "", label), box);
+  row.append(text, box);
   return row;
 }
 
@@ -304,66 +341,63 @@ async function saveSetting(patch, box) {
     await refreshStatus();
   } catch (err) {
     if (box) box.checked = !box.checked;
-    toast(`설정을 저장하지 못했습니다: ${err}`);
+    toast(`설정을 저장하지 못했어요: ${err}`);
   }
 }
 
 function powerLine() {
   const p = live.power;
   if (!p) return "";
-  if (p.on_ac) return "지금 전원 연결됨";
-  if (p.has_battery) return `지금 배터리로 쓰는 중${p.battery_percent != null ? ` (${p.battery_percent}%)` : ""}`;
+  if (p.on_ac) return "지금 전원에 꽂혀 있어요.";
+  if (p.has_battery)
+    return `지금 배터리로 쓰고 있어요${p.battery_percent != null ? ` (${p.battery_percent}% 남았어요)` : ""}.`;
   return "";
 }
 
-function whenCard() {
+function howSection() {
   const s = state.status?.settings || {};
-  const card = el("section", "card when");
-  card.append(el("h3", "", "언제 받아쓸까"));
-  const sleep = toggleRow("받아쓰는 동안 절전 막기", true, null);
-  sleep.title = "받아쓰는 동안에는 늘 절전으로 들어가지 않습니다";
-  card.append(
+  const box = el("section", "jobs-section how");
+  box.append(h2("받아쓰는 방법"));
+  const sleep = switchRow("잠자기 막기", "받아쓰는 동안 컴퓨터가 잠들지 않아요", true, null);
+  sleep.title = "받아쓰는 동안에는 늘 잠들지 않게 해요";
+  box.append(
     sleep,
-    toggleRow("전원에 연결됐을 때만", !!s.power_only, (v, box) => saveSetting({ power_only: v }, box)),
-    toggleRow("다 끝나면 알림", s.notify_on_done !== false, (v, box) => saveSetting({ notify_on_done: v }, box)),
+    switchRow("전원에 꽂혀 있을 때만", "배터리로 쓸 땐 기다려요", !!s.power_only, (v, b) => saveSetting({ power_only: v }, b)),
+    switchRow("다 끝나면 알림", "받아쓰기가 끝나면 알려 드려요", s.notify_on_done !== false, (v, b) =>
+      saveSetting({ notify_on_done: v }, b),
+    ),
   );
-  const line = el("p", "hint small", powerLine());
+  const line = el("p", "jobs-hint power-line", powerLine());
   line.id = "jobs-power-line";
-  card.append(line);
-  return card;
+  box.append(line);
+  return box;
 }
 
-function dropCard() {
-  const card = el("section", "card drop");
-  card.append(svg(ICON.upload));
-  card.append(el("div", "drop-title", "음성 파일을 여기에 끌어다 놓기"));
-  card.append(el("div", "hint small", "같은 파일은 알아서 건너뜁니다"));
-  const pick = el("button", "btn small", "파일 고르기");
-  pick.type = "button";
-  pick.addEventListener("click", pickFiles);
-  const sd = el("button", "btn small", "SD 카드에서 새 녹음 가져오기");
-  sd.type = "button";
+function addSection() {
+  const box = el("section", "jobs-section add");
+  box.append(h2("녹음 더 넣기"));
+  box.append(el("p", "jobs-hint", "파일을 이 창에 끌어다 놓아도 돼요. 이미 넣은 녹음은 알아서 건너뛰어요."));
+  const buttons = el("div", "add-buttons");
+  const sd = button("SD 카드에서 가져오기", "text-btn", () => openSdImport());
   sd.id = "jobs-sd-button";
-  sd.addEventListener("click", () => openSdImport());
-  const sdNote = el("div", "hint small sd-note");
+  buttons.append(button("파일 고르기", "text-btn", pickFiles), sd);
+  const sdNote = el("p", "jobs-hint sd-note");
   sdNote.id = "jobs-sd-note";
-  const buttons = el("div", "drop-buttons");
-  buttons.append(pick, sd);
-  card.append(buttons, sdNote);
+  box.append(buttons, sdNote);
   paintSdNote(sdNote);
-  return card;
+  return box;
 }
 
 function paintSdNote(node = $("jobs-sd-note")) {
   if (!node) return;
   const n = sdState.files.length;
   node.textContent = sdState.scanning
-    ? "SD 카드를 살펴보는 중…"
+    ? "SD 카드를 살펴보고 있어요…"
     : n
-      ? `SD 카드에 새 녹음 ${n}개가 있습니다`
+      ? `SD 카드에 새 녹음이 ${n}개 있어요.`
       : sdState.drives.length
-        ? "SD 카드에 새 녹음이 없습니다"
-        : "꽂힌 SD 카드가 없습니다";
+        ? "SD 카드에 새 녹음은 없어요."
+        : "";
   node.classList.toggle("has-new", n > 0);
 }
 
@@ -371,15 +405,12 @@ function render() {
   const view = $("view-jobs");
   if (!view || view.hidden || dragging) return;
   const scroll = view.querySelector(".jobs-scroll")?.scrollTop || 0;
-  const c = counts();
-  const wrap = el("div", "jobs-wrap");
-  const head = el("div", "jobs-head");
-  head.append(el("h2", "", "받아쓰기 작업"), el("span", "muted", `대기 ${c.waiting} · 실패 ${c.failed} · 오늘 완료 ${c.done}`));
-  const cols = el("div", "jobs-cols");
+  const main = el("div", "jobs-main");
+  main.append(...[nowBlock(), nextSection(), pausedSection(), fixSection(), doneSection()].filter(Boolean));
   const side = el("div", "jobs-side");
-  side.append(whenCard(), dropCard());
-  cols.append(orderSection(), side);
-  wrap.append(head, nowCard(), cols);
+  side.append(howSection(), addSection());
+  const wrap = el("div", "jobs-wrap");
+  wrap.append(main, side);
   const box = el("div", "jobs-scroll");
   box.append(wrap);
   view.replaceChildren(box);
@@ -389,12 +420,17 @@ function render() {
 
 // ---------- 순서 바꾸기 ----------
 
+/** 화면의 "다음 차례" 순서 → 전체 대기열 (받아쓰는 것은 늘 맨 앞) */
+function withCurrent(ids) {
+  return live.current != null && live.queue.includes(live.current) ? [live.current, ...ids] : ids;
+}
+
 async function saveOrder(ids) {
   try {
     const q = await api.setQueueOrder(ids);
     live.queue = q.ids;
   } catch (err) {
-    toast(`순서를 바꾸지 못했습니다: ${err}`);
+    toast(`순서를 바꾸지 못했어요: ${err}`);
   }
   render();
 }
@@ -403,7 +439,7 @@ async function prioritize(id) {
   try {
     const q = await api.prioritize(id);
     live.queue = q.ids;
-    toast("다음 차례로 옮겼습니다");
+    toast("다음 차례로 옮겼어요");
   } catch (err) {
     toast(String(err));
   }
@@ -433,7 +469,7 @@ function bindDrag(list) {
     moving.classList.remove("dragging");
     moving = null;
     dragging = false;
-    const ids = [...list.querySelectorAll("li.job")].map((li) => Number(li.dataset.id));
+    const ids = withCurrent([...list.querySelectorAll("li.job")].map((li) => Number(li.dataset.id)));
     if (save && ids.join() !== live.queue.join()) saveOrder(ids);
     else render();
   };
@@ -442,7 +478,7 @@ function bindDrag(list) {
     finish(true);
   });
   list.addEventListener("dragend", () => finish(true));
-  // 키보드: Alt+↑↓ 로 한 칸씩
+  // 키보드: Alt+↑↓ 로 한 칸씩 (받아쓰는 것 앞으로는 가지 않는다)
   list.addEventListener("keydown", (event) => {
     const li = event.target.closest?.("li.job");
     if (!li || !event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
@@ -450,37 +486,30 @@ function bindDrag(list) {
     const ids = [...live.queue];
     const i = ids.indexOf(Number(li.dataset.id));
     const j = i + (event.key === "ArrowUp" ? -1 : 1);
-    if (i < 0 || j < 0 || j >= ids.length) return;
+    if (i < 0 || j < 0 || j >= ids.length || ids[j] === live.current) return;
     [ids[i], ids[j]] = [ids[j], ids[i]];
     saveOrder(ids).then(() => $("jobs-order")?.querySelector(`li[data-id="${li.dataset.id}"]`)?.focus());
   });
 }
 
-// ---------- 상단 막대 단추 ----------
+// ---------- 왼쪽 메뉴 "작업" ----------
 
 function topbarButton() {
-  const button = el("button", "btn jobs-button");
-  button.type = "button";
-  button.id = "open-jobs";
-  button.title = "받아쓰기 작업 현황";
-  button.append(svg(ICON.jobs), el("span", "", "작업"));
-  const badge = el("span", "jobs-badge");
-  badge.id = "jobs-badge";
-  badge.hidden = true;
-  button.append(badge);
-  button.addEventListener("click", () => toggleJobs());
-  $("topbar-actions").prepend(button);
+  // 왼쪽 메뉴의 "작업" (index.html #open-jobs)
+  $("open-jobs").addEventListener("click", () => openJobs());
 }
 
 function paintBadge() {
   const badge = $("jobs-badge");
   if (!badge) return;
   const n = live.queue.length;
-  const failed = state.recordings.some((r) => r.status === "failed");
-  badge.hidden = n === 0 && !failed;
-  badge.textContent = n ? String(n) : "!";
-  badge.classList.toggle("failed", failed && n === 0);
-  $("open-jobs").setAttribute("aria-label", `받아쓰기 작업 현황, 대기 ${n}개`);
+  const failed = state.recordings.filter((r) => r.status === "failed").length;
+  badge.textContent = n ? String(n) : failed ? "손볼 것" : "";
+  badge.classList.toggle("failed", failed > 0 && n === 0);
+  const parts = ["받아쓰기 작업"];
+  if (n) parts.push(`${n}개가 기다리고 있어요`);
+  if (failed) parts.push(`손볼 녹음이 ${failed}개 있어요`);
+  $("open-jobs").setAttribute("aria-label", parts.join(", "));
 }
 
 export function openJobs() {
@@ -495,7 +524,6 @@ export function toggleJobs() {
 export function initQueue() {
   topbarButton();
   on("view", ({ name }) => {
-    $("open-jobs").setAttribute("aria-pressed", String(name === "jobs"));
     if (name === "jobs") {
       refreshQueue();
       refreshPower();

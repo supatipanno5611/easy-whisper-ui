@@ -2,7 +2,7 @@
 import { emit } from "./bus.js";
 
 const KEY = "ewu.prefs";
-export const DEFAULT_PREFS = { theme: "system", fontSize: 14 };
+export const DEFAULT_PREFS = { theme: "system", fontSize: 15 };
 export const FONT_SIZES = [13, 14, 15, 16, 18];
 
 export function loadPrefs() {

@@ -30,28 +30,28 @@ function renderHeadTags() {
   if (editing) return; // 입력 중에는 다시 그리지 않는다 (입력이 끝나면 그린다)
   const nodes = tagsOf(id).map((name) => {
     const chip = el("span", "tag-chip removable");
-    const x = el("button", "tag-x", "✕");
+    const x = el("button", "tag-x", "×");
     x.type = "button";
     x.setAttribute("aria-label", `태그 ${name} 떼기`);
-    x.title = "태그 떼기";
+    x.title = "태그를 떼요";
     x.addEventListener("click", async () => {
       try {
         await detachTag(id, name);
       } catch (err) {
-        toast(`태그를 떼지 못했습니다: ${err}`);
+        toast(`태그를 떼지 못했어요: ${err}`);
       }
     });
     chip.append(`#${name}`, x);
     return chip;
   });
-  const add = el("button", "tag-add", "+ 태그");
+  const add = el("button", "text-btn tag-add", "태그 달기");
   add.type = "button";
   add.id = "tag-add";
   add.addEventListener("click", () => startEditing());
   box.replaceChildren(...nodes, add);
 }
 
-/** "+ 태그" 를 입력칸으로 바꾼다. 팔레트 명령에서도 부른다. */
+/** "태그 달기" 를 입력칸으로 바꾼다. 팔레트 명령에서도 부른다. */
 export function startEditing() {
   const id = state.selectedId;
   if (id == null) return;
@@ -62,8 +62,8 @@ export function startEditing() {
   const wrap = el("span", "tag-edit");
   const input = el("input", "tag-input");
   input.type = "text";
-  input.placeholder = "태그 이름";
-  input.setAttribute("aria-label", "붙일 태그");
+  input.placeholder = "태그 이름을 적어요";
+  input.setAttribute("aria-label", "달 태그");
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-controls", "tag-suggest");
@@ -116,7 +116,7 @@ export function startEditing() {
     try {
       await attachTag(id, value);
     } catch (err) {
-      toast(`태그를 붙이지 못했습니다: ${err}`);
+      toast(`태그를 달지 못했어요: ${err}`);
     }
     if (keepOpen && state.selectedId === id) {
       input.value = "";

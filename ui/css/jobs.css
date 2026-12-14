@@ -1,87 +1,93 @@
-/* 시안 E: 받아쓰기 작업 현황 + 상단 "작업" 단추 + 설정 창 "작업" 묶음 + 내보내기 메뉴 + SD 가져오기 창. */
+/* 시안 E: 받아쓰기 작업 화면 + 설정 창 "작업" 묶음 + 내보내기 메뉴 + SD 가져오기 창.
+   상자·테두리 없이 흰 바탕에 여백으로 묶는다. 파란색은 주요 단추와 진행 막대에만. */
 
-/* ---------- 상단 막대 단추 ---------- */
-.jobs-button { position: relative; height: 36px; }
-.jobs-button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.jobs-badge {
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-  background: var(--accent); color: var(--on-accent);
-  font-family: var(--font-mono); font-size: 0.714rem; line-height: 18px; text-align: center;
-}
-.jobs-badge.failed { background: var(--danger); }
-
-/* ---------- 화면 틀 ---------- */
-.view.jobs { background: var(--panel); }
-.jobs-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.jobs-wrap { max-width: 1040px; margin: 0 auto; padding: 24px 28px 32px; }
-.jobs-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.jobs-head h2 { margin: 0; font-size: 1.571rem; }
-
-.card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
-.card h3 { margin: 0; padding: 14px 20px 8px; font-size: 1rem; }
-.card h3 small { font-weight: 400; color: var(--muted); font-size: 0.857rem; margin-left: 4px; }
-.eyebrow { font-size: 0.857rem; font-weight: 600; color: var(--accent); }
-.small { font-size: 0.857rem; }
-.pad-x { padding: 4px 20px 14px; }
+/* ---------- 여러 곳이 함께 쓰는 작은 것 (준비 마법사도 쓴다) ---------- */
+.eyebrow { font-size: 0.867rem; font-weight: 700; color: var(--text-2); }
+.small { font-size: 0.867rem; }
 .error-text { color: var(--danger); }
 .ok-text { color: var(--ok); }
 .spacer { flex: 1; }
+.bar.big { height: 8px; border-radius: 4px; }
+.bar.big > span { border-radius: 4px; }
 
-/* ---------- 지금 받아쓰는 통화 ---------- */
-.now { margin-top: 18px; padding: 20px 22px; }
-.now-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.now-text { flex: 1; min-width: 240px; }
-.now-title { font-size: 1.286rem; font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
-.now.idle .eyebrow { color: var(--muted); }
-.now.idle .now-title { font-size: 1.071rem; font-weight: 600; }
-.now .btn { height: 38px; padding: 0 16px; }
-.bar.big { height: 10px; border-radius: 5px; margin-top: 16px; }
-.bar.big > span { border-radius: 5px; transition: width 0.9s linear; }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-.stat-label { font-size: 0.857rem; color: var(--muted); }
-.stat-value { font-variant-numeric: tabular-nums; font-size: 1.071rem; font-weight: 500; margin-top: 2px; }
-@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* ---------- 화면 틀 ---------- */
+.view.jobs { background: var(--bg); }
+.jobs-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.jobs-wrap {
+  max-width: 880px; padding: 40px 48px;
+  display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start;
+  font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+.jobs-main { flex: 999 1 460px; min-width: 0; }
+.jobs-side { flex: 1 1 260px; min-width: 0; }
 
-/* ---------- 순서 · 실패 · 오늘 완료 ---------- */
-.jobs-cols { display: flex; gap: 16px; margin-top: 16px; flex-wrap: wrap; align-items: flex-start; }
-.order { flex: 999 1 520px; min-width: 0; padding-bottom: 6px; }
-.order h3 + .jobs-list, .order h3 + .hint { margin-top: 0; }
-.order .jobs-list + h3 { margin-top: 8px; }
-.jobs-side { flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.jobs-h { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+.jobs-section { margin-top: 48px; }
+.jobs-main > .jobs-section + .jobs-section { margin-top: 40px; }
+.jobs-side > .jobs-section:first-child { margin-top: 0; }
+.jobs-side > .jobs-section + .jobs-section { margin-top: 32px; }
+.jobs-hint { margin: 0 0 8px; font-size: 0.933rem; color: var(--muted); }
 
-.jobs-list { list-style: none; margin: 0; padding: 0; }
-.job { display: flex; align-items: center; gap: 12px; padding: 11px 20px; border-top: 1px solid var(--line); background: var(--bg); }
+/* ---------- 지금 받아쓰는 녹음 ---------- */
+.now-line { margin: 0; color: var(--text-2); }
+.now-big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.now-pct { font-size: 2.933rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.now-eta { font-size: 1.067rem; color: var(--text-2); }
+.bar.now-bar { height: 8px; border-radius: 4px; margin-top: 16px; }
+.bar.now-bar > span { border-radius: 4px; transition: width 0.9s linear; }
+.now-detail { margin: 8px 0 0; font-size: 0.933rem; color: var(--muted); }
+.now-detail:empty { display: none; }
+.now-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.now-actions .btn { height: 44px; padding: 0 18px; border-radius: 12px; }
+
+.now.idle .now-idle { margin: 0; font-size: 1.6rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+.now.idle .now-line { margin-top: 8px; color: var(--muted); }
+
+/* ---------- 목록 (다음 차례 · 멈춘 것 · 오늘 끝낸 것) ---------- */
+.jobs-list { list-style: none; margin: 0 -12px; padding: 0; }
+.job { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; }
 .job[draggable="true"] { cursor: grab; }
 .job[draggable="true"]:hover { background: var(--row-hover); }
-.job.dragging { opacity: 0.5; background: var(--accent-soft); }
+.job.dragging { opacity: 0.5; background: var(--field); }
 .job:focus-visible { outline-offset: -2px; }
-.job-grip { width: 14px; height: 14px; flex: none; color: var(--muted); }
-.job-grip .grip { fill: currentColor; stroke: none; }
+.job-n { width: 20px; flex: none; font-weight: 700; color: var(--muted); }
 .job-body { flex: 1; min-width: 0; }
-.job-name { font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
-.job-name:hover { color: var(--accent); }
-.job-sub { font-size: 0.857rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.job-sub.error-text { color: var(--danger); }
-.job-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.job-actions .status { font-size: 0.857rem; padding: 2px 10px; font-weight: 600; }
-.job[data-kind="running"] { background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg)); }
+.job-name { font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.job-name:hover { text-decoration: underline; }
+.job-sub { font-size: 0.933rem; color: var(--muted); overflow-wrap: anywhere; }
+.job .text-btn { flex: none; }
+/* "먼저 하기"는 줄에 올리거나 고를 때만 */
+.job-next { opacity: 0; }
+.job:hover .job-next, .job:focus-within .job-next, .job-next:focus-visible { opacity: 1; }
+.jobs-list.quiet .job-name { font-weight: 500; }
 
-/* ---------- 언제 받아쓸까 ---------- */
-.when { padding: 2px 18px 14px; }
-.when h3 { padding: 14px 0 6px; }
-.toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; }
-.when h3 + .toggle { border-top: 0; }
-.toggle input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
-.toggle input:disabled { opacity: 0.7; }
-.when .hint { margin-top: 6px; }
+/* ---------- 손볼 녹음 ---------- */
+.fix { padding: 20px; border-radius: var(--radius-lg); background: var(--danger-soft); }
+.fix + .fix { margin-top: 12px; }
+.fix-title { font-weight: 700; overflow-wrap: anywhere; }
+.fix-name { display: inline; cursor: pointer; }
+.fix-name:hover { text-decoration: underline; }
+.fix-reason { margin: 4px 0 0; color: var(--text-2); }
+.fix-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.fix-actions .btn { font-weight: 700; }
+.btn.fix-retry { background: var(--bg); }
+.btn.fix-retry:hover { background: var(--field); }
 
-/* ---------- 끌어다 놓는 곳 ---------- */
-.drop { border: 2px dashed var(--line-strong); background: transparent; padding: 22px 18px; text-align: center; color: var(--muted); }
-.drop > .icon { width: 28px; height: 28px; color: var(--accent); stroke-width: 1.8; }
-.drop-title { font-weight: 600; margin-top: 6px; color: var(--text); }
-.drop-buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
-.sd-note { margin-top: 8px; }
-.sd-note.has-new { color: var(--accent); font-weight: 600; }
+/* ---------- 받아쓰는 방법 (스위치) ---------- */
+.switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.switch-text { min-width: 0; }
+.switch-label, .switch-hint { display: block; }
+.switch-hint { font-size: 0.867rem; color: var(--muted); }
+.power-line { margin-top: 4px; }
+.power-line:empty { display: none; }
+
+/* ---------- 녹음 더 넣기 ---------- */
+.add .jobs-hint { color: var(--text-2); }
+.add-buttons { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; }
+.add-buttons .text-btn { height: 40px; font-size: 1rem; }
+.sd-note { margin: 4px 0 0; }
+.sd-note:empty { display: none; }
+.sd-note.has-new { color: var(--text); font-weight: 700; }
 
 /* ---------- 설정 창 "작업" ---------- */
 #settings-jobs label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-bottom: 10px; }
@@ -93,37 +99,42 @@
 /* ---------- 내보내기 메뉴 ---------- */
 .export-menu { position: relative; }
 .export-list {
-  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 220px;
-  padding: 4px; border: 1px solid var(--line); border-radius: var(--radius);
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 240px;
+  padding: 6px; border: 0; border-radius: var(--radius-lg);
   background: var(--bg); box-shadow: var(--shadow);
 }
 .export-item {
   display: flex; flex-direction: column; align-items: flex-start; width: 100%;
-  padding: 7px 10px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; text-align: left;
+  padding: 8px 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text);
+  cursor: pointer; text-align: left; font-weight: 500;
 }
-.export-item:hover, .export-item:focus-visible { background: var(--row-hover); outline: none; }
-.export-item small { font-size: 0.786rem; }
+.export-item:hover, .export-item:focus-visible { background: var(--field); outline: none; }
+.export-item small { font-size: 0.867rem; color: var(--muted); font-weight: 400; }
 
 /* ---------- SD 가져오기 창 ---------- */
 .sd-dialog { width: min(600px, 92vw); }
-.sd-dialog .hint { margin: -4px 0 12px; }
-.sd-list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.sd-dialog > h2 + .hint { margin: -12px 0 16px; color: var(--text-2); }
+.sd-list { list-style: none; margin: 0 -12px; padding: 0; max-height: 50vh; overflow-y: auto; }
 .sd-list:empty { display: none; }
-.sd-list li { border-top: 1px solid var(--line); }
-.sd-list li:first-child { border-top: 0; }
+.sd-list li { border-radius: var(--radius); }
+.sd-list li + li { margin-top: 2px; }
+.sd-list li.on { background: var(--field); }
 .sd-dialog label { margin: 0; font-weight: 400; }
-.sd-all label, .sd-file { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; }
-.sd-all { background: var(--panel); }
-.sd-dialog input[type="checkbox"] { width: 16px; height: 16px; padding: 0; accent-color: var(--accent); flex: none; }
+.sd-all label, .sd-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; }
+.sd-all .sd-name { font-weight: 700; }
+.sd-dialog input[type="checkbox"] { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--accent); flex: none; }
 .sd-file-body { display: flex; flex-direction: column; min-width: 0; }
+.sd-file-body .muted { font-size: 0.867rem; }
 .sd-name { overflow-wrap: anywhere; }
-.sd-progress-text { margin-top: 8px; }
-.sd-now { margin-top: 8px; overflow-wrap: anywhere; }
-.sd-failed { margin: 0; padding-left: 18px; font-size: 0.857rem; }
-.sd-confirm { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--danger); border-radius: var(--radius); background: var(--danger-soft); }
+.sd-progress-text { margin-top: 4px; font-weight: 700; }
+.sd-dialog .bar.big { margin-top: 12px; }
+.sd-now { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
+.sd-failed { margin: 0; padding-left: 18px; font-size: 0.867rem; }
+.sd-confirm { margin-top: 16px; padding: 20px; border: 0; border-radius: var(--radius-lg); background: var(--danger-soft); }
 .sd-confirm p { margin: 0 0 4px; }
-.sd-confirm .actions { margin-top: 10px; }
-.btn.danger { border-color: var(--danger); background: var(--danger); color: var(--bg); font-weight: 600; }
+.sd-confirm-title { font-weight: 700; }
+.sd-confirm .actions { margin-top: 12px; }
+.btn.danger { background: var(--danger); color: var(--bg); font-weight: 700; }
 .btn.danger:hover { opacity: 0.9; background: var(--danger); }
 .actions .spacer { flex: 1; }
 .notice .btn.small { height: 26px; vertical-align: middle; }

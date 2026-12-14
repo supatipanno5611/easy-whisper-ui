@@ -4,7 +4,8 @@
 //   #detail-head
 //   #find-bar               이 통화에서 찾기 (find.js)
 //   .listen-body            [ #rows-scroll | #listen-panel 북마크와 메모 (bookmarks.js) ]
-// 머리 단추: 찾기 · 읽기 화면 · 나↔상대 바꾸기 · 북마크 패널
+// 머리 단추: 찾기 · 크게 보며 듣기(읽기 화면) · 나↔상대 바꾸기 · 북마크 패널
+// 읽기 화면에서는 머리 왼쪽에 회색 뒤로 단추(#listen-back)가 나와 보통 화면으로 돌아간다.
 // 행 꾸미기: 화자·확신도·고친 행·더블클릭 고치기 (rows.js), 북마크 표시, 찾은 글 강조
 // 창: 찾아 바꾸기 (replace.js), 단어 교체 사전 (dictionary.js)
 import { $, el } from "../dom.js";
@@ -19,8 +20,8 @@ import { buildFindBar, initFind, decorateFind, setReplaceOpener } from "./find.j
 import { buildReplaceDialog, initReplace, openReplace } from "./replace.js";
 import { buildDictionaryDialog, initDictionary, openDictionary } from "./dictionary.js";
 
-function button(id, text, title) {
-  const b = el("button", "btn", text);
+function button(id, text, title, cls = "btn") {
+  const b = el("button", cls, text);
   b.id = id;
   b.type = "button";
   if (title) b.title = title;
@@ -43,13 +44,23 @@ function buildLayout() {
   // 머리 단추: 기존 단추 앞에
   const actions = $("detail-actions");
   const find = button("listen-find-open", "이 통화에서 찾기", "이 통화에서 찾기 (Ctrl+F)");
-  const reading = button("listen-reading", "읽기 화면", "큰 글씨로 읽기 (R)");
+  const reading = button("listen-reading", "크게 보며 듣기", "큰 글씨로 보며 들어요 (R)", "text-btn");
   reading.setAttribute("aria-pressed", "false");
-  const swap = button("listen-swap", "나↔상대 바꾸기", "이 통화의 나와 상대방을 맞바꿉니다");
+  const swap = button("listen-swap", "나↔상대 바꾸기", "이 통화의 나와 상대를 서로 바꿔요");
   swap.hidden = true;
-  const panel = button("listen-panel-toggle", "북마크", "북마크와 메모 패널 보이기/숨기기");
+  const panel = button("listen-panel-toggle", "북마크", "북마크 패널을 열고 닫아요");
   panel.setAttribute("aria-pressed", "true");
-  actions.prepend(find, reading, swap, panel);
+  // 시안 A: 머리에는 "글 복사하기 · 내보내기"만 눈에 띄게. 찾기·북마크·바꾸기는 회색 글 단추로 뒤에 둔다.
+  for (const b of [find, swap, panel]) b.classList.add("ghost");
+  actions.append(find, swap, panel);
+  // "크게 보며 듣기"는 재생 막대 끝으로 (시안 A)
+  $("player-bar").append(reading);
+
+  // 읽기 화면의 뒤로 단추: 머리 맨 앞 (보통 화면에서는 CSS 로 숨긴다)
+  const back = button("listen-back", "", "보통 화면으로 (R)", "btn icon-btn listen-back");
+  back.setAttribute("aria-label", "보통 화면으로 돌아가요");
+  back.innerHTML = `<svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>`;
+  $("detail-head").prepend(back);
 
   document.body.append(buildReplaceDialog(), buildDictionaryDialog());
 }
@@ -59,7 +70,7 @@ function buildLayout() {
 function setReading(on) {
   $("view-detail").classList.toggle("reading", on);
   $("listen-reading").setAttribute("aria-pressed", String(on));
-  $("listen-reading").textContent = on ? "보통 화면" : "읽기 화면";
+  $("listen-reading").textContent = on ? "보통 화면으로" : "크게 보며 듣기";
   if (listenPrefs().reading !== on) setListenPref("reading", on);
   // 글 크기가 바뀌면 현재 행이 밀리므로 다시 가운데로
   requestAnimationFrame(() => $("rows").querySelector(":scope > li.current")?.scrollIntoView({ block: "center" }));
@@ -92,8 +103,9 @@ export function initListen() {
   registerRowDecorator(decorateFind);
 
   $("listen-reading").addEventListener("click", () => setReading(!$("view-detail").classList.contains("reading")));
+  $("listen-back").addEventListener("click", () => setReading(false));
   setReading(!!listenPrefs().reading);
-  bind("R", () => selected() && setReading(!$("view-detail").classList.contains("reading")), { description: "읽기 화면 켜고 끄기" });
+  bind("R", () => selected() && setReading(!$("view-detail").classList.contains("reading")), { description: "크게 보며 듣기 켜고 끄기" });
 
   // 테마가 바뀌면 파형 표시 색도 다시
   on("prefs", pushMarkers);

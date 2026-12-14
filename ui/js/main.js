@@ -5,6 +5,7 @@ import { state, refreshRecordings, refreshStatus } from "./state.js";
 import { applyPrefs, loadPrefs } from "./prefs.js";
 import { initNotice, showNotice } from "./notice.js";
 import { initList } from "./list.js";
+import { initRail } from "./rail.js";
 import { initPlayer } from "./player.js";
 import { initTranscript } from "./transcript.js";
 import { initSearch } from "./search.js";
@@ -21,6 +22,7 @@ applyPrefs(loadPrefs());
 
 initNotice();
 initList();
+initRail();
 initPlayer();
 initTranscript();
 initSearch();

@@ -1,13 +1,24 @@
-/* 하단 고정 재생 막대 */
-.player-bar { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 10px 20px; border-top: 1px solid var(--line); background: var(--bg); }
+/* 하단 고정 재생 막대: 파란 재생 단추, 시간, 파형, 속도(회색 단추), 따라가기 */
+.player-bar { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 28px; border-top: 1px solid var(--line); background: var(--bg); }
 .player-bar audio { display: none; }
-.btn.play { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); }
-.btn.play:hover { background: var(--text); opacity: 0.88; }
+.btn.play { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.btn.play:hover { background: var(--accent-hover); }
 .btn.play .icon { width: 18px; height: 18px; }
 .btn.play .icon-pause { display: none; }
 .player-bar.playing .btn.play .icon-play { display: none; }
 .player-bar.playing .btn.play .icon-pause { display: block; }
-.wave { flex: 1 1 300px; height: 36px; position: relative; cursor: pointer; touch-action: none; }
+.player-bar .btn.ghost.round { color: var(--text-2); }
+#pl-now { color: var(--text); font-weight: 700; }
+.wave { flex: 1 1 240px; height: 36px; position: relative; cursor: pointer; touch-action: none; }
 .wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.follow-toggle { display: flex; align-items: center; gap: 6px; font-size: 0.929rem; cursor: pointer; user-select: none; }
-.follow-toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+#pl-rate { height: 40px; padding: 0 12px; border-radius: var(--radius); font-size: 0.933rem; }
+.follow-toggle { display: flex; align-items: center; gap: 8px; font-size: 0.933rem; color: var(--text-2); cursor: pointer; user-select: none; }
+.follow-toggle input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+
+/* 시안 A: 재생 · 시간 · 파형 · 속도 · 크게 보며 듣기 한 줄. 10초 앞뒤는 ← → 키로 (단추는 숨김),
+   "읽는 곳 따라가기"는 크게 보며 듣기 화면에서만 보인다. */
+.player-bar #pl-back, .player-bar #pl-fwd { display: none; }
+.player-bar .follow-toggle { display: none; }
+#views:has(#view-detail.reading) .player-bar .follow-toggle { display: flex; }
+.player-bar #listen-reading { order: 10; }
+.player-bar .follow-toggle { order: 9; }

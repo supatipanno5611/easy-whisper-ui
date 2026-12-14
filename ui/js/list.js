@@ -2,14 +2,14 @@
 import { $, el } from "./dom.js";
 import { on } from "./bus.js";
 import { state, selectRecording } from "./state.js";
-import { clock, dayLabel, displayName, initial, parseLocal, percent, statusText, timeOfDay, tint } from "./format.js";
+import { clock, dayLabel, displayName, parseLocal, percent, statusText, timeOfDay } from "./format.js";
 
 const ACTIVE = new Set(["queued", "running", "paused"]);
 
 export const FILTERS = [
   { key: "all", label: "전체", test: () => true },
-  { key: "active", label: "진행 중", test: (r) => ACTIVE.has(r.status) },
-  { key: "failed", label: "실패", test: (r) => r.status === "failed" },
+  { key: "active", label: "받아쓰는 중", test: (r) => ACTIVE.has(r.status) },
+  { key: "failed", label: "손볼 것", test: (r) => r.status === "failed" },
 ];
 
 function renderFilters() {
@@ -17,8 +17,12 @@ function renderFilters() {
     ...FILTERS.map((f) => {
       const chip = el("button", "chip");
       chip.type = "button";
-      chip.setAttribute("aria-pressed", String(state.filter === f.key));
-      chip.append(f.label, " ", el("span", "count", String(state.recordings.filter(f.test).length)));
+      chip.setAttribute("role", "tab");
+      chip.setAttribute("aria-selected", String(state.filter === f.key));
+      const n = state.recordings.filter(f.test).length;
+      chip.append(f.label);
+      // "전체"는 숫자를 빼고, 나머지는 있을 때만 붙인다
+      if (f.key !== "all" && n) chip.append(" ", el("span", "count", String(n)));
       chip.addEventListener("click", () => {
         state.filter = f.key;
         render();
@@ -37,19 +41,15 @@ function item(rec) {
   button.dataset.id = rec.id;
   if (rec.id === state.selectedId) button.setAttribute("aria-current", "true");
 
-  const avatar = el("span", "avatar", initial(name));
-  avatar.dataset.tint = tint(name);
-  avatar.setAttribute("aria-hidden", "true");
-
   const body = el("span", "rec-body"); // <button> 안이라 div 대신 span
   const top = el("span", "rec-line");
   top.append(el("span", "rec-name", name), el("span", "rec-dur", clock(rec.duration_ms)));
-  const bottom = el("span", "rec-line");
-  const status = el("span", "status", statusText(rec));
-  status.dataset.status = rec.status;
-  if (rec.error) status.title = rec.error;
-  bottom.append(el("span", "rec-time", date ? timeOfDay(date) : rec.file_name), status);
-  body.append(top, bottom);
+  // 둘째 줄: 끝난 통화는 시각, 나머지는 상태를 말로
+  const when = date ? timeOfDay(date) : rec.file_name;
+  const sub = el("span", "rec-sub" + (rec.status === "failed" ? " failed" : ""), rec.status === "done" ? when : statusText(rec));
+  sub.dataset.status = rec.status;
+  if (rec.error) sub.title = rec.error;
+  body.append(top, sub);
 
   if (rec.status === "running" || rec.status === "paused") {
     const bar = el("span", "bar");
@@ -59,7 +59,7 @@ function item(rec) {
     body.append(bar);
   }
 
-  button.append(avatar, body);
+  button.append(body);
   button.title = rec.file_name;
   button.setAttribute("aria-label", `${name}, ${date ? timeOfDay(date) : ""}, ${clock(rec.duration_ms)}, ${statusText(rec)}`);
   button.addEventListener("click", () => selectRecording(rec.id));
@@ -84,8 +84,8 @@ function renderItems() {
   const empty = $("empty");
   empty.hidden = shown.length > 0;
   empty.textContent = state.recordings.length
-    ? "이 조건에 맞는 통화가 없습니다."
-    : "음성 파일을 추가하거나 창에 끌어다 놓으세요.";
+    ? "여기에 해당하는 통화가 없어요."
+    : "녹음 파일을 넣거나 창에 끌어다 놓아 주세요.";
 }
 
 function render() {

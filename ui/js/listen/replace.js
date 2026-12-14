@@ -48,7 +48,7 @@ async function preview() {
   const find = $("rp-find").value;
   const replace = $("rp-replace").value;
   if (!find) {
-    $("rp-summary").textContent = "찾을 말을 쓰세요.";
+    $("rp-summary").textContent = "찾을 말을 먼저 적어 주세요.";
     return;
   }
   const k = key();
@@ -57,8 +57,8 @@ async function preview() {
     if (k !== key()) return;
     previewed = { key: k, segments: result.segments };
     $("rp-summary").textContent = result.segments
-      ? `${result.segments}행, ${result.occurrences}곳이 바뀝니다.` + (result.samples.length < result.segments ? ` 처음 ${result.samples.length}행만 보입니다.` : "")
-      : "바뀌는 곳이 없습니다. (대소문자를 가립니다)";
+      ? `문장 ${result.segments}개에서 ${result.occurrences}곳이 바뀌어요.` + (result.samples.length < result.segments ? ` 앞의 ${result.samples.length}개만 보여 드려요.` : "")
+      : "바뀌는 곳이 없어요. 대소문자까지 같아야 찾아요.";
     $("rp-samples").replaceChildren(
       ...result.samples.map((s) => {
         const li = el("li");
@@ -71,7 +71,7 @@ async function preview() {
     );
   } catch (err) {
     previewed = null;
-    $("rp-summary").textContent = `미리 보지 못했습니다: ${err}`;
+    $("rp-summary").textContent = `미리 보지 못했어요: ${err}`;
     $("rp-samples").replaceChildren();
   }
   updateApply();
@@ -84,9 +84,9 @@ async function apply() {
     const changed = await api.applyReplace($("rp-find").value, $("rp-replace").value, scopeId());
     $("listen-replace").close();
     await reloadSegments();
-    toast(`${all ? "모든 통화에서 " : ""}${changed}행을 바꿨습니다 · 행마다 되돌릴 수 있습니다`, 2600);
+    toast(`${all ? "모든 통화에서 " : ""}문장 ${changed}개를 바꿨어요. 문장마다 되돌릴 수 있어요`, 2600);
   } catch (err) {
-    toast(`바꾸지 못했습니다: ${err}`);
+    toast(`바꾸지 못했어요: ${err}`);
   }
 }
 
@@ -99,7 +99,7 @@ export function openReplace(prefill = "") {
   if (!rec) $("rp-scope-all").checked = true;
   else if (!$("rp-scope-all").checked) $("rp-scope-one").checked = true;
   previewed = null;
-  $("rp-summary").textContent = "미리보기를 누르면 바뀔 곳을 먼저 보여 줍니다.";
+  $("rp-summary").textContent = "미리 보기를 누르면 바뀔 곳을 먼저 보여 드려요.";
   $("rp-samples").replaceChildren();
   updateApply();
   dialog.showModal();
@@ -113,6 +113,7 @@ export function buildReplaceDialog() {
   dialog.setAttribute("aria-labelledby", "rp-title");
   dialog.innerHTML = `
     <h2 id="rp-title">찾아 바꾸기</h2>
+    <p class="hint">바꾼 문장은 원문이 남아서 문장마다 되돌릴 수 있어요.</p>
     <div class="rp-fields">
       <label>찾을 말<input id="rp-find" autocomplete="off" spellcheck="false"></label>
       <label>바꿀 말<input id="rp-replace" autocomplete="off" spellcheck="false"></label>
@@ -120,15 +121,15 @@ export function buildReplaceDialog() {
     <div class="rp-scope" role="radiogroup" aria-label="범위">
       <label class="check"><input type="radio" name="rp-scope" id="rp-scope-one" checked><span id="rp-scope-one-label">이 통화</span></label>
       <label class="check"><input type="radio" name="rp-scope" id="rp-scope-all">모든 통화</label>
-      <button id="rp-preview" class="btn" type="button">미리보기</button>
+      <button id="rp-preview" class="btn" type="button">미리 보기</button>
     </div>
     <p id="rp-summary" class="hint" aria-live="polite"></p>
     <ol id="rp-samples" class="rp-samples"></ol>
     <div class="actions">
-      <button id="rp-dict" class="btn ghost" type="button">단어 교체 사전…</button>
+      <button id="rp-dict" class="text-btn" type="button">단어 교체 사전 열기</button>
       <span class="spacer"></span>
       <button id="rp-cancel" class="btn" type="button">닫기</button>
-      <button id="rp-apply" class="btn primary" type="button" disabled>바꾸기 적용</button>
+      <button id="rp-apply" class="btn primary" type="button" disabled>바꾸기</button>
     </div>`;
   return dialog;
 }
