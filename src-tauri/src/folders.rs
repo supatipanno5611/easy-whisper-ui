@@ -19,8 +19,10 @@ use crate::App;
 
 type CmdResult<T> = Result<T, String>;
 
-const AUDIO_EXTENSIONS: [&str; 11] = [
-    "m4a", "mp3", "wav", "amr", "aac", "ogg", "opus", "flac", "3gp", "mp4", "wma",
+/// 지켜볼 녹음 파일 형식. mp4 는 대개 동영상(메신저로 받은 영상 등)이라 넣지 않는다.
+/// ("녹음 파일 고르기"로 직접 고르면 mp4 도 넣을 수 있다.)
+const AUDIO_EXTENSIONS: [&str; 10] = [
+    "m4a", "mp3", "wav", "amr", "aac", "ogg", "opus", "flac", "3gp", "wma",
 ];
 /// 평소에 폴더를 다시 훑는 간격
 const SCAN_EVERY: Duration = Duration::from_secs(15);
@@ -251,4 +253,19 @@ pub fn scan_folders_now() {
 #[tauri::command(async)]
 pub fn source_exists(path: String) -> bool {
     Path::new(&path).is_file()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn watches_phone_audio_but_not_video() {
+        for name in ["a.m4a", "b.AMR", "c.mp3", "d.3gp", "e.wav"] {
+            assert!(is_audio(Path::new(name)), "{name}");
+        }
+        for name in ["clip.mp4", "clip.MP4", "note.txt", "noext"] {
+            assert!(!is_audio(Path::new(name)), "{name}");
+        }
+    }
 }
