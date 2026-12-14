@@ -1,0 +1,31 @@
+/* 사용법 탭과 둘러보기(투어) */
+.view.guide { background: var(--bg); }
+.guide-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.guide-page { max-width: 640px; padding: 32px 40px 56px; }
+.guide-page h1 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.guide-lead { margin: 8px 0 16px; color: var(--text-2); }
+.guide-tour { height: 48px; padding: 0 22px; border-radius: var(--radius-lg); font-size: 1rem; }
+.guide-text { margin-top: 40px; }
+.guide-text h2 { margin: 32px 0 8px; font-size: 1.067rem; font-weight: 800; }
+.guide-text h2:first-child { margin-top: 0; }
+.guide-text p { margin: 0; line-height: 1.75; color: var(--text-2); }
+.guide-text b { font-weight: 700; color: var(--text); }
+
+/* 둘러보기: 비추는 곳 둘레를 어둡게 하고 옆에 말풍선을 띄운다 */
+.tour { position: fixed; inset: 0; z-index: 1000; }
+.tour-hole {
+  position: fixed; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+.tour-hole.none { width: 0; height: 0; left: 50%; top: 50%; }
+.tour-bubble {
+  position: fixed; width: min(340px, calc(100vw - 32px)); padding: 20px 20px 16px;
+  border-radius: var(--radius-lg); background: var(--bg); color: var(--text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.tour-step { margin: 0 0 6px; font-size: 0.867rem; color: var(--muted); }
+.tour-bubble h2 { margin: 0 0 6px; font-size: 1.133rem; font-weight: 800; }
+.tour-bubble p { margin: 0; line-height: 1.6; color: var(--text-2); }
+.tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+.tour-actions .btn { height: 40px; padding: 0 18px; border-radius: 10px; }

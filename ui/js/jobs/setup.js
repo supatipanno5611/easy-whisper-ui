@@ -453,6 +453,7 @@ async function finish() {
   close(false);
   await refreshStatus();
   toast("준비가 끝났어요. 음성 파일을 넣으면 바로 받아써요.", 2600);
+  (await import("../tour.js")).maybeStartTour();
 }
 
 function close(later) {
@@ -489,6 +490,8 @@ export async function openSetupIfNeeded() {
     return;
   }
   if (!ready() && !dismissed && !document.querySelector("dialog[open]")) await openSetup();
+  // 이미 준비돼 있으면 (처음 한 번만) 둘러보기를 연다
+  else if (ready()) (await import("../tour.js")).maybeStartTour();
 }
 
 export function initSetup() {
