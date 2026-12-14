@@ -58,8 +58,8 @@ export function initRail() {
   $("first-sd").addEventListener("click", async () => (await import("./jobs/sd.js")).openSdImport());
   on("view", paintNav);
   on("recordings", () => {
-    // 처음 목록을 받으면 맨 위(가장 최근) 통화를 열어 둔다 (빈 오른쪽 화면 대신)
-    if (!loaded && state.selectedId == null && state.recordings.length) selectRecording(state.recordings[0].id);
+    // 고른 통화가 없으면(처음 열 때, 첫 녹음을 넣었을 때) 맨 위(가장 최근) 통화를 열어 둔다
+    if (state.selectedId == null && state.recordings.length) selectRecording(state.recordings[0].id);
     loaded = true;
     paintNav();
     paintCounts();

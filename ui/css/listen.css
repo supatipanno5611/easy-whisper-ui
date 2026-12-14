@@ -204,7 +204,7 @@ body:has(#view-detail.reading) .sidebar { display: none; }
 .reading .detail-head { flex-wrap: nowrap; }
 .reading .detail-title { flex: 1; }
 .reading .detail-title .tag-row,
-.reading #copy-text, .reading .export-menu, .reading #toggle-run,
+.reading #copy-text, .reading .export-menu, .reading #toggle-run, .reading #delete-recording,
 .reading #listen-panel-toggle { display: none !important; }
 .reading #listen-find-open { order: 1; background: var(--field); color: var(--text); }
 .reading #listen-panel[hidden] { display: block !important; }
