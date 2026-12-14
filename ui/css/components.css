@@ -64,3 +64,13 @@ kbd {
   font-size: 0.933rem; z-index: 50; pointer-events: none;
 }
 .btn.ghost[aria-pressed="true"] { background: var(--field); color: var(--text); font-weight: 700; }
+
+/* 확인 창 (지우기 등): 왼쪽 "닫기", 오른쪽 할 일. 위험한 일은 빨간 단추 */
+.confirm-dialog { width: min(420px, 92vw); }
+.confirm-dialog h2 { margin: 0 0 8px; font-size: 1.333rem; font-weight: 800; }
+.confirm-dialog .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
+.confirm-dialog .actions .btn { height: 52px; border-radius: var(--radius-lg); font-size: 1rem; }
+.btn.delete-confirm { background: var(--danger); color: var(--bg); font-weight: 700; }
+.btn.delete-confirm:hover { background: var(--danger); opacity: 0.9; }
+/* 통화 머리의 "지우기"는 맨 끝, 회색 글 단추 */
+#detail-actions #delete-recording { order: 10; }

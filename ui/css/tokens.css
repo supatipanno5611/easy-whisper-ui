@@ -1,3 +1,9 @@
+/* Gothic A1 (SIL OFL 1.1, fonts/OFL-GothicA1.txt): 앱 안에 넣어 인터넷 없이도 시안 글꼴로 보인다. */
+@font-face { font-family: "Gothic A1"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/GothicA1-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Gothic A1"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/GothicA1-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Gothic A1"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/GothicA1-Bold.ttf") format("truetype"); }
+@font-face { font-family: "Gothic A1"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/GothicA1-ExtraBold.ttf") format("truetype"); }
+
 /* 색·글꼴·간격 토큰. 테마는 <html data-theme="light|dark"> (없으면 시스템 설정).
    원칙: 상자·테두리 대신 여백과 회색 바탕으로 묶고, 파란색은 주요 단추와 재생 위치에만 쓴다. */
 :root {

@@ -385,6 +385,19 @@ impl Db {
         Ok(stored)
     }
 
+    /// 녹음 하나와 받아쓴 글·북마크·태그 연결을 모두 지운다 (검색 색인은 트리거가 지운다).
+    /// 원본 파일과 앱이 만든 소리 파일은 건드리지 않는다: 지운 녹음의 audio_path 를 돌려주니 부르는 쪽이 정한다.
+    pub fn delete_recording(&mut self, id: i64) -> Result<Option<String>> {
+        let rec = self.recording(id)?;
+        let tx = self.conn.transaction()?;
+        tx.execute("DELETE FROM segments WHERE recording_id = ?1", [id])?;
+        tx.execute("DELETE FROM bookmarks WHERE recording_id = ?1", [id])?;
+        tx.execute("DELETE FROM recording_tags WHERE recording_id = ?1", [id])?;
+        tx.execute("DELETE FROM recordings WHERE id = ?1", [id])?;
+        tx.commit()?;
+        Ok(rec.audio_path)
+    }
+
     pub fn set_status(&self, id: i64, status: &str, error: Option<&str>) -> Result<()> {
         self.conn.execute(
             "UPDATE recordings SET status = ?2, error = ?3 WHERE id = ?1",
@@ -484,6 +497,22 @@ mod tests {
         assert!(added);
         assert_eq!(db.add_recording(&sample("h1")).unwrap(), (id, false));
         assert_eq!(db.recordings().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn delete_recording_removes_text_and_search_index() {
+        let mut db = Db::open_in_memory().unwrap();
+        let (keep, _) = db.add_recording(&sample("h1")).unwrap();
+        let (gone, _) = db.add_recording(&sample("h2")).unwrap();
+        db.append_segments(keep, &[(0, 1000, "남길 회의실 이야기".into())], 1000).unwrap();
+        db.append_segments(gone, &[(0, 1000, "지울 회의실 이야기".into())], 1000).unwrap();
+        db.delete_recording(gone).unwrap();
+        assert_eq!(db.recordings().unwrap().len(), 1);
+        assert!(db.segments(gone).unwrap().is_empty());
+        let hits = db.search("회의실", 10).unwrap();
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].segment.recording_id, keep);
+        assert!(db.delete_recording(gone).is_err());
     }
 
     #[test]

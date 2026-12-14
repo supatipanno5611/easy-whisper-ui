@@ -17,6 +17,7 @@ export const getSegments = (recordingId) => invoke("get_segments", { recordingId
 export const search = (query) => invoke("search", { query });
 export const pauseCurrent = () => invoke("pause_current");
 export const requeue = (recordingId) => invoke("requeue", { recordingId });
+export const deleteRecording = (recordingId) => invoke("delete_recording", { recordingId });
 
 // ---- 백엔드 이벤트 ----
 // segments: { recording_id, segments[] }    progress: { recording_id, done_ms, total_ms }

@@ -192,6 +192,8 @@ struct Shared {
     /// 속도 재기를 멈추게 한다 (취소 단추나 시간 제한)
     bench_cancel: Arc<AtomicBool>,
     current: AtomicI64,
+    /// 받아쓰는 중에 지우라고 한 녹음: 멈추는 대로 받아쓰기 스레드가 지운다.
+    delete_after: AtomicI64,
     user_stop: AtomicBool,
     power_stop: AtomicBool,
     waiting_power: AtomicBool,
@@ -240,6 +242,7 @@ impl Worker {
             cancel: Arc::new(AtomicBool::new(false)),
             bench_cancel: Arc::new(AtomicBool::new(false)),
             current: AtomicI64::new(NONE),
+            delete_after: AtomicI64::new(NONE),
             user_stop: AtomicBool::new(false),
             power_stop: AtomicBool::new(false),
             waiting_power: AtomicBool::new(false),
@@ -281,6 +284,33 @@ impl Worker {
 
     pub fn current(&self) -> Option<i64> {
         self.shared.current()
+    }
+
+    /// 받아쓰는 중인 녹음을 멈추고, 멈추는 대로 지우게 한다.
+    /// whisper 는 하던 조각을 끝내야 멈추므로 기다리지 않고 돌아온다.
+    /// 그 사이 받아쓰기가 이미 끝났으면 false: 부르는 쪽이 바로 지운다.
+    pub fn delete_when_stopped(&self, id: i64) -> bool {
+        if self.current() != Some(id) {
+            return false;
+        }
+        self.shared.delete_after.store(id, Ordering::SeqCst);
+        self.cancel_current();
+        if self.current() == Some(id) {
+            return true;
+        }
+        // 그 사이 끝났다: 스레드가 가져가지 않았으면 되돌리고 부르는 쪽에 맡긴다
+        self.shared
+            .delete_after
+            .compare_exchange(id, NONE, Ordering::SeqCst, Ordering::SeqCst)
+            .is_err()
+    }
+
+    /// 지우기를 기다리는 녹음 (목록에서 숨긴다)
+    pub fn pending_delete(&self) -> Option<i64> {
+        match self.shared.delete_after.load(Ordering::SeqCst) {
+            NONE => None,
+            id => Some(id),
+        }
     }
 
     pub fn queue(&self, recordings: &[Recording]) -> Queue {
@@ -654,6 +684,18 @@ fn run(handle: AppHandle, shared: Arc<Shared>, rx: Receiver<Msg>) {
                 let _ = shared.update_store(|store| {
                     store.speeds.insert(model_key(&settings.model_path), speed);
                 });
+            }
+            if shared
+                .delete_after
+                .compare_exchange(id, NONE, Ordering::SeqCst, Ordering::SeqCst)
+                .is_ok()
+            {
+                match db.delete_recording(id) {
+                    Ok(audio) => crate::remove_archived_audio(&data_dir, audio),
+                    Err(e) => {
+                        let _ = handle.emit("worker-error", e.to_string());
+                    }
+                }
             }
             shared.current.store(NONE, Ordering::Relaxed);
             shared.emit_state(&handle);

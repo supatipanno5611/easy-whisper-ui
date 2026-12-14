@@ -131,6 +131,17 @@
 </div>
 </div>
 
+<dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
+  <form method="dialog">
+    <h2 id="delete-title">이 통화를 지울까요?</h2>
+    <p id="delete-lead" class="hint">받아쓴 글과 북마크도 함께 지워져요. 휴대폰에서 옮긴 원본 파일은 그대로 남아요.</p>
+    <div class="actions">
+      <button class="btn" type="submit" value="close">닫기</button>
+      <button id="delete-confirm" class="btn delete-confirm" type="button">지우기</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="settings">
   <form method="dialog">
     <h2>설정</h2>

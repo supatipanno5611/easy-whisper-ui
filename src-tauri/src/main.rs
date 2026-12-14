@@ -102,7 +102,11 @@ fn add_files(app: State<App>, paths: Vec<String>) -> AddOutcome {
 
 #[tauri::command]
 fn list_recordings(app: State<App>) -> CmdResult<Vec<Recording>> {
-    app.db.lock().unwrap().recordings().map_err(text)
+    let mut list = app.db.lock().unwrap().recordings().map_err(text)?;
+    if let Some(id) = app.worker.pending_delete() {
+        list.retain(|r| r.id != id);
+    }
+    Ok(list)
 }
 
 #[tauri::command]
@@ -129,6 +133,35 @@ fn requeue(app: State<App>, recording_id: i64) -> CmdResult<()> {
         .unwrap()
         .set_status(recording_id, "queued", None)
         .map_err(text)?;
+    app.worker.wake();
+    Ok(())
+}
+
+/// 앱이 만든 소리 사본(audio 폴더 안)만 지운다. 원본 파일은 건드리지 않는다.
+pub fn remove_archived_audio(data_dir: &std::path::Path, audio_path: Option<String>) {
+    if let Some(path) = audio_path.map(PathBuf::from) {
+        if path.starts_with(App::audio_dir(data_dir)) {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// 녹음을 지운다: 받아쓴 글·북마크·태그 연결과 앱이 만든 소리 사본까지.
+/// 휴대폰에서 옮긴 원본 파일은 그대로 둔다.
+/// 받아쓰는 중이면 멈추게 하고 바로 돌아온다: 멈추는 대로 받아쓰기 스레드가 지우고,
+/// 그동안 목록에서는 숨긴다.
+#[tauri::command]
+fn delete_recording(app: State<App>, recording_id: i64) -> CmdResult<()> {
+    if app.worker.delete_when_stopped(recording_id) {
+        return Ok(());
+    }
+    let audio = app
+        .db
+        .lock()
+        .unwrap()
+        .delete_recording(recording_id)
+        .map_err(text)?;
+    remove_archived_audio(&app.data_dir, audio);
     app.worker.wake();
     Ok(())
 }
@@ -161,6 +194,7 @@ fn main() {
             search,
             pause_current,
             requeue,
+            delete_recording,
             data::list_bookmarks,
             data::add_bookmark,
             data::update_bookmark,
