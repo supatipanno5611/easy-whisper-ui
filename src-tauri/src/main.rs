@@ -203,6 +203,7 @@ fn main() {
             jobs::cancel_model_download,
             jobs::delete_partial_model,
             jobs::run_benchmark,
+            jobs::cancel_benchmark,
             jobs::list_removable_drives,
             jobs::scan_sd,
             jobs::import_sd_files,

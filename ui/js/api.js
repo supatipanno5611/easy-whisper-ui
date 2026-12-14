@@ -75,6 +75,7 @@ export const downloadModel = (model) => invoke("download_model", { model });
 export const cancelModelDownload = () => invoke("cancel_model_download");
 export const deletePartialModel = (model) => invoke("delete_partial_model", { model });
 export const runBenchmark = (args = {}) => invoke("run_benchmark", args);
+export const cancelBenchmark = () => invoke("cancel_benchmark");
 export const listRemovableDrives = () => invoke("list_removable_drives");
 export const scanSd = (root) => invoke("scan_sd", root ? { root } : {});
 export const importSdFiles = (paths) => invoke("import_sd_files", { paths });

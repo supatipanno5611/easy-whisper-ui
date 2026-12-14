@@ -78,11 +78,10 @@ JS에서 넘기는 인자 이름은 camelCase(`recordingId`, `modelPath`), 돌�
 { speed: number,          // 실시간 대비 배수 (2.0 = 1분을 30초에)
   hour_ms: number,        // 1시간 통화 예상 시간
   sample_ms, elapsed_ms, load_ms, model_path,
-  sample: "file" | "library" | "synthetic" }
+  sample: "file" | "library" }
 ```
 
-샘플은 `file`의 앞 30초 → 최근 녹음의 앞 30초 → 만든 소리 순이다. `"synthetic"`은 말소리가 아니라
-대략의 값이므로 화면에 "어림값"이라고 적는 편이 좋다. 받아쓰는 중에는 오류를 낸다. 수십 초 걸릴 수 있다.
+샘플은 `file`의 앞 30초, 없으면 최근 녹음의 앞 30초다. 둘 다 없으면 오류를 낸다(말이 아닌 소리로 재면 whisper가 끝나지 않는 일이 있어 만든 소리는 쓰지 않는다). 언어가 `auto`면 재는 동안 `ko`로 고정한다. 받아쓰는 중에는 오류를 낸다. 120초가 넘으면 저절로 멈추고 오류를 낸다. `cancel_benchmark`(인자 없음)로 멈추면 "속도 재기를 멈췄습니다." 오류로 끝난다.
 
 ### SD 카드
 

@@ -416,25 +416,8 @@ const SAMPLE_MS: i64 = 30 * 1000;
 pub struct BenchmarkResult {
     #[serde(flatten)]
     benchmark: Benchmark,
-    /// "file"(고른 파일) | "library"(최근 녹음) | "synthetic"(만든 소리)
+    /// "file"(고른 파일) | "library"(최근 녹음)
     sample: &'static str,
-}
-
-/// 말소리가 없을 때 쓰는 30초짜리 소리: 음절처럼 끊기는 배음.
-/// 실제 말과는 달라 결과는 대략의 값이다.
-fn synthetic_sample() -> Vec<f32> {
-    let rate = audio::SAMPLE_RATE as f32;
-    (0..(SAMPLE_MS as usize / 1000) * audio::SAMPLE_RATE as usize)
-        .map(|i| {
-            let t = i as f32 / rate;
-            let pitch = 120.0 + 30.0 * (t * 0.7).sin();
-            let voice: f32 = (1..=12)
-                .map(|h| (std::f32::consts::TAU * pitch * h as f32 * t).sin() / h as f32)
-                .sum();
-            let syllable = (std::f32::consts::PI * t * 4.0).sin().abs();
-            voice * syllable * 0.12
-        })
-        .collect()
 }
 
 fn library_sample(app: &App, ffmpeg: &Path) -> Option<Vec<f32>> {
@@ -471,18 +454,34 @@ pub fn run_benchmark(
             audio::decode_chunk(&ffmpeg, &path, 0, SAMPLE_MS).map_err(text)?,
             "file",
         ),
+        // 말이 아닌 소리로 재면 whisper가 끝나지 않을 수 있어, 실제 녹음으로만 잰다.
         None => match library_sample(&app, &ffmpeg) {
             Some(samples) => (samples, "library"),
-            None => (synthetic_sample(), "synthetic"),
+            None => {
+                return Err(
+                    "잴 녹음이 아직 없습니다. 통화 녹음을 하나 추가하거나 \"파일 골라 재기\"로 재 주세요."
+                        .into(),
+                );
+            }
         },
     };
     if samples.is_empty() {
         return Err("고른 파일에서 음성을 읽지 못했습니다".into());
     }
-    let benchmark =
-        app.worker
-            .benchmark(model, samples, settings.language, sample != "synthetic")?;
+    // 자동 감지는 언어를 찾느라 더 오래 걸리고 헤맬 수 있다. 재는 동안에는 한국어로 고정한다.
+    let language = if settings.language == "auto" {
+        "ko".to_string()
+    } else {
+        settings.language
+    };
+    let benchmark = app.worker.benchmark(model, samples, language, true)?;
     Ok(BenchmarkResult { benchmark, sample })
+}
+
+/// 돌고 있는 속도 재기를 멈춘다. `run_benchmark` 는 "속도 재기를 멈췄습니다." 오류로 끝난다.
+#[tauri::command]
+pub fn cancel_benchmark(app: State<App>) {
+    app.worker.cancel_benchmark();
 }
 
 // ---------- SD 카드 ----------

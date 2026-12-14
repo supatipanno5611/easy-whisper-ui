@@ -54,3 +54,5 @@
 .setup-foot .btn.primary { padding: 0 22px; border-radius: 10px; }
 .setup-foot .btn.primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .setup-foot .spacer { flex: 1; }
+
+.bench-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

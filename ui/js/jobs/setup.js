@@ -180,20 +180,21 @@ function benchStep() {
   }
   let side = null;
   if (bench?.running) {
-    body.push(el("div", "muted", "재는 중… 수십 초 걸릴 수 있습니다."));
+    body.push(el("div", "muted", bench.cancelling ? "멈추는 중… 지금 처리하는 부분이 끝나야 멈춰서 1분쯤 걸릴 수 있어요." : "재는 중… 1~2분 걸릴 수 있고, 2분이 넘으면 저절로 멈춥니다."));
+    side = button(bench.cancelling ? "멈추는 중…" : "멈추기", "small", cancelBench);
   } else if (bench?.result) {
     const r = bench.result;
     const res = el("div", "bench-result");
     res.append(
       el("div", "bench-big", `1시간 통화 ${approx(r.hour_ms)}`),
-      el("div", "muted", `${speedText(r.speed)}${r.sample === "synthetic" ? " · 어림값 (말소리가 아닌 만든 소리로 쟀습니다)" : ""}`),
+      el("div", "muted", `${speedText(r.speed)} · ${r.sample === "file" ? "고른 파일" : "최근 녹음"}의 앞 30초로 쟀습니다`),
     );
     body.push(res);
-    side = button("다시 재기", "small", runBench);
+    side = benchButtons("다시 재기", "small");
   } else {
     if (bench?.error) body.push(el("div", "error-text", `재지 못했습니다: ${bench.error}`));
-    body.push(el("div", "muted", "30초짜리 샘플로 이 컴퓨터에서 얼마나 빠른지 재고, 한 시간 통화가 몇 분 걸릴지 알려 드려요."));
-    side = button("속도 재기", "", runBench);
+    body.push(el("div", "muted", "최근 녹음(또는 고른 파일)의 앞 30초로 이 컴퓨터에서 얼마나 빠른지 재고, 한 시간 통화가 몇 분 걸릴지 알려 드려요."));
+    side = benchButtons("속도 재기", "");
   }
   return step(3, bench?.result ? "ok" : "active", "3. 속도 재 보기 (선택)", body, side);
 }
@@ -284,15 +285,37 @@ async function removePartial(id) {
   await refresh();
 }
 
-async function runBench() {
+function benchButtons(label, cls) {
+  const wrap = el("div", "bench-actions");
+  wrap.append(button(label, cls, () => runBench()), button("파일 골라 재기", "small", pickAndBench));
+  return wrap;
+}
+
+async function pickAndBench() {
+  const file = await api.openDialog({ title: "속도를 잴 음성 파일 선택" });
+  if (file) await runBench(Array.isArray(file) ? file[0] : file);
+}
+
+async function runBench(file = null) {
   bench = { running: true };
   render();
   try {
-    bench = { result: await api.runBenchmark({}) };
+    bench = { result: await api.runBenchmark(file ? { file } : {}) };
   } catch (err) {
     bench = { error: String(err) };
   }
   render();
+}
+
+async function cancelBench() {
+  if (!bench?.running || bench.cancelling) return;
+  bench.cancelling = true;
+  render();
+  try {
+    await api.cancelBenchmark();
+  } catch (err) {
+    toast(String(err));
+  }
 }
 
 async function finish() {

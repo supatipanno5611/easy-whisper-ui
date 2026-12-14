@@ -189,6 +189,8 @@ pub struct Queue {
 struct Shared {
     data_dir: PathBuf,
     cancel: Arc<AtomicBool>,
+    /// 속도 재기를 멈추게 한다 (취소 단추나 시간 제한)
+    bench_cancel: Arc<AtomicBool>,
     current: AtomicI64,
     user_stop: AtomicBool,
     power_stop: AtomicBool,
@@ -236,6 +238,7 @@ impl Worker {
             store: Mutex::new(Store::load(&data_dir)),
             data_dir,
             cancel: Arc::new(AtomicBool::new(false)),
+            bench_cancel: Arc::new(AtomicBool::new(false)),
             current: AtomicI64::new(NONE),
             user_stop: AtomicBool::new(false),
             power_stop: AtomicBool::new(false),
@@ -262,6 +265,11 @@ impl Worker {
     /// 대기열을 다시 확인하게 한다.
     pub fn wake(&self) {
         let _ = self.tx.send(Msg::Wake);
+    }
+
+    /// 돌고 있는 속도 재기를 멈춘다. 돌고 있지 않으면 아무 일도 없다.
+    pub fn cancel_benchmark(&self) {
+        self.shared.bench_cancel.store(true, Ordering::Relaxed);
     }
 
     pub fn cancel_current(&self) {
@@ -387,19 +395,52 @@ fn load_model<'a>(
     Ok((&loaded.as_ref().unwrap().1, load_ms))
 }
 
+/// 속도 재기가 이보다 오래 걸리면 멈춘다. 말이 아닌 소리에서 whisper가 같은 글을
+/// 되풀이하며 끝나지 않는 일이 있어서다.
+const BENCH_TIMEOUT: Duration = Duration::from_secs(120);
+
 fn benchmark(
     shared: &Shared,
     loaded: &mut Option<(PathBuf, Transcriber)>,
     job: BenchmarkJob,
 ) {
     let _awake = KeepAwake::new();
+    shared.bench_cancel.store(false, Ordering::Relaxed);
     let result = (|| {
         let (transcriber, load_ms) = load_model(loaded, &job.model).map_err(|e| e.to_string())?;
-        let cancel = Arc::new(AtomicBool::new(false));
+        let cancel = shared.bench_cancel.clone();
+        // 시간 제한: 감시 스레드가 BENCH_TIMEOUT 뒤에 cancel 을 세운다. 먼저 끝나면 done 으로 놓아준다.
+        let done = Arc::new(AtomicBool::new(false));
+        let timed_out = Arc::new(AtomicBool::new(false));
+        {
+            let (cancel, done, timed_out) = (cancel.clone(), done.clone(), timed_out.clone());
+            let _ = std::thread::Builder::new().name("bench-timeout".into()).spawn(move || {
+                let until = Instant::now() + BENCH_TIMEOUT;
+                while Instant::now() < until {
+                    if done.load(Ordering::Relaxed) {
+                        return;
+                    }
+                    std::thread::sleep(Duration::from_millis(200));
+                }
+                timed_out.store(true, Ordering::Relaxed);
+                cancel.store(true, Ordering::Relaxed);
+            });
+        }
         let started = Instant::now();
-        transcriber
-            .transcribe(&job.samples, &job.language, &cancel)
-            .map_err(|e| e.to_string())?;
+        let outcome = transcriber.transcribe(&job.samples, &job.language, &cancel);
+        done.store(true, Ordering::Relaxed);
+        let timed_out = timed_out.load(Ordering::Relaxed);
+        if cancel.load(Ordering::Relaxed) {
+            return Err(if timed_out {
+                format!(
+                    "{}초 안에 끝나지 않아 멈췄습니다. 말소리가 또렷한 녹음으로 다시 재 보세요.",
+                    BENCH_TIMEOUT.as_secs()
+                )
+            } else {
+                "속도 재기를 멈췄습니다.".to_string()
+            });
+        }
+        outcome.map_err(|e| e.to_string())?;
         let elapsed_ms = (started.elapsed().as_millis() as i64).max(1);
         let sample_ms = job.samples.len() as i64 * 1000 / ewu_core::audio::SAMPLE_RATE as i64;
         let speed = sample_ms as f64 / elapsed_ms as f64;
