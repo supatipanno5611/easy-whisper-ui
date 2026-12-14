@@ -1,6 +1,6 @@
 [package]
 name = "easy-whisper-ui"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "통화 녹음을 기기에서 받아쓰고 찾아보는 앱"
 
