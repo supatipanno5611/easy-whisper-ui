@@ -30,6 +30,8 @@
 
 /* ---------- 지금 받아쓰는 녹음 ---------- */
 .now-line { margin: 0; color: var(--text-2); }
+.now-name { border: 0; padding: 0; background: none; font: inherit; font-weight: 700; color: var(--text); cursor: pointer; }
+.now-name:hover { text-decoration: underline; }
 .now-big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
 .now-pct { font-size: 2.933rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
 .now-eta { font-size: 1.067rem; color: var(--text-2); }
