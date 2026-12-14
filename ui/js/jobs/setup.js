@@ -313,7 +313,10 @@ function benchScreen() {
 
   if (bench?.result) {
     const r = bench.result;
-    const where = r.sample === "file" ? "고른 파일" : "최근 녹음";
+    const where =
+      r.sample === "bundled"
+        ? "앱에 넣어 둔 11초 음성으로 쟀어요. 통화를 받아쓰면 실제 속도로 다시 맞춰요."
+        : `${r.sample === "file" ? "고른 파일" : "최근 녹음"}의 앞 30초로 쟀어요.`;
     const speed = speedText(r.speed);
     bottom.push(
       button("시작하기", "primary setup-cta", finish),
@@ -322,7 +325,7 @@ function benchScreen() {
     );
     return screen({
       title: hourSentence(r.hour_ms),
-      lead: `${speed ? `${speed} 속도예요. ` : ""}${where}의 앞 30초로 쟀어요.`,
+      lead: `${speed ? `${speed} 속도예요. ` : ""}${where}`,
       bottom,
     });
   }
@@ -341,7 +344,7 @@ function benchScreen() {
   }
   return screen({
     title: "이 컴퓨터에서 얼마나 빠른지 재 볼까요?",
-    lead: "최근 녹음이나 고른 파일의 앞 30초로 재고, 1시간 통화가 얼마나 걸릴지 알려 드려요.",
+    lead: "최근 녹음(없으면 앱에 넣어 둔 짧은 음성)으로 재고, 1시간 통화가 얼마나 걸릴지 알려 드려요.",
     body,
     bottom,
   });

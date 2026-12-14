@@ -412,11 +412,23 @@ pub fn delete_partial_model(app: State<App>, model: String) -> CmdResult<()> {
 
 const SAMPLE_MS: i64 = 30 * 1000;
 
+/// 앱에 녹음이 없을 때(처음 설치) 재는 11초 영어 음성. `assets/README.md` 참고.
+const BUNDLED_SAMPLE: &[u8] = include_bytes!("../assets/jfk.opus");
+
+/// 넣어 둔 음성을 자료 폴더에 꺼내 두고 읽는다 (ffmpeg 는 파일로 읽는다).
+fn bundled_sample(app: &App, ffmpeg: &Path) -> CmdResult<Vec<f32>> {
+    let path = app.data_dir.join("speed-sample.opus");
+    if std::fs::metadata(&path).map(|m| m.len()).ok() != Some(BUNDLED_SAMPLE.len() as u64) {
+        std::fs::write(&path, BUNDLED_SAMPLE).map_err(text)?;
+    }
+    audio::decode_chunk(ffmpeg, &path, 0, SAMPLE_MS).map_err(text)
+}
+
 #[derive(Serialize)]
 pub struct BenchmarkResult {
     #[serde(flatten)]
     benchmark: Benchmark,
-    /// "file"(고른 파일) | "library"(최근 녹음)
+    /// "file"(고른 파일) | "library"(최근 녹음) | "bundled"(앱에 넣어 둔 음성)
     sample: &'static str,
 }
 
@@ -457,19 +469,17 @@ pub fn run_benchmark(
         // 말이 아닌 소리로 재면 whisper가 끝나지 않을 수 있어, 실제 녹음으로만 잰다.
         None => match library_sample(&app, &ffmpeg) {
             Some(samples) => (samples, "library"),
-            None => {
-                return Err(
-                    "잴 녹음이 아직 없습니다. 통화 녹음을 하나 추가하거나 \"파일 골라 재기\"로 재 주세요."
-                        .into(),
-                );
-            }
+            None => (bundled_sample(&app, &ffmpeg)?, "bundled"),
         },
     };
     if samples.is_empty() {
         return Err("고른 파일에서 음성을 읽지 못했습니다".into());
     }
     // 자동 감지는 언어를 찾느라 더 오래 걸리고 헤맬 수 있다. 재는 동안에는 한국어로 고정한다.
-    let language = if settings.language == "auto" {
+    // 넣어 둔 음성은 영어라 영어로 잰다.
+    let language = if sample == "bundled" {
+        "en".to_string()
+    } else if settings.language == "auto" {
         "ko".to_string()
     } else {
         settings.language
