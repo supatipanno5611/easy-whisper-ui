@@ -52,6 +52,22 @@ struct Status {
     current: Option<i64>,
 }
 
+/// 후원 페이지. 앱에서 바깥으로 여는 주소는 이것 하나뿐이다.
+const SUPPORT_URL: &str = "https://dosakkhayo.cc/support/#work";
+
+/// 후원 페이지를 기본 브라우저로 연다.
+#[tauri::command]
+fn open_support() -> CmdResult<()> {
+    let mut cmd = std::process::Command::new("rundll32");
+    cmd.args(["url.dll,FileProtocolHandler", SUPPORT_URL]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    cmd.spawn().map(|_| ()).map_err(text)
+}
+
 #[tauri::command]
 fn get_status(app: State<App>) -> Status {
     let settings = app.settings.lock().unwrap().clone();
@@ -249,6 +265,7 @@ fn main() {
             folders::folder_status,
             folders::scan_folders_now,
             folders::source_exists,
+            open_support,
             transcripts::transcripts_held,
             transcripts::transcripts_backfill,
         ])

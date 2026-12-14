@@ -1,6 +1,7 @@
 // 왼쪽 메뉴: 통화 · 찾기 · 상대방 · 작업 · (받아쓰는 중) · 설정.
 // 지금 화면을 진하게 표시하고, 통화 목록은 "통화" 화면에서만 보인다.
 import { $ } from "./dom.js";
+import * as api from "./api.js";
 import { on } from "./bus.js";
 import { state, selectRecording } from "./state.js";
 import { displayName, percent } from "./format.js";
@@ -46,6 +47,9 @@ function paintStatus() {
 export function initRail() {
   $("nav-calls").addEventListener("click", () => showView("detail"));
   $("nav-guide").addEventListener("click", () => showView("guide"));
+  const support = () => api.openSupport().catch((err) => console.error("[support]", err));
+  $("rail-support").addEventListener("click", support);
+  $("guide-support").addEventListener("click", support);
   $("nav-search").addEventListener("click", async () => {
     showView("search");
     (await import("./search.js")).focusSearch();

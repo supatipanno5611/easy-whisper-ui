@@ -29,3 +29,10 @@
 .tour-bubble p { margin: 0; line-height: 1.6; color: var(--text-2); }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
 .tour-actions .btn { height: 40px; padding: 0 18px; border-radius: 10px; }
+
+/* 사용법 맨 끝: 응원하기 */
+.guide-support { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+.guide-support h2 { margin: 0 0 8px; font-size: 1.067rem; font-weight: 800; }
+.guide-support p { margin: 0 0 14px; line-height: 1.75; color: var(--text-2); }
+.guide-support-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; }
+.guide-support-btn .icon { width: 16px; height: 16px; }
