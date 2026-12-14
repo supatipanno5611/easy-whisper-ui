@@ -117,14 +117,14 @@ function nowBlock() {
     return box;
   }
 
-  const name = displayName(rec);
-  box.append(
-    el(
-      "p",
-      "now-line",
-      live.waitingPower ? `${name} 통화는 전원을 꽂으면 이어서 받아써요` : `${name} 통화를 받아쓰고 있어요`,
-    ),
-  );
+  // 통화 이름을 누르면 그 통화를 연다 (아래 기다리는 목록의 이름과 같이)
+  const name = el("button", "now-name", displayName(rec));
+  name.type = "button";
+  name.title = "이 통화 열기";
+  name.addEventListener("click", () => selectRecording(rec.id));
+  const line = el("p", "now-line");
+  line.append(name, live.waitingPower ? " 통화는 전원을 꽂으면 이어서 받아써요" : " 통화를 받아쓰고 있어요");
+  box.append(line);
   const big = el("div", "now-big");
   const pct = el("span", "now-pct", `${Math.floor(nowPercent(rec))}%`);
   pct.id = "jobs-now-pct";
@@ -141,7 +141,6 @@ function nowBlock() {
   const detail = el("p", "now-detail");
   detail.id = "jobs-now-detail";
 
-  const open = button("받아쓴 데까지 보기", "btn primary", () => selectRecording(rec.id));
   const pause = button("잠깐 멈추기", "btn", async () => {
     pause.disabled = true;
     try {
@@ -152,7 +151,7 @@ function nowBlock() {
     }
   });
   const actions = el("div", "now-actions");
-  actions.append(open, pause);
+  actions.append(pause);
   box.append(big, bar, detail, actions);
   return box;
 }
