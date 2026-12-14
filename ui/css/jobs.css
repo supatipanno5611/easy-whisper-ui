@@ -85,15 +85,11 @@
 .add .jobs-hint { color: var(--text-2); }
 .add-buttons { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; }
 .add-buttons .text-btn { height: 40px; font-size: 1rem; }
-.sd-note { margin: 4px 0 0; }
-.sd-note:empty { display: none; }
-.sd-note.has-new { color: var(--text); font-weight: 700; }
 
 /* ---------- 설정 창 "작업" ---------- */
 #settings-jobs label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-bottom: 10px; }
 #settings-jobs label.check input { height: auto; width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 #settings-jobs label.check small { margin-left: 4px; }
-#set-sd-folders { display: block; width: 100%; margin-top: 4px; }
 #open-setup-wizard { margin-bottom: 12px; }
 
 /* ---------- 내보내기 메뉴 ---------- */
@@ -111,30 +107,12 @@
 .export-item:hover, .export-item:focus-visible { background: var(--field); outline: none; }
 .export-item small { font-size: 0.867rem; color: var(--muted); font-weight: 400; }
 
-/* ---------- SD 가져오기 창 ---------- */
-.sd-dialog { width: min(600px, 92vw); }
-.sd-dialog > h2 + .hint { margin: -12px 0 16px; color: var(--text-2); }
-.sd-list { list-style: none; margin: 0 -12px; padding: 0; max-height: 50vh; overflow-y: auto; }
-.sd-list:empty { display: none; }
-.sd-list li { border-radius: var(--radius); }
-.sd-list li + li { margin-top: 2px; }
-.sd-list li.on { background: var(--field); }
-.sd-dialog label { margin: 0; font-weight: 400; }
-.sd-all label, .sd-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; }
-.sd-all .sd-name { font-weight: 700; }
-.sd-dialog input[type="checkbox"] { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--accent); flex: none; }
-.sd-file-body { display: flex; flex-direction: column; min-width: 0; }
-.sd-file-body .muted { font-size: 0.867rem; }
-.sd-name { overflow-wrap: anywhere; }
-.sd-progress-text { margin-top: 4px; font-weight: 700; }
-.sd-dialog .bar.big { margin-top: 12px; }
-.sd-now { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
-.sd-failed { margin: 0; padding-left: 18px; font-size: 0.867rem; }
-.sd-confirm { margin-top: 16px; padding: 20px; border: 0; border-radius: var(--radius-lg); background: var(--danger-soft); }
-.sd-confirm p { margin: 0 0 4px; }
-.sd-confirm-title { font-weight: 700; }
-.sd-confirm .actions { margin-top: 12px; }
-.btn.danger { background: var(--danger); color: var(--bg); font-weight: 700; }
-.btn.danger:hover { opacity: 0.9; background: var(--danger); }
-.actions .spacer { flex: 1; }
-.notice .btn.small { height: 26px; vertical-align: middle; }
+
+/* 작업 탭: 녹음 폴더 요약 */
+.folder-summary { margin-top: 20px; }
+.folder-summary-title { margin: 0 0 6px; font-size: 1rem; font-weight: 700; }
+.folder-summary-list { list-style: none; margin: 0 0 4px; padding: 0; }
+.folder-summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.folder-summary-name { font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-summary-note { flex: none; color: var(--muted); font-size: 0.933rem; }
+.folder-summary-note.missing { color: var(--danger); }

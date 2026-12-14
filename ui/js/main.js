@@ -7,6 +7,7 @@ import { initNotice, showNotice } from "./notice.js";
 import { initList } from "./list.js";
 import { initRail } from "./rail.js";
 import { initDelete } from "./delete.js";
+import { initFolders } from "./folders.js";
 import { initPlayer } from "./player.js";
 import { initTranscript } from "./transcript.js";
 import { initSearch } from "./search.js";
@@ -34,6 +35,7 @@ initListen();
 initSearchUi();
 initJobs();
 initDelete();
+initFolders();
 // ui-jobs 명령을 팔레트에 넣는다 (이름이 다른 필드를 맞춘다: title→label, enabled→when)
 registerCommand({ id: "recording.delete", label: "이 통화 지우기", keywords: "삭제 지우기 delete", group: "통화", when: () => state.selectedId != null, run: async () => (await import("./delete.js")).askDelete() });
 registerJobCommands((c) => registerCommand({ ...c, label: c.title, when: c.enabled, group: "작업" }));

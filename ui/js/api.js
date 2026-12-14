@@ -63,7 +63,7 @@ export const allRecordingTags = () => invoke("all_recording_tags");
 export const attachTag = (recordingId, name) => invoke("attach_tag", { recordingId, name });
 export const detachTag = (recordingId, name) => invoke("detach_tag", { recordingId, name });
 // ---- ui-jobs ----
-// 대기열·전원·준비 상태·모델·속도 재기·SD (docs/redesign/jobs-api.md), 내보내기 (data-api.md)
+// 대기열·전원·준비 상태·모델·속도 재기·녹음 폴더 (docs/redesign/jobs-api.md), 내보내기 (data-api.md)
 export const saveDialog = (options) => tauri.dialog.save(options);
 export const getQueue = () => invoke("get_queue");
 export const setQueueOrder = (ids) => invoke("set_queue_order", { ids });
@@ -77,10 +77,9 @@ export const cancelModelDownload = () => invoke("cancel_model_download");
 export const deletePartialModel = (model) => invoke("delete_partial_model", { model });
 export const runBenchmark = (args = {}) => invoke("run_benchmark", args);
 export const cancelBenchmark = () => invoke("cancel_benchmark");
-export const listRemovableDrives = () => invoke("list_removable_drives");
-export const scanSd = (root) => invoke("scan_sd", root ? { root } : {});
-export const importSdFiles = (paths) => invoke("import_sd_files", { paths });
-export const deleteSdFiles = (paths) => invoke("delete_sd_files", { paths, confirm: true });
+export const folderStatus = () => invoke("folder_status");
+export const scanFoldersNow = () => invoke("scan_folders_now");
+export const sourceExists = (path) => invoke("source_exists", { path });
 export const exportFileName = (recordingId, format) => invoke("export_file_name", { recordingId, format });
 export const exportRecordingToFile = (recordingId, format, path) =>
   invoke("export_recording_to_file", { recordingId, format, path });
@@ -91,7 +90,6 @@ export const JOB_EVENTS = {
   powerChanged: "power-changed",
   modelDownload: "model-download",
   settingsChanged: "settings-changed",
-  removableDrives: "removable-drives",
-  sdNewRecordings: "sd-new-recordings",
-  sdImportProgress: "sd-import-progress",
+  folderRecordingsAdded: "folder-recordings-added",
+  folderAddFailed: "folder-add-failed",
 };

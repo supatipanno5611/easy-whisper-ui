@@ -6,7 +6,7 @@ import { on } from "../bus.js";
 import { state } from "../state.js";
 import { openJobs } from "./queue.js";
 import { openSetup } from "./setup.js";
-import { openSdImport } from "./sd.js";
+import { openFolderSettings } from "../folders.js";
 import { exportSelected } from "./export.js";
 import * as api from "../api.js";
 import { refreshRecordings } from "../state.js";
@@ -26,7 +26,7 @@ export const JOB_COMMANDS = [
       await refreshRecordings();
     },
   },
-  { id: "jobs.sd", title: "SD 카드에서 새 녹음 가져오기", keywords: "메모리 카드 가져오기 import", run: openSdImport },
+  { id: "jobs.folders", title: "녹음 폴더 정하기", keywords: "폴더 지켜보기 자동 가져오기 SD 카드 동기화 import", run: openFolderSettings },
   { id: "jobs.setup", title: "첫 실행 준비 열기", keywords: "모델 내려받기 ffmpeg 속도 재기 마법사", run: openSetup },
   { id: "export.txt", title: "내보내기: 텍스트 (TXT)", keywords: "저장 export", enabled: hasText, run: () => exportSelected("txt") },
   { id: "export.srt", title: "내보내기: 자막 (SRT)", keywords: "저장 export subtitle", enabled: hasText, run: () => exportSelected("srt") },

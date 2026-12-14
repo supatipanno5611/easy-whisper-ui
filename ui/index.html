@@ -57,6 +57,7 @@
         <div class="detail-title">
           <h2 id="title"></h2>
           <p id="meta" class="meta"></p>
+          <p id="source-missing" class="source-missing" hidden>원본 파일이 옮겨졌거나 지워졌어요. 받아쓴 글과 소리는 그대로 남아 있어요.</p>
           <p id="error" class="error" hidden></p>
         </div>
         <div id="detail-actions" class="detail-actions">
@@ -75,9 +76,9 @@
           <p class="first-empty-lead">파일을 이 창에 끌어다 놓아도 돼요. 녹음은 이 컴퓨터 밖으로 나가지 않아요.</p>
           <div class="first-empty-actions">
             <button id="first-add" class="btn primary big" type="button">녹음 파일 고르기</button>
-            <button id="first-sd" class="btn big" type="button">SD 카드에서 가져오기</button>
+            <button id="first-folder" class="btn big" type="button">녹음 폴더 정하기</button>
           </div>
-          <p class="first-empty-note">m4a, mp3, wav, amr 같은 휴대폰 녹음 파일을 넣을 수 있어요.</p>
+          <p class="first-empty-note">m4a, mp3, wav, amr 같은 휴대폰 녹음 파일을 넣을 수 있어요. 녹음 폴더를 정하면 거기 생기는 녹음은 알아서 넣어요.</p>
         </div>
       </div>
       <button id="follow-resume" class="btn follow-resume" type="button" hidden>
@@ -146,6 +147,13 @@
         </select>
       </label>
     </fieldset>
+    <fieldset id="settings-folders">
+      <legend>녹음 폴더</legend>
+      <p class="settings-note">이 폴더에 새 녹음이 생기면 알아서 넣어요. 하위 폴더까지 살피고, 원본 파일은 건드리지 않아요.</p>
+      <ul id="watch-folders" class="folder-list"></ul>
+      <p id="watch-folders-empty" class="settings-note">아직 정한 폴더가 없어요.</p>
+      <button class="btn" type="button" id="add-watch-folder">폴더 추가하기</button>
+    </fieldset>
     <fieldset id="settings-listen">
       <legend>듣기와 고치기</legend>
       <label class="check"><input id="pref-low-conf" type="checkbox"> 잘 안 들린 부분에 밑줄 긋기</label>
@@ -156,9 +164,6 @@
       <label class="check"><input type="checkbox" checked disabled>받아쓰는 동안 절전 막기 <small>늘 켜져 있어요</small></label>
       <label class="check"><input id="set-power-only" type="checkbox">전원에 꽂혀 있을 때만 받아쓰기</label>
       <label class="check"><input id="set-notify" type="checkbox">다 끝나면 알려 주기</label>
-      <label>SD 카드에서 녹음을 찾을 폴더 <small>쉼표로 나눠 적어요. 예: Call, Recordings/Call</small>
-        <input id="set-sd-folders" spellcheck="false">
-      </label>
       <button class="btn" type="button" id="open-setup-wizard">처음 준비 다시 하기</button>
     </fieldset>
     <p id="data-dir" class="hint"></p>

@@ -15,19 +15,15 @@ pub struct Settings {
     /// 대기열을 다 처리하면 Windows 알림을 띄운다.
     #[serde(default = "yes")]
     pub notify_on_done: bool,
-    /// SD 카드에서 녹음을 찾을 폴더 이름(대소문자 무시). `Recordings/Call`처럼 경로도 된다.
-    #[serde(default = "default_sd_folders")]
-    pub sd_folders: Vec<String>,
+    /// 녹음 폴더: 이 폴더들(하위 폴더 포함)에 생기는 녹음을 알아서 넣는다.
+    #[serde(default)]
+    pub watch_folders: Vec<PathBuf>,
 }
 
 pub const DEFAULT_MODEL: &str = "ggml-large-v3-turbo-q5_0.bin";
 
 fn yes() -> bool {
     true
-}
-
-fn default_sd_folders() -> Vec<String> {
-    vec!["Call".into(), "Recordings".into()]
 }
 
 impl Settings {
@@ -45,7 +41,7 @@ impl Settings {
                 language: "auto".into(),
                 power_only: false,
                 notify_on_done: true,
-                sd_folders: default_sd_folders(),
+                watch_folders: Vec::new(),
             })
     }
 

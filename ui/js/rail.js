@@ -55,7 +55,7 @@ export function initRail() {
     if (id) selectRecording(id);
   });
   $("first-add").addEventListener("click", async () => (await import("./files.js")).pickFiles());
-  $("first-sd").addEventListener("click", async () => (await import("./jobs/sd.js")).openSdImport());
+  $("first-folder").addEventListener("click", async () => (await import("./folders.js")).openFolderSettings({ pick: true }));
   on("view", paintNav);
   on("recordings", () => {
     // 고른 통화가 없으면(처음 열 때, 첫 녹음을 넣었을 때) 맨 위(가장 최근) 통화를 열어 둔다

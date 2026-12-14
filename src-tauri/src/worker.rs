@@ -254,7 +254,7 @@ impl Worker {
             .spawn(move || run(h, s, rx))
             .expect("받아쓰기 스레드를 만들 수 없습니다");
 
-        crate::jobs::watch_drives(handle.clone());
+        crate::folders::watch(handle.clone());
 
         let (s, wake) = (shared.clone(), tx.clone());
         std::thread::Builder::new()
