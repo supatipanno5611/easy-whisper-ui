@@ -3,7 +3,7 @@
 import { $, el } from "./dom.js";
 import { showView } from "./views.js";
 
-const DONE_KEY = "ewu.tourDone";
+const DONE_KEY = "ewu.tourSeen";
 
 /** 비출 곳은 보이는 것 가운데 첫 번째를 쓴다. view 는 비추기 전에 열 화면. */
 const STEPS = [
