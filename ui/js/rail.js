@@ -8,7 +8,7 @@ import { currentView, showView } from "./views.js";
 import { estimate } from "./jobs/live.js";
 
 let loaded = false; // 목록을 한 번 받아 오기 전에는 "녹음 없음" 화면을 띄우지 않는다
-const NAV_OF_VIEW = { detail: "detail", search: "search", contacts: "contacts", jobs: "jobs" };
+const NAV_OF_VIEW = { detail: "detail", search: "search", contacts: "contacts", jobs: "jobs", settings: "settings" };
 
 function paintNav() {
   const view = currentView();
