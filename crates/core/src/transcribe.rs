@@ -15,6 +15,21 @@ pub struct RawSegment {
     pub start_ms: i64,
     pub end_ms: i64,
     pub text: String,
+    /// 글자 토큰들의 확률 평균(0~1). 글자 토큰이 없으면 None.
+    pub confidence: Option<f32>,
+}
+
+/// (토큰 id, 확률) 가운데 글자 토큰(id < 끝 토큰)만 골라 확률 평균을 낸다.
+/// 시각·특수 토큰은 끝 토큰(EOT)보다 id가 크거나 같다.
+pub fn mean_text_probability(
+    tokens: impl IntoIterator<Item = (i32, f32)>,
+    eot: i32,
+) -> Option<f32> {
+    let (sum, n) = tokens
+        .into_iter()
+        .filter(|(id, _)| *id < eot)
+        .fold((0.0f64, 0u32), |(s, n), (_, p)| (s + p as f64, n + 1));
+    (n > 0).then(|| (sum / n as f64).clamp(0.0, 1.0) as f32)
 }
 
 unsafe extern "C" fn abort_trampoline(user_data: *mut std::ffi::c_void) -> bool {
@@ -92,22 +107,44 @@ impl Transcriber {
         }
         outcome.map_err(whisper_err)?;
 
+        let eot = self.ctx.token_eot();
         let mut segments = Vec::new();
         for seg in state.as_iter() {
             let text = seg.to_str_lossy().map_err(whisper_err)?.trim().to_string();
             if text.is_empty() {
                 continue;
             }
+            let confidence = mean_text_probability(
+                (0..seg.n_tokens())
+                    .filter_map(|i| seg.get_token(i))
+                    .map(|t| (t.token_id(), t.token_probability())),
+                eot,
+            );
             // whisper의 시각 단위는 1/100초.
             segments.push(RawSegment {
                 start_ms: seg.start_timestamp() * 10,
                 end_ms: seg.end_timestamp() * 10,
                 text,
+                confidence,
             });
         }
         let detected = whisper_rs::get_lang_str(state.full_lang_id_from_state())
             .unwrap_or(language)
             .to_string();
         Ok((segments, detected))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn confidence_ignores_special_tokens() {
+        let eot = 50257;
+        let tokens = [(50364, 0.1), (100, 0.9), (200, 0.7), (eot, 0.2), (50400, 0.05)];
+        let p = mean_text_probability(tokens, eot).unwrap();
+        assert!((p - 0.8).abs() < 1e-6);
+        assert_eq!(mean_text_probability([(50364, 0.5)], eot), None);
     }
 }

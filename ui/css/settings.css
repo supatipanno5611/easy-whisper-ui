@@ -1,0 +1,39 @@
+/* 창 공통 + 설정 창. 테두리 없이 회색 바탕 입력칸, 묶음 제목은 진하게. */
+dialog {
+  border: 0; border-radius: 16px; background: var(--bg); color: var(--text);
+  width: min(560px, 92vw); padding: 24px 28px; box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+dialog h2 { margin: 0 0 20px; font-size: 1.43rem; font-weight: 800; letter-spacing: -0.01em; }
+dialog fieldset { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
+dialog legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 700; color: var(--text); }
+dialog label { display: block; margin-bottom: 16px; font-weight: 500; color: var(--text); }
+dialog small { font-weight: 400; color: var(--muted); }
+
+/* 입력칸: 테두리 없이 회색으로 채운다 */
+dialog input:not([type="checkbox"]):not([type="radio"]), dialog select {
+  height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius);
+  background: var(--field); color: var(--text); font-weight: 400;
+}
+dialog input:not([type="checkbox"]):not([type="radio"]):focus-visible, dialog select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 0;
+}
+dialog input[readonly] { color: var(--text-2); }
+dialog select { display: block; margin-top: 6px; min-width: 14em; }
+.path-row { display: flex; gap: 8px; margin-top: 6px; }
+.path-row input { flex: 1; min-width: 0; }
+#settings-look { display: flex; gap: 16px; flex-wrap: wrap; }
+#settings-look legend { width: 100%; }
+#settings-look label { margin-bottom: 0; }
+
+/* 켜고 끄는 줄: 글은 왼쪽, 스위치는 오른쪽 (settings.js 가 input 에 .switch 를 붙인다) */
+#settings fieldset label.check {
+  display: flex; align-items: center; gap: 8px; align-self: stretch;
+  min-height: 40px; margin: 0 0 4px; font-weight: 500;
+}
+#settings fieldset label.check input.switch { order: 9; margin: 0 0 0 auto; width: 40px; height: 24px; }
+#settings fieldset label.check small { margin-left: 2px; }
+#settings fieldset > .btn { margin-top: 8px; }
+
+#settings #data-dir { font-size: 0.867rem; color: var(--muted); overflow-wrap: anywhere; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }

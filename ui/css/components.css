@@ -1,0 +1,66 @@
+/* 여러 화면이 함께 쓰는 부품: 버튼, 글 단추, 탭, 진행률 막대, 스위치. 테두리 상자는 쓰지 않는다. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 40px; padding: 0 16px;
+  border: 0; border-radius: var(--radius);
+  background: var(--field); color: var(--text);
+  font-size: 0.933rem; font-weight: 500; white-space: nowrap;
+}
+.btn:hover { background: var(--nav-active); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1rem; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.icon-btn { width: 40px; padding: 0; }
+.btn.ghost { background: transparent; color: var(--text-2); }
+.btn.ghost:hover { background: var(--field); color: var(--text); }
+.btn.round { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
+.btn.small { height: 32px; padding: 0 12px; font-size: 0.867rem; border-radius: 8px; }
+
+/* 글 단추: 상자 없이 파란 글씨 (보조 동작) */
+.text-btn { height: 36px; padding: 0; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 0.933rem; white-space: nowrap; }
+.text-btn:hover { color: var(--accent-hover); }
+
+/* 탭·거르기: 글자만. 고른 것은 진하게 */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 32px; padding: 0; border: 0; background: transparent;
+  color: var(--muted); font-size: 0.933rem; font-weight: 500; white-space: nowrap;
+}
+.chip:hover { color: var(--text); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"] { color: var(--text); font-weight: 700; }
+.chip .count { font-size: 0.867rem; }
+
+/* 머리글자 동그라미는 쓰지 않는다 (남은 코드가 만들어도 보이지 않게) */
+.avatar { display: none !important; }
+
+/* 상태: 알약 대신 글자색만 */
+.status { display: inline; padding: 0; background: none; font-size: 0.867rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.status[data-status="running"], .status[data-status="paused"] { color: var(--text-2); }
+.status[data-status="done"] { color: var(--muted); }
+.status[data-status="failed"] { color: var(--danger); font-weight: 700; }
+
+.bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 2px; background: var(--accent); width: 0; transition: width 0.3s; }
+
+/* 스위치: <input type="checkbox" class="switch"> */
+input.switch {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative;
+  width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--wave-done); cursor: pointer; transition: background 0.15s;
+}
+input.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.15s; }
+input.switch:checked { background: var(--accent); }
+input.switch:checked::after { left: 19px; }
+input.switch:disabled { opacity: 0.6; cursor: default; }
+
+kbd {
+  font-size: 0.8rem; padding: 1px 6px; border-radius: 6px;
+  background: var(--field); color: var(--text-2);
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+  padding: 10px 16px; border-radius: var(--radius);
+  background: var(--chip-on-bg); color: var(--chip-on-text); box-shadow: var(--shadow);
+  font-size: 0.933rem; z-index: 50; pointer-events: none;
+}
+.btn.ghost[aria-pressed="true"] { background: var(--field); color: var(--text); font-weight: 700; }

@@ -1,6 +1,8 @@
 // 릴리스 빌드에서 콘솔 창을 띄우지 않는다.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod data;
+mod jobs;
 mod settings;
 mod worker;
 
@@ -159,6 +161,53 @@ fn main() {
             search,
             pause_current,
             requeue,
+            data::list_bookmarks,
+            data::add_bookmark,
+            data::update_bookmark,
+            data::delete_bookmark,
+            data::list_tags,
+            data::recording_tags,
+            data::all_recording_tags,
+            data::attach_tag,
+            data::detach_tag,
+            data::filter_recordings,
+            data::edit_segment,
+            data::revert_segment,
+            data::set_segment_speaker,
+            data::swap_speakers,
+            data::list_dictionary,
+            data::add_dict_entry,
+            data::update_dict_entry,
+            data::delete_dict_entry,
+            data::get_dict_auto_apply,
+            data::set_dict_auto_apply,
+            data::preview_dictionary,
+            data::apply_dictionary,
+            data::preview_replace,
+            data::apply_replace,
+            data::search_grouped,
+            data::segment_context,
+            data::contact_stats,
+            data::daily_counts,
+            data::export_recording,
+            data::export_file_name,
+            data::export_recording_to_file,
+            jobs::get_queue,
+            jobs::set_queue_order,
+            jobs::prioritize,
+            jobs::power_status,
+            jobs::check_setup,
+            jobs::list_models,
+            jobs::model_size,
+            jobs::download_model,
+            jobs::cancel_model_download,
+            jobs::delete_partial_model,
+            jobs::run_benchmark,
+            jobs::cancel_benchmark,
+            jobs::list_removable_drives,
+            jobs::scan_sd,
+            jobs::import_sd_files,
+            jobs::delete_sd_files,
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작할 수 없습니다");

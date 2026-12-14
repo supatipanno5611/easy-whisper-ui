@@ -1,0 +1,72 @@
+/* 시안 F: 첫 실행 마법사 (<dialog id="setup-wizard">). 한 화면에 질문 하나, 상자·테두리 없이. */
+.setup-dialog {
+  width: min(560px, 94vw); min-height: min(640px, 92vh); max-height: 92vh; overflow-y: auto;
+  padding: 20px 32px 24px; border: 0; border-radius: 16px;
+  flex-direction: column; line-height: 1.6; word-break: keep-all; font-variant-numeric: tabular-nums;
+}
+.setup-dialog[open] { display: flex; }
+.setup-dialog label { margin: 0; font-weight: 400; }
+
+/* 위 줄: 이전 · 닫기 */
+.setup-top { display: flex; align-items: center; height: 36px; margin-bottom: 20px; }
+.setup-spacer { flex: 1; }
+.setup-link {
+  height: 32px; padding: 0; border: 0; background: transparent;
+  color: var(--text-2); font-size: 0.933rem; font-weight: 700; white-space: nowrap;
+}
+.setup-link:hover { color: var(--text); }
+
+.setup-count { font-size: 14px; font-weight: 700; color: var(--accent); }
+.setup-title { margin: 8px 0 0; font-size: 28px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; color: var(--text); }
+.setup-lead { margin: 8px 0 0; color: var(--text-2); }
+
+.setup-body { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+.setup-body:empty { display: none; }
+.setup-note { margin: 0; font-size: 14px; color: var(--muted); }
+.setup-note .setup-link { height: auto; font-size: 14px; }
+.setup-note.error-text { color: var(--danger); }
+.setup-path { overflow-wrap: anywhere; }
+.setup-code {
+  align-self: flex-start; padding: 10px 14px; border-radius: var(--radius);
+  background: var(--field); color: var(--text); font-size: 15px; user-select: all;
+}
+
+/* 모델 고르기: 세로 목록 */
+.setup-options { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.setup-option {
+  display: flex; align-items: center; gap: 16px; padding: 18px 20px;
+  border-radius: 16px; background: var(--panel); cursor: pointer;
+}
+.setup-option.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.setup-option:has(input:disabled) { cursor: default; }
+.setup-option-text { flex: 1; min-width: 0; }
+.setup-option-name { font-size: 17px; font-weight: 700; color: var(--text); }
+.setup-option-tag { margin-left: 8px; font-size: 14px; font-weight: 700; color: var(--accent); }
+.setup-option-desc { font-size: 14px; color: var(--text-2); }
+.setup-option-size { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.setup-dialog .setup-option input[type="radio"] {
+  width: 22px; height: 22px; margin: 0; padding: 0; flex: none; accent-color: var(--accent);
+}
+
+/* 내려받기 진행 */
+.setup-progress .bar { height: 8px; border-radius: 4px; }
+.setup-progress .bar > span { border-radius: 4px; }
+.setup-progress-text { margin-top: 8px; font-size: 14px; color: var(--text-2); }
+
+/* 속도 재는 중: 끝을 모르는 막대 */
+.setup-busy { height: 8px; border-radius: 4px; }
+.setup-busy > span { width: 30%; border-radius: 4px; animation: setup-busy 1.4s ease-in-out infinite; }
+@keyframes setup-busy { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+@media (prefers-reduced-motion: reduce) { .setup-busy > span { animation: none; width: 100%; opacity: 0.4; } }
+
+/* 아래: 언어 → 주요 단추 → 다른 길 */
+.setup-fill { flex: 1; min-height: 32px; }
+.setup-foot { display: flex; flex-direction: column; }
+.setup-lang { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-align: center; }
+.setup-lang .setup-link { height: auto; font-size: 13px; }
+.setup-lang select {
+  height: 32px; margin: 0 0 0 6px; padding: 0 10px; border: 0; border-radius: 8px;
+  background: var(--field); color: var(--text); font-size: 13px;
+}
+.setup-foot .btn.setup-cta { width: 100%; height: 56px; border-radius: 16px; font-size: 17px; font-weight: 700; }
+.setup-foot .btn.setup-alt { width: 100%; height: 44px; margin-top: 4px; font-size: 14px; font-weight: 500; }

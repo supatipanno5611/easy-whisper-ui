@@ -1,0 +1,8 @@
+# MSVC에서 cmake 크레이트가 CMAKE_<LANG>_FLAGS_RELEASE를 cc의 플래그로 덮어써
+# CMake 기본값의 /O2가 빠진다. 그대로 두면 whisper.cpp·ggml이 최적화 없이(/Od) 빌드되어
+# 받아쓰기가 수십 배 느려진다(20초 음성이 4분이 지나도 끝나지 않음).
+# whisper-rs-sys는 CMAKE_로 시작하는 환경 변수를 그대로 CMake에 넘기고, cmake 크레이트는
+# 이미 정해진 값은 덮어쓰지 않으므로 여기서 Release 플래그를 직접 정한다. (Windows 전용 앱)
+[env]
+CMAKE_C_FLAGS_RELEASE = "/O2 /Ob2 /DNDEBUG"
+CMAKE_CXX_FLAGS_RELEASE = "/O2 /Ob2 /DNDEBUG"

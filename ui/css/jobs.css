@@ -1,0 +1,140 @@
+/* 시안 E: 받아쓰기 작업 화면 + 설정 창 "작업" 묶음 + 내보내기 메뉴 + SD 가져오기 창.
+   상자·테두리 없이 흰 바탕에 여백으로 묶는다. 파란색은 주요 단추와 진행 막대에만. */
+
+/* ---------- 여러 곳이 함께 쓰는 작은 것 (준비 마법사도 쓴다) ---------- */
+.eyebrow { font-size: 0.867rem; font-weight: 700; color: var(--text-2); }
+.small { font-size: 0.867rem; }
+.error-text { color: var(--danger); }
+.ok-text { color: var(--ok); }
+.spacer { flex: 1; }
+.bar.big { height: 8px; border-radius: 4px; }
+.bar.big > span { border-radius: 4px; }
+
+/* ---------- 화면 틀 ---------- */
+.view.jobs { background: var(--bg); }
+.jobs-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.jobs-wrap {
+  max-width: 880px; padding: 40px 48px;
+  display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start;
+  font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+.jobs-main { flex: 999 1 460px; min-width: 0; }
+.jobs-side { flex: 1 1 260px; min-width: 0; }
+
+.jobs-h { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+.jobs-section { margin-top: 48px; }
+.jobs-main > .jobs-section + .jobs-section { margin-top: 40px; }
+.jobs-side > .jobs-section:first-child { margin-top: 0; }
+.jobs-side > .jobs-section + .jobs-section { margin-top: 32px; }
+.jobs-hint { margin: 0 0 8px; font-size: 0.933rem; color: var(--muted); }
+
+/* ---------- 지금 받아쓰는 녹음 ---------- */
+.now-line { margin: 0; color: var(--text-2); }
+.now-big { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.now-pct { font-size: 2.933rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.now-eta { font-size: 1.067rem; color: var(--text-2); }
+.bar.now-bar { height: 8px; border-radius: 4px; margin-top: 16px; }
+.bar.now-bar > span { border-radius: 4px; transition: width 0.9s linear; }
+.now-detail { margin: 8px 0 0; font-size: 0.933rem; color: var(--muted); }
+.now-detail:empty { display: none; }
+.now-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.now-actions .btn { height: 44px; padding: 0 18px; border-radius: 12px; }
+
+.now.idle .now-idle { margin: 0; font-size: 1.6rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+.now.idle .now-line { margin-top: 8px; color: var(--muted); }
+
+/* ---------- 목록 (다음 차례 · 멈춘 것 · 오늘 끝낸 것) ---------- */
+.jobs-list { list-style: none; margin: 0 -12px; padding: 0; }
+.job { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; }
+.job[draggable="true"] { cursor: grab; }
+.job[draggable="true"]:hover { background: var(--row-hover); }
+.job.dragging { opacity: 0.5; background: var(--field); }
+.job:focus-visible { outline-offset: -2px; }
+.job-n { width: 20px; flex: none; font-weight: 700; color: var(--muted); }
+.job-body { flex: 1; min-width: 0; }
+.job-name { font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.job-name:hover { text-decoration: underline; }
+.job-sub { font-size: 0.933rem; color: var(--muted); overflow-wrap: anywhere; }
+.job .text-btn { flex: none; }
+/* "먼저 하기"는 줄에 올리거나 고를 때만 */
+.job-next { opacity: 0; }
+.job:hover .job-next, .job:focus-within .job-next, .job-next:focus-visible { opacity: 1; }
+.jobs-list.quiet .job-name { font-weight: 500; }
+
+/* ---------- 손볼 녹음 ---------- */
+.fix { padding: 20px; border-radius: var(--radius-lg); background: var(--danger-soft); }
+.fix + .fix { margin-top: 12px; }
+.fix-title { font-weight: 700; overflow-wrap: anywhere; }
+.fix-name { display: inline; cursor: pointer; }
+.fix-name:hover { text-decoration: underline; }
+.fix-reason { margin: 4px 0 0; color: var(--text-2); }
+.fix-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.fix-actions .btn { font-weight: 700; }
+.btn.fix-retry { background: var(--bg); }
+.btn.fix-retry:hover { background: var(--field); }
+
+/* ---------- 받아쓰는 방법 (스위치) ---------- */
+.switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.switch-text { min-width: 0; }
+.switch-label, .switch-hint { display: block; }
+.switch-hint { font-size: 0.867rem; color: var(--muted); }
+.power-line { margin-top: 4px; }
+.power-line:empty { display: none; }
+
+/* ---------- 녹음 더 넣기 ---------- */
+.add .jobs-hint { color: var(--text-2); }
+.add-buttons { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; }
+.add-buttons .text-btn { height: 40px; font-size: 1rem; }
+.sd-note { margin: 4px 0 0; }
+.sd-note:empty { display: none; }
+.sd-note.has-new { color: var(--text); font-weight: 700; }
+
+/* ---------- 설정 창 "작업" ---------- */
+#settings-jobs label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-bottom: 10px; }
+#settings-jobs label.check input { height: auto; width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+#settings-jobs label.check small { margin-left: 4px; }
+#set-sd-folders { display: block; width: 100%; margin-top: 4px; }
+#open-setup-wizard { margin-bottom: 12px; }
+
+/* ---------- 내보내기 메뉴 ---------- */
+.export-menu { position: relative; }
+.export-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 240px;
+  padding: 6px; border: 0; border-radius: var(--radius-lg);
+  background: var(--bg); box-shadow: var(--shadow);
+}
+.export-item {
+  display: flex; flex-direction: column; align-items: flex-start; width: 100%;
+  padding: 8px 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text);
+  cursor: pointer; text-align: left; font-weight: 500;
+}
+.export-item:hover, .export-item:focus-visible { background: var(--field); outline: none; }
+.export-item small { font-size: 0.867rem; color: var(--muted); font-weight: 400; }
+
+/* ---------- SD 가져오기 창 ---------- */
+.sd-dialog { width: min(600px, 92vw); }
+.sd-dialog > h2 + .hint { margin: -12px 0 16px; color: var(--text-2); }
+.sd-list { list-style: none; margin: 0 -12px; padding: 0; max-height: 50vh; overflow-y: auto; }
+.sd-list:empty { display: none; }
+.sd-list li { border-radius: var(--radius); }
+.sd-list li + li { margin-top: 2px; }
+.sd-list li.on { background: var(--field); }
+.sd-dialog label { margin: 0; font-weight: 400; }
+.sd-all label, .sd-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; }
+.sd-all .sd-name { font-weight: 700; }
+.sd-dialog input[type="checkbox"] { width: 18px; height: 18px; padding: 0; margin: 0; accent-color: var(--accent); flex: none; }
+.sd-file-body { display: flex; flex-direction: column; min-width: 0; }
+.sd-file-body .muted { font-size: 0.867rem; }
+.sd-name { overflow-wrap: anywhere; }
+.sd-progress-text { margin-top: 4px; font-weight: 700; }
+.sd-dialog .bar.big { margin-top: 12px; }
+.sd-now { margin-top: 8px; color: var(--muted); overflow-wrap: anywhere; }
+.sd-failed { margin: 0; padding-left: 18px; font-size: 0.867rem; }
+.sd-confirm { margin-top: 16px; padding: 20px; border: 0; border-radius: var(--radius-lg); background: var(--danger-soft); }
+.sd-confirm p { margin: 0 0 4px; }
+.sd-confirm-title { font-weight: 700; }
+.sd-confirm .actions { margin-top: 12px; }
+.btn.danger { background: var(--danger); color: var(--bg); font-weight: 700; }
+.btn.danger:hover { opacity: 0.9; background: var(--danger); }
+.actions .spacer { flex: 1; }
+.notice .btn.small { height: 26px; vertical-align: middle; }

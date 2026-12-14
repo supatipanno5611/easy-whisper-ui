@@ -78,6 +78,55 @@ fn parse_duration(ffmpeg_stderr: &str) -> Option<i64> {
     Some(((h * 3600.0 + m * 60.0 + s) * 1000.0).round() as i64)
 }
 
+/// 첫 음성 스트림의 채널 수. 알 수 없으면 None.
+pub fn probe_channels(ffmpeg: &Path, input: &Path) -> Result<Option<u32>> {
+    let out = run(
+        ffmpeg,
+        command(ffmpeg).args(["-hide_banner", "-i"]).arg(input),
+    )?;
+    Ok(parse_channels(&String::from_utf8_lossy(&out.stderr)))
+}
+
+fn parse_channels(ffmpeg_stderr: &str) -> Option<u32> {
+    let line = ffmpeg_stderr.lines().find(|l| l.contains("Audio:"))?;
+    line.split(',').map(str::trim).find_map(|part| match part {
+        "mono" => Some(1),
+        "stereo" => Some(2),
+        p => p.strip_suffix(" channels").and_then(|n| n.trim().parse().ok()),
+    })
+}
+
+/// 화자 추정용 표본율. 에너지만 보므로 낮아도 된다.
+pub const STEREO_RATE: u32 = 8_000;
+
+/// `start_ms`부터 `len_ms` 길이를 8kHz 스테레오로 풀어 (왼쪽, 오른쪽)으로 나눈다.
+pub fn decode_chunk_stereo(
+    ffmpeg: &Path,
+    input: &Path,
+    start_ms: i64,
+    len_ms: i64,
+) -> Result<(Vec<f32>, Vec<f32>)> {
+    let out = run(
+        ffmpeg,
+        command(ffmpeg)
+            .args(["-nostdin", "-v", "error"])
+            .args(["-ss", &ms_arg(start_ms), "-t", &ms_arg(len_ms), "-i"])
+            .arg(input)
+            .args(["-vn", "-ac", "2", "-ar", &STEREO_RATE.to_string()])
+            .args(["-f", "f32le", "-"]),
+    )?;
+    if !out.status.success() {
+        return Err(Error::Ffmpeg(stderr_tail(&out.stderr)));
+    }
+    let mut left = Vec::with_capacity(out.stdout.len() / 8);
+    let mut right = Vec::with_capacity(out.stdout.len() / 8);
+    for frame in out.stdout.chunks_exact(8) {
+        left.push(f32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]));
+        right.push(f32::from_le_bytes([frame[4], frame[5], frame[6], frame[7]]));
+    }
+    Ok((left, right))
+}
+
 /// `start_ms`부터 `len_ms` 길이를 16kHz 모노 f32 PCM으로 푼다.
 /// 파일 끝을 넘으면 있는 만큼만(없으면 빈 벡터) 돌려준다.
 pub fn decode_chunk(ffmpeg: &Path, input: &Path, start_ms: i64, len_ms: i64) -> Result<Vec<f32>> {
@@ -132,6 +181,16 @@ mod tests {
         assert_eq!(parse_duration(s), Some(14_462_500));
         assert_eq!(parse_duration("no such file"), None);
         assert_eq!(parse_duration("Duration: N/A, bitrate"), None);
+    }
+
+    #[test]
+    fn channel_count() {
+        let s = "  Stream #0:0(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb/s";
+        assert_eq!(parse_channels(s), Some(2));
+        assert_eq!(parse_channels("Stream #0:0: Audio: amr_nb, 8000 Hz, mono, flt"), Some(1));
+        assert_eq!(parse_channels("Audio: pcm_s16le, 48000 Hz, 4 channels, s16"), Some(4));
+        assert_eq!(parse_channels("Audio: aac, 48000 Hz, 5.1, fltp"), None);
+        assert_eq!(parse_channels("no audio here"), None);
     }
 
     #[test]
