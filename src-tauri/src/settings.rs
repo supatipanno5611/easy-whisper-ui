@@ -18,6 +18,9 @@ pub struct Settings {
     /// 녹음 폴더: 이 폴더들(하위 폴더 포함)에 생기는 녹음을 알아서 넣는다.
     #[serde(default)]
     pub watch_folders: Vec<PathBuf>,
+    /// 받아쓴 글 폴더: 받아쓰기가 끝난 통화를 이 폴더에 텍스트 파일로 써 둔다. 비워 두면 쓰지 않는다.
+    #[serde(default)]
+    pub transcript_folder: Option<PathBuf>,
 }
 
 pub const DEFAULT_MODEL: &str = "ggml-large-v3-turbo-q5_0.bin";
@@ -42,6 +45,7 @@ impl Settings {
                 power_only: false,
                 notify_on_done: true,
                 watch_folders: Vec::new(),
+                transcript_folder: None,
             })
     }
 

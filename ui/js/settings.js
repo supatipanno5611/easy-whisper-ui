@@ -64,6 +64,9 @@ function save() {
   return saving;
 }
 
+/** 지금 값을 바로 저장한다 (저장이 끝나면 풀리는 Promise). */
+export const saveSettingsNow = () => save();
+
 export function initSettings() {
   // 켜고 끄는 칸은 스위치로 보인다 (모양만, 동작은 그대로)
   for (const box of document.querySelectorAll('#settings label.check input[type="checkbox"]')) box.classList.add("switch");

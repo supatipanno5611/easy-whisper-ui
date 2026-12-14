@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/contacts.css">
 <link rel="stylesheet" href="css/jobs.css">
 <link rel="stylesheet" href="css/setup.css">
+<link rel="stylesheet" href="css/guide.css">
 </head>
 <body>
 <nav class="rail" aria-label="주 메뉴">
@@ -25,6 +26,7 @@
   <button class="nav-item" type="button" data-nav="search" id="nav-search">찾기<span class="nav-count"></span></button>
   <button class="nav-item" type="button" data-nav="contacts" id="open-contacts">상대방<span class="nav-count" id="nav-contacts-count"></span></button>
   <button class="nav-item" type="button" data-nav="jobs" id="open-jobs">작업<span class="nav-count" id="jobs-badge"></span></button>
+  <button class="nav-item" type="button" data-nav="guide" id="nav-guide">사용법<span class="nav-count"></span></button>
   <button class="nav-item" type="button" data-nav="settings" id="open-settings">설정<span class="nav-count"></span></button>
   <span class="rail-spacer"></span>
   <button id="rail-status" class="rail-status" type="button" hidden>
@@ -107,6 +109,39 @@
     <!-- 받아쓰기 작업 현황 (ui-jobs, js/jobs/queue.js 가 채운다) -->
     <section id="view-jobs" class="view jobs" data-view="jobs" hidden></section>
 
+    <section id="view-guide" class="view guide" data-view="guide" hidden>
+<div class="guide-scroll">
+  <article class="guide-page">
+    <h1>사용법</h1>
+    <p class="guide-lead">화면 곳곳을 하나씩 짚어 보는 둘러보기예요. 1분이면 돼요.</p>
+    <button id="start-tour" class="btn primary guide-tour" type="button">둘러보기 시작</button>
+
+    <div class="guide-text">
+      <h2>녹음 넣기</h2>
+      <p>통화 녹음 파일을 창에 끌어다 놓거나, 통화 목록 위의 <b>녹음 넣기</b>로 고르면 돼요. 휴대폰 녹음이 컴퓨터의 한 폴더로 모인다면 <b>설정 → 녹음 폴더</b>에 그 폴더를 정해 두세요. 새 녹음이 생길 때마다 알아서 넣어요. 하위 폴더까지 살피고, 원본 파일은 옮기거나 지우지 않아요.</p>
+
+      <h2>받아쓰기</h2>
+      <p>넣은 녹음은 차례대로 받아써요. 이 컴퓨터 안에서만 처리해서 녹음과 글이 인터넷으로 나가지 않아요. 걸리는 시간은 컴퓨터 성능에 따라 다르고, <b>작업</b> 탭에서 남은 시간을 보거나 잠깐 멈출 수 있어요. 글은 5분 단위로 생겨서, 짧은 통화는 끝날 때 한꺼번에 나와요.</p>
+
+      <h2>통화 보기</h2>
+      <p>받아쓴 줄을 누르면 그 자리부터 다시 들려요. 중요한 곳은 <b>북마크</b>로 표시하고, <b>태그 달기</b>로 통화를 묶어 둘 수 있어요. <b>글 복사하기</b>와 <b>내보내기</b>로 글을 다른 곳에 옮길 수 있어요.</p>
+
+      <h2>글 고치기</h2>
+      <p>잘못 받아쓴 줄은 그 자리에서 고칠 수 있어요. 같은 말을 여러 곳에서 고치려면 <b>찾아 바꾸기</b>(Ctrl+H)를, 자주 틀리는 낱말은 <b>설정 → 단어 교체 사전</b>에 적어 두세요.</p>
+
+      <h2>찾기와 상대방</h2>
+      <p><b>찾기</b>에서 모든 통화의 글을 낱말로 찾아요. <b>상대방</b>에서는 사람마다 통화를 모아 봐요. 상대방 이름은 녹음 파일 이름에서 알아내요.</p>
+
+      <h2>받아쓴 글 폴더</h2>
+      <p><b>설정 → 받아쓴 글 폴더</b>를 정하면, 받아쓰기가 끝난 통화를 그 폴더에 텍스트 파일로 써 둬요. 줄마다 통화 속 시각이 붙어요. 앱에서 글을 고치면 파일도 다시 쓰고, 앱에서 통화를 지워도 파일은 남아요.</p>
+
+      <h2>빠르게 움직이기</h2>
+      <p>Ctrl+K로 빠른 이동 창을 열어 통화나 기능을 이름으로 찾을 수 있어요. 통화 안에서 낱말을 찾으려면 Ctrl+F를 눌러요.</p>
+    </div>
+  </article>
+</div>
+    </section>
+
     <section id="view-settings" class="view settings" data-view="settings" hidden>
 <div class="settings-scroll">
   <form id="settings" class="settings-page" autocomplete="off">
@@ -154,6 +189,13 @@
       <p id="watch-folders-empty" class="settings-note">아직 정한 폴더가 없어요.</p>
       <button class="btn" type="button" id="add-watch-folder">폴더 추가하기</button>
     </fieldset>
+    <fieldset id="settings-transcripts">
+      <legend>받아쓴 글 폴더</legend>
+      <p class="settings-note">받아쓰기가 끝난 통화를 이 폴더에 텍스트 파일로 써 둬요. 줄마다 통화 속 시각이 붙고, 앱에서 글을 고치면 파일도 다시 써요.</p>
+      <ul id="transcript-folder" class="folder-list"></ul>
+      <p id="transcript-folder-empty" class="settings-note">아직 정한 폴더가 없어요. 정하지 않으면 파일을 만들지 않아요.</p>
+      <button class="btn" type="button" id="pick-transcript-folder">폴더 정하기</button>
+    </fieldset>
     <fieldset id="settings-listen">
       <legend>듣기와 고치기</legend>
       <label class="check"><input id="pref-low-conf" type="checkbox"> 잘 안 들린 부분에 밑줄 긋기</label>
@@ -195,6 +237,17 @@
   </main>
 </div>
 </div>
+
+<dialog id="backfill-dialog" class="confirm-dialog" aria-labelledby="backfill-title">
+  <form method="dialog">
+    <h2 id="backfill-title">이미 받아쓴 통화도 넣을까요?</h2>
+    <p id="backfill-lead" class="hint"></p>
+    <div class="actions">
+      <button class="btn" type="submit" value="close">새 통화만</button>
+      <button id="backfill-confirm" class="btn primary" type="button">모두 넣기</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
   <form method="dialog">

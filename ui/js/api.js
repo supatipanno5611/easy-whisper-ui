@@ -79,6 +79,8 @@ export const runBenchmark = (args = {}) => invoke("run_benchmark", args);
 export const cancelBenchmark = () => invoke("cancel_benchmark");
 export const folderStatus = () => invoke("folder_status");
 export const scanFoldersNow = () => invoke("scan_folders_now");
+export const transcriptsHeld = () => invoke("transcripts_held");
+export const transcriptsBackfill = () => invoke("transcripts_backfill");
 export const sourceExists = (path) => invoke("source_exists", { path });
 export const exportFileName = (recordingId, format) => invoke("export_file_name", { recordingId, format });
 export const exportRecordingToFile = (recordingId, format, path) =>
@@ -92,4 +94,5 @@ export const JOB_EVENTS = {
   settingsChanged: "settings-changed",
   folderRecordingsAdded: "folder-recordings-added",
   folderAddFailed: "folder-add-failed",
+  transcriptsFailed: "transcripts-failed",
 };

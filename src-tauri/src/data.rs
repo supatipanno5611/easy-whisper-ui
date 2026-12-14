@@ -117,16 +117,16 @@ pub fn filter_recordings(app: State<App>, filter: RecordingFilter) -> CmdResult<
 
 #[tauri::command]
 pub fn edit_segment(app: State<App>, segment_id: i64, text: String) -> CmdResult<Segment> {
-    app.db
-        .lock()
-        .unwrap()
-        .edit_segment(segment_id, &text)
-        .map_err(self::text)
+    let result = app.db.lock().unwrap().edit_segment(segment_id, &text).map_err(self::text);
+    crate::transcripts::kick();
+    result
 }
 
 #[tauri::command]
 pub fn revert_segment(app: State<App>, segment_id: i64) -> CmdResult<Segment> {
-    app.db.lock().unwrap().revert_segment(segment_id).map_err(text)
+    let result = app.db.lock().unwrap().revert_segment(segment_id).map_err(text);
+    crate::transcripts::kick();
+    result
 }
 
 #[tauri::command]
@@ -135,16 +135,16 @@ pub fn set_segment_speaker(
     segment_id: i64,
     speaker: Option<String>,
 ) -> CmdResult<Segment> {
-    app.db
-        .lock()
-        .unwrap()
-        .set_segment_speaker(segment_id, speaker.as_deref())
-        .map_err(text)
+    let result = app.db.lock().unwrap().set_segment_speaker(segment_id, speaker.as_deref()).map_err(text);
+    crate::transcripts::kick();
+    result
 }
 
 #[tauri::command]
 pub fn swap_speakers(app: State<App>, recording_id: i64) -> CmdResult<i64> {
-    app.db.lock().unwrap().swap_speakers(recording_id).map_err(text)
+    let result = app.db.lock().unwrap().swap_speakers(recording_id).map_err(text);
+    crate::transcripts::kick();
+    result
 }
 
 // ---------- 단어 사전 ----------
@@ -195,7 +195,9 @@ pub fn preview_dictionary(app: State<App>, recording_id: Option<i64>) -> CmdResu
 
 #[tauri::command]
 pub fn apply_dictionary(app: State<App>, recording_id: Option<i64>) -> CmdResult<i64> {
-    app.db.lock().unwrap().dict_apply(recording_id).map_err(text)
+    let result = app.db.lock().unwrap().dict_apply(recording_id).map_err(text);
+    crate::transcripts::kick();
+    result
 }
 
 // ---------- 찾아 바꾸기 ----------
@@ -221,11 +223,13 @@ pub fn apply_replace(
     replace: String,
     recording_id: Option<i64>,
 ) -> CmdResult<i64> {
-    app.db
+    let result = app.db
         .lock()
         .unwrap()
         .replace_apply(&find, &replace, recording_id)
-        .map_err(text)
+        .map_err(text);
+    crate::transcripts::kick();
+    result
 }
 
 // ---------- 검색 ----------
