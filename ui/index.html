@@ -154,6 +154,13 @@
       <p id="watch-folders-empty" class="settings-note">아직 정한 폴더가 없어요.</p>
       <button class="btn" type="button" id="add-watch-folder">폴더 추가하기</button>
     </fieldset>
+    <fieldset id="settings-transcripts">
+      <legend>받아쓴 글 폴더</legend>
+      <p class="settings-note">받아쓰기가 끝난 통화를 이 폴더에 텍스트 파일로 써 둬요. 줄마다 통화 속 시각이 붙고, 앱에서 글을 고치면 파일도 다시 써요.</p>
+      <ul id="transcript-folder" class="folder-list"></ul>
+      <p id="transcript-folder-empty" class="settings-note">아직 정한 폴더가 없어요. 정하지 않으면 파일을 만들지 않아요.</p>
+      <button class="btn" type="button" id="pick-transcript-folder">폴더 정하기</button>
+    </fieldset>
     <fieldset id="settings-listen">
       <legend>듣기와 고치기</legend>
       <label class="check"><input id="pref-low-conf" type="checkbox"> 잘 안 들린 부분에 밑줄 긋기</label>
@@ -195,6 +202,17 @@
   </main>
 </div>
 </div>
+
+<dialog id="backfill-dialog" class="confirm-dialog" aria-labelledby="backfill-title">
+  <form method="dialog">
+    <h2 id="backfill-title">이미 받아쓴 통화도 넣을까요?</h2>
+    <p id="backfill-lead" class="hint"></p>
+    <div class="actions">
+      <button class="btn" type="submit" value="close">새 통화만</button>
+      <button id="backfill-confirm" class="btn primary" type="button">모두 넣기</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
   <form method="dialog">

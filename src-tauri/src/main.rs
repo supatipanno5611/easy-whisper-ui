@@ -3,6 +3,7 @@
 
 mod data;
 mod folders;
+mod transcripts;
 mod jobs;
 mod settings;
 mod worker;
@@ -71,6 +72,7 @@ fn save_settings(app: State<App>, settings: Settings) -> CmdResult<()> {
     app.worker.wake();
     // 녹음 폴더가 바뀌었을 수 있다
     folders::kick();
+    transcripts::kick();
     Ok(())
 }
 
@@ -247,6 +249,8 @@ fn main() {
             folders::folder_status,
             folders::scan_folders_now,
             folders::source_exists,
+            transcripts::transcripts_held,
+            transcripts::transcripts_backfill,
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작할 수 없습니다");

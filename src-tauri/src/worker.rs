@@ -255,6 +255,7 @@ impl Worker {
             .expect("받아쓰기 스레드를 만들 수 없습니다");
 
         crate::folders::watch(handle.clone());
+        crate::transcripts::watch(handle.clone());
 
         let (s, wake) = (shared.clone(), tx.clone());
         std::thread::Builder::new()
@@ -700,6 +701,7 @@ fn run(handle: AppHandle, shared: Arc<Shared>, rx: Receiver<Msg>) {
             shared.current.store(NONE, Ordering::Relaxed);
             shared.emit_state(&handle);
             let _ = handle.emit("recording-changed", id);
+            crate::transcripts::kick();
         }
     }
 }
