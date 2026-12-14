@@ -196,6 +196,16 @@ fn main() {
         .setup(|handle| {
             let data_dir = handle.path().app_data_dir()?;
             std::fs::create_dir_all(App::audio_dir(&data_dir))?;
+            // 보관함을 열기(구조 바꾸기) 전에 하루 한 번 사본을 남긴다. 실패해도 앱은 연다.
+            let today = ewu_core::snapshot::today();
+            if let Err(err) = ewu_core::snapshot::daily(
+                &App::db_path(&data_dir),
+                &data_dir.join("backups"),
+                today,
+                5,
+            ) {
+                eprintln!("[backup] 보관함 사본을 만들지 못했어요: {err}");
+            }
             let db = Db::open(&App::db_path(&data_dir))?;
             let settings = Settings::load(&data_dir);
             let worker = Worker::spawn(handle.handle().clone(), data_dir.clone());

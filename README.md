@@ -16,6 +16,7 @@
 - 녹음 폴더: 정해 둔 폴더(하위 폴더 포함)에 새 녹음이 생기면 알아서 넣는다. 원본은 건드리지 않는다.
 - 받아쓴 글 폴더: 받아쓰기가 끝난 통화를 `[mm:ss] 나: …` 꼴의 텍스트 파일로 써 둔다.
 - 사용법 탭과 처음 한 번 열리는 둘러보기.
+- 보관함 사본: 앱을 켤 때 하루 한 번 DB를 복사해 두고 최근 5개만 남긴다.
 
 ## 준비물
 
@@ -58,12 +59,7 @@ cargo run --release -p ewu -- 모델.bin 음성파일 [언어=auto] [DB경로=ew
 | `src-tauri` | Tauri 앱 (명령, 설정, 받아쓰기 스레드) |
 | `ui` | 화면 (빌드 도구 없는 HTML/CSS/JS) |
 
-앱의 자료(DB, 보관 음성, 설정)는 `%APPDATA%\com.easywhisperui.app` 에 있다.
-
-## 앞으로
-
-- Google Drive 폴더로 올리기
-- 보관함(DB) 백업
+앱의 자료(DB, 보관 음성, 설정)는 `%APPDATA%\com.easywhisperui.app` 에 있다. 앱을 켤 때 하루 한 번 DB 사본을 `backups\library YYYY-MM-DD.db`로 남기고 최근 5개만 둔다. 되살리려면 앱을 끄고 사본을 `library.db` 자리에 넣은 뒤 `library.db-wal`, `library.db-shm`이 있으면 지운다.
 
 ## 라이선스
 
