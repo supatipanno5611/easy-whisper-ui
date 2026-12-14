@@ -13,6 +13,9 @@
 - 받아쓴 구간이 생기는 대로 화면에 나타난다. 행을 누르면 그 시각부터 재생한다.
 - 통화 내용 전체 검색. 결과를 누르면 해당 통화의 그 행으로 간다.
 - 보관용 Opus(모노 24kbps, 시간당 약 11MB) 변환.
+- 녹음 폴더: 정해 둔 폴더(하위 폴더 포함)에 새 녹음이 생기면 알아서 넣는다. 원본은 건드리지 않는다.
+- 받아쓴 글 폴더: 받아쓰기가 끝난 통화를 `[mm:ss] 나: …` 꼴의 텍스트 파일로 써 둔다.
+- 사용법 탭과 처음 한 번 열리는 둘러보기.
 
 ## 준비물
 
@@ -23,8 +26,11 @@
 
 ## 설치 파일
 
-`main` 에 올라갈 때마다 GitHub Actions가 Windows 설치 파일을 만든다.
-저장소의 Actions 탭 → 가장 최근 "Windows build" → Artifacts 에서 받는다.
+[Releases](https://github.com/supatipanno5611/easy-whisper-ui/releases/latest) 에서
+`Easy.Whisper_x.y.z_x64-setup.exe` 를 받아 실행한다. 서명되지 않은 파일이라 Windows가 "PC 보호" 경고를 띄우면
+"추가 정보 → 실행"을 누른다. 처음 켜면 ffmpeg와 모델을 준비하는 안내가 나온다.
+
+`main` 에 올라갈 때마다 GitHub Actions도 설치 파일을 만든다 (Actions 탭 → "Windows build" → Artifacts).
 
 ## 직접 빌드
 
