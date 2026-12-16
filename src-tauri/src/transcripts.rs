@@ -79,7 +79,7 @@ fn clean(name: &str) -> String {
         .collect();
     let trimmed = cleaned.trim().trim_end_matches('.').trim();
     if trimmed.is_empty() {
-        "통화".into()
+        "녹음".into()
     } else {
         trimmed.into()
     }
@@ -93,11 +93,11 @@ fn display_name(rec: &Recording) -> String {
             Path::new(&rec.file_name)
                 .file_stem()
                 .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_else(|| format!("통화 {}", rec.id))
+                .unwrap_or_else(|| format!("녹음 {}", rec.id))
         })
 }
 
-/// `2024-12-14 14.31 김민수` (통화 시각을 모르면 이름만)
+/// `2024-12-14 14.31 김민수` (녹음 시각을 모르면 이름만)
 fn base_name(rec: &Recording) -> String {
     let name = display_name(rec);
     let when = rec
@@ -120,9 +120,9 @@ fn length(ms: i64) -> String {
     }
 }
 
-/// 맨 위 한 줄에 누구와 언제 얼마나 통화했는지, 그 아래 `[mm:ss] 나: …`
+/// 맨 위 한 줄에 무엇을 언제 얼마나 녹음했는지, 그 아래 `[mm:ss] 화자 1: …`
 fn document(rec: &Recording, body: &str) -> String {
-    let mut head = vec![format!("{} 통화", display_name(rec))];
+    let mut head = vec![display_name(rec)];
     if let Some(t) = rec.recorded_at.as_deref().filter(|t| t.len() >= 16) {
         head.push(t[..16].to_string());
     }
@@ -362,11 +362,11 @@ mod tests {
     fn document_has_a_header_and_crlf() {
         let text = document(
             &rec(Some("김민수"), Some("2024-12-14 14:31:00")),
-            "[00:00] 나: 여보세요\n",
+            "[00:00] 화자 1: 여보세요\n",
         );
         assert_eq!(
             text,
-            "김민수 통화 · 2024-12-14 14:31 · 1분 15초\r\n\r\n[00:00] 나: 여보세요\r\n"
+            "김민수 · 2024-12-14 14:31 · 1분 15초\r\n\r\n[00:00] 화자 1: 여보세요\r\n"
         );
     }
 }

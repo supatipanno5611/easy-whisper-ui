@@ -1,4 +1,4 @@
-// 태그: 통화 머리에 붙이기·떼기(자동 완성), 왼쪽 목록에 태그 필터 칩(list.js 의 FILTERS 확장).
+// 태그: 녹음 머리에 붙이기·떼기(자동 완성), 왼쪽 목록에 태그 필터 칩(list.js 의 FILTERS 확장).
 import { $, el, toast } from "../dom.js";
 import { on } from "../bus.js";
 import { state } from "../state.js";
@@ -7,7 +7,7 @@ import { tagsOf, tagList, hasTag, attachTag, detachTag, refreshTags } from "./st
 
 const LIST_TAGS = 5; // 왼쪽 목록에 칩으로 보일 태그 수 (많이 쓴 순)
 
-// ---------- 통화 머리 ----------
+// ---------- 녹음 머리 ----------
 
 let row = null; // .tag-row
 let editing = false;

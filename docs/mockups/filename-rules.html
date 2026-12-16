@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 · 파일 이름 규칙</title>
+<!-- 시안: 앱의 실제 스타일을 그대로 쓴다. 기능은 이 파일 안의 가짜 자료로만 돈다. -->
+<link rel="stylesheet" href="../../ui/css/tokens.css">
+<link rel="stylesheet" href="../../ui/css/base.css">
+<link rel="stylesheet" href="../../ui/css/components.css">
+<link rel="stylesheet" href="../../ui/css/settings.css">
+<style>
+  body { display: block; background: var(--bg); overflow: auto; height: auto; }
+  .mock-banner { padding: 10px 40px; background: var(--accent-soft); color: var(--text-2); font-size: 0.867rem; }
+  .mock-banner button { margin-left: 6px; }
+
+  /* 규칙 목록 */
+  .fn-list { list-style: none; margin: 0 0 4px; padding: 0; }
+  .fn-rule { padding: 12px 8px 10px 14px; margin-bottom: 6px; border-radius: var(--radius); background: var(--field); }
+  .fn-head { display: flex; align-items: center; gap: 10px; }
+  .fn-main { flex: 1; min-width: 0; }
+  .fn-name { font-weight: 700; cursor: text; border-radius: 4px; }
+  .fn-name:hover { background: var(--bg); }
+  .settings-page input.fn-name-input { font-weight: 700; height: 28px; padding: 0 6px; background: var(--bg); width: 100%; }
+  .fn-badge { margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 0.733rem; font-weight: 600; background: var(--bg); color: var(--muted); vertical-align: 1px; }
+  .fn-meta { margin-top: 2px; font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fn-meta.none { color: var(--low-conf); }
+  .fn-trash { flex: none; width: 36px; height: 36px; padding: 0; color: var(--muted); }
+  .fn-trash:hover { color: var(--danger); }
+  .fn-trash .icon { width: 18px; height: 18px; }
+  .fn-regex { margin: 6px 0 0; font-size: 0.8rem; }
+  .fn-regex summary { cursor: pointer; color: var(--muted); width: max-content; }
+  .fn-regex textarea {
+    display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 8px 10px; border: 0; border-radius: 8px;
+    background: var(--bg); color: var(--text); font: 0.8rem/1.6 Consolas, "Cascadia Mono", monospace; resize: vertical;
+  }
+  .fn-regex textarea[readonly] { color: var(--text-2); }
+  .fn-err { margin: 4px 0 0; color: var(--danger); font-size: 0.8rem; }
+  .fn-err:empty { display: none; }
+  .fn-restore { align-self: flex-start; margin: 0 0 4px; padding: 4px 2px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.867rem; cursor: pointer; }
+  .fn-restore:hover { text-decoration: underline; }
+
+  /* 미리보기 */
+  .fn-sub { margin: 20px 0 8px; font-size: 0.933rem; font-weight: 700; color: var(--text); }
+  .fn-table { width: 100%; border-collapse: collapse; font-size: 0.933rem; margin-bottom: 8px; }
+  .fn-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.8rem; padding: 0 8px 6px 0; }
+  .fn-table td { padding: 8px 8px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .fn-table td.name { word-break: break-all; }
+  .fn-table td.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .fn-src { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .fn-src.user { color: var(--accent); }
+  .fn-src.miss { color: var(--low-conf); }
+  .fn-alt { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; width: max-content; }
+  .fn-apply { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+
+  /* AI에게 묻기 */
+  .fn-ai { margin-top: 20px; padding: 16px; border-radius: var(--radius-lg); background: var(--panel); }
+  .fn-ai p { margin: 0 0 10px; font-size: 0.933rem; color: var(--text-2); }
+  .fn-ai ol { margin: 0 0 12px; padding-left: 20px; font-size: 0.933rem; color: var(--text-2); line-height: 1.7; }
+  .fn-ai .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .fn-ai details { margin-top: 12px; font-size: 0.867rem; }
+  .fn-ai summary { cursor: pointer; color: var(--muted); }
+  .fn-ai pre { white-space: pre-wrap; margin: 8px 0 0; padding: 12px; border-radius: var(--radius); background: var(--bg); font-family: var(--font-sans); font-size: 0.867rem; line-height: 1.6; color: var(--text-2); }
+  .fn-paste {
+    display: block; width: 100%; min-height: 80px; margin: 14px 0 8px; padding: 10px 12px; border: 0; border-radius: var(--radius);
+    background: var(--bg); color: var(--text); font: 0.8rem/1.6 Consolas, "Cascadia Mono", monospace; resize: vertical; white-space: pre; overflow-x: auto;
+  }
+  .fn-paste:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+  .fn-note { font-size: 0.867rem; color: var(--ok); }
+  .fn-note.bad { color: var(--danger); }
+  .fn-ai p.fn-privacy { margin: 10px 0 0; font-size: 0.8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="mock-banner">시안이에요. 파일 이름 9개는 예시예요.<button class="btn" type="button" id="mock-fill">AI 답 예시 채우기</button></div>
+<div class="settings-page">
+  <h1>설정</h1>
+  <p class="settings-lead">바꾸면 바로 저장돼요.</p>
+
+  <fieldset>
+    <legend>파일 이름 규칙</legend>
+    <p class="settings-note">녹음 시각과 사람 이름을 파일 이름에서 읽어요. 여러 규칙이 맞으면 파일 이름을 가장 빠짐없이 설명하는 규칙으로 읽어요. 맞는 규칙이 없으면 파일에 적힌 녹음 시각이나 파일을 고친 시각을 써요.</p>
+
+    <ul class="fn-list" id="fn-list"></ul>
+    <button class="fn-restore" type="button" id="fn-restore" hidden></button>
+
+    <div class="fn-ai">
+      <p><b>새 규칙은 AI에게 만들어 달라고 하세요.</b></p>
+      <ol>
+        <li>아래 단추로 질문을 복사해요. 아직 못 읽는 파일 이름이 10개까지 함께 들어가요.</li>
+        <li>ChatGPT나 Claude 같은 AI에 붙여 넣어요.</li>
+        <li>AI의 답을 아래 칸에 붙여 넣고 <b>규칙 추가하기</b>를 눌러요. 규칙마다 이름이 붙어 목록에 들어가요.</li>
+      </ol>
+      <div class="row">
+        <button class="btn primary" type="button" id="fn-copy">AI에게 물어볼 질문 복사하기</button>
+        <span class="fn-note" id="fn-copied" hidden>복사했어요</span>
+      </div>
+      <p class="fn-privacy">파일 이름에 사람 이름이 들어 있을 수 있어요. 녹음과 글은 보내지 않고, 복사한 파일 이름만 AI에 전해져요.</p>
+      <details>
+        <summary>복사될 질문 보기</summary>
+        <pre id="fn-prompt"></pre>
+      </details>
+      <textarea id="fn-paste" class="fn-paste" spellcheck="false" wrap="off" placeholder="AI의 답을 여기에 붙여 넣으세요"></textarea>
+      <div class="row">
+        <button class="btn" type="button" id="fn-add">규칙 추가하기</button>
+        <span class="fn-note" id="fn-add-note"></span>
+      </div>
+    </div>
+
+    <p class="fn-sub">미리보기 <small>녹음 폴더의 파일 9개</small></p>
+    <table class="fn-table">
+      <thead><tr><th>파일 이름</th><th>녹음 시각</th><th>이름</th></tr></thead>
+      <tbody id="fn-preview"></tbody>
+    </table>
+    <div class="fn-apply">
+      <button class="btn" type="button" id="fn-apply">이미 넣은 녹음에도 다시 적용하기</button>
+      <small id="fn-apply-note"></small>
+    </div>
+  </fieldset>
+</div>
+
+<script>
+// 예시 파일 이름. 앱에서는 녹음 폴더(없으면 넣어 둔 녹음)에서 가져온다.
+const SAMPLES = [
+  { name: "통화 녹음 김민수_241214_143100.m4a" },
+  { name: "음성 250103_091522.m4a" },
+  { name: "Recording_20250105_183012.mp3" },
+  { name: "2025-01-07 10.15.33.m4a" },
+  { name: "김부장님 미팅 20250108-1400.m4a", modified: "2025-01-08 15:10" },
+  { name: "강의녹음_2025.01.09_1330.m4a", modified: "2025-01-09 15:02" },
+  { name: "새로운 녹음 12.m4a", embedded: "2025-01-10 08:12" },
+  { name: "REC_0007.wav", modified: "2025-01-11 21:40" },
+  { name: "Voice 001.m4a", modified: "2025-01-12 13:05" },
+];
+
+const D2 = "(?<year>\\d{2})(?<month>\\d{2})(?<day>\\d{2})";
+const D4 = "(?<year>\\d{4})(?<month>\\d{2})(?<day>\\d{2})";
+const T6 = "(?<hour>\\d{2})(?<minute>\\d{2})(?<second>\\d{2})";
+
+// 앱에 들어 있는 기본 규칙. 지워도 되살릴 수 있다.
+const BUILTIN = [
+  { id: "call", name: "통화 녹음", regex: `^통화 녹음 (?<name>.+)_${D2}_${T6}$` },
+  { id: "samsung", name: "삼성 음성 녹음", regex: `^음성 ${D2}_${T6}$` },
+  { id: "android", name: "안드로이드 녹음 앱", regex: `^.+_${D4}_${T6}$` },
+  { id: "dots", name: "날짜와 시각만 (점)", regex: "^(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2}) (?<hour>\\d{2})\\.(?<minute>\\d{2})\\.(?<second>\\d{2})$" },
+  { id: "plain", name: "날짜와 시각만 (붙여 씀)", regex: `^${D4}_${T6}$` },
+];
+
+// 지금 목록: 내 규칙이 위, 기본 규칙이 아래. 순서는 보기에만 쓰고, 고르는 데는 쓰지 않는다.
+let rules = BUILTIN.map((b) => ({ ...b, builtin: true }));
+
+const EXAMPLE_ANSWER = [
+  "회의 녹음 = ^(?<name>.+) 미팅 (?<year>\\d{4})(?<month>\\d{2})(?<day>\\d{2})-(?<hour>\\d{2})(?<minute>\\d{2})$",
+  "강의 녹음 = ^강의녹음_(?<year>\\d{4})\\.(?<month>\\d{2})\\.(?<day>\\d{2})_(?<hour>\\d{2})(?<minute>\\d{2})$",
+  "보이스 레코더 = ^Recording_(?<year>\\d{4})(?<month>\\d{2})(?<day>\\d{2})_(?<hour>\\d{2})(?<minute>\\d{2})(?<second>\\d{2})$",
+].join("\n");
+
+const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>';
+
+/** 정규식을 확인한다. 틀리면 까닭을 돌려준다. */
+function check(regex) {
+  let re;
+  try { re = new RegExp(regex); } catch { return { err: "정규식이 올바르지 않아요." }; }
+  if (!["year", "month", "day"].every((k) => regex.includes(`(?<${k}>`))) return { err: "year, month, day 그룹이 모두 있어야 해요." };
+  return { re, literals: literalCount(regex) };
+}
+
+/**
+ * 이름 붙은 그룹 밖에 글자 그대로 적힌 글자 수. "음성 " 이나 "_" 처럼
+ * 규칙이 "여기엔 이 글자가 온다"고 알고 있는 부분이다.
+ * 탐색·역참조는 쓰지 않게 했으므로 대략 풀어 세도 맞는다.
+ */
+function literalCount(src) {
+  let n = 0, depth = 0, named = [];
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (c === "\\") {
+      const next = src[i + 1];
+      if (!/[dDwWsSbB]/.test(next) && !named.includes(true)) n++; // \. \- 같은 건 글자 하나
+      i++;
+    } else if (c === "[") {
+      while (i < src.length && src[i] !== "]") i += src[i] === "\\" ? 2 : 1; // 글자 묶음은 아무 글자 쪽
+    } else if (c === "(") {
+      const isNamed = src.startsWith("(?<", i) && !src.startsWith("(?<=", i) && !src.startsWith("(?<!", i);
+      named.push(isNamed);
+      if (src.startsWith("(?", i)) i = isNamed ? src.indexOf(">", i) : i + 2;
+    } else if (c === ")") {
+      named.pop();
+    } else if (c === "{") {
+      i = src.indexOf("}", i); // 반복 횟수
+    } else if ("^$.|+*?".includes(c)) {
+      // 위치·아무 글자·반복 기호는 세지 않는다
+    } else if (!named.includes(true)) {
+      n++;
+    }
+  }
+  return n;
+}
+
+/**
+ * 규칙 하나로 파일 이름을 읽어 본다. 맞으면 읽은 값과 점수를 돌려준다.
+ * 남는 글자 = 전체 − 그룹에 들어간 글자 − 규칙에 적힌 글자 (아무 글자로 흘려보낸 부분).
+ */
+function tryRule(rule, stem) {
+  const { re, literals } = check(rule.regex);
+  if (!re) return null;
+  const m = stem.match(re);
+  const g = m?.groups;
+  if (!g || !g.year || !g.month || !g.day) return null;
+  const y = g.year.length === 2 ? 2000 + +g.year : +g.year;
+  const d = new Date(y, +g.month - 1, +g.day, +(g.hour || 0), +(g.minute || 0), +(g.second || 0));
+  if (d.getMonth() !== +g.month - 1 || d.getDate() !== +g.day) return null; // 없는 날짜
+  const values = Object.values(g).filter((v) => v != null);
+  const inGroups = values.reduce((a, v) => a + v.length, 0);
+  const p = (n) => String(n).padStart(2, "0");
+  return {
+    rule,
+    when: `${y}-${p(g.month)}-${p(g.day)}` + (g.hour ? ` ${p(g.hour)}:${p(g.minute || 0)}` : ""),
+    name: g.name?.trim() || "",
+    left: Math.max(0, stem.length - inGroups - literals),
+    literals,
+    groups: values.length,
+  };
+}
+
+/** 남는 글자가 적은 → 적힌 글자가 많은(구체적인) → 읽은 그룹이 많은 규칙 순. */
+function better(a, b) {
+  return a.left - b.left || b.literals - a.literals || b.groups - a.groups;
+}
+
+function stemOf(name) {
+  const i = name.lastIndexOf(".");
+  return i > 0 && name.length - i <= 6 ? name.slice(0, i) : name;
+}
+
+/** 파일 하나를 읽는다: 맞는 규칙 가운데 가장 잘 맞는 것으로. */
+function parse(sample) {
+  const stem = stemOf(sample.name);
+  const hits = rules.map((r) => tryRule(r, stem)).filter(Boolean).sort(better);
+  if (hits.length) {
+    const [best, ...others] = hits;
+    return { ...best, others, src: best.rule.name, cls: best.rule.builtin ? "" : "user" };
+  }
+  if (sample.embedded) return { when: sample.embedded, name: "", others: [], src: "파일에 적힌 녹음 시각", cls: "" };
+  return { when: sample.modified || "—", name: "", others: [], src: "맞는 규칙이 없어 파일을 고친 시각을 썼어요", cls: "miss" };
+}
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+/** 이름이 겹치면 뒤에 (2), (3)… 을 붙인다. `self` 는 이름을 바꾸는 그 규칙. */
+function uniqueName(name, self) {
+  const base = name.trim() || "이름 없는 규칙";
+  let n = base, i = 2;
+  while (rules.some((r) => r !== self && r.name === n)) n = `${base} (${i++})`;
+  return n;
+}
+
+function renderList(results) {
+  $("fn-list").replaceChildren(...rules.map((r, i) => {
+    const li = el("li", "fn-rule");
+    const head = el("div", "fn-head");
+    const main = el("div", "fn-main");
+
+    // 이름: 누르면 그 자리에서 고친다.
+    const name = el("span", "fn-name", r.name);
+    name.title = "눌러서 이름 바꾸기";
+    name.addEventListener("click", () => {
+      const input = el("input", "fn-name-input");
+      input.value = r.name;
+      let finished = false;
+      const done = (save) => {
+        if (finished) return;
+        finished = true;
+        if (save && input.value.trim()) r.name = uniqueName(input.value, r);
+        render();
+      };
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); });
+      input.addEventListener("blur", () => done(true));
+      name.replaceWith(input);
+      input.focus(); input.select();
+    });
+    const title = el("div");
+    title.append(name);
+    if (r.builtin) title.append(el("span", "fn-badge", "기본"));
+
+    const won = results.filter((x) => x.rule === r);
+    const lost = results.filter((x) => x.others?.some((o) => o.rule === r));
+    const meta = el("div", `fn-meta${won.length ? "" : " none"}`);
+    meta.textContent = won.length ? `파일 ${won.length}개를 읽어요 · 예: ${won[0].file}`
+      : lost.length ? `맞는 파일 ${lost.length}개는 더 잘 맞는 규칙이 읽어요`
+      : "지금 녹음 폴더에는 맞는 파일이 없어요";
+    main.append(title, meta);
+
+    const del = el("button", "btn ghost fn-trash");
+    del.type = "button";
+    del.innerHTML = TRASH;
+    del.title = r.builtin ? "이 규칙 지우기 (나중에 되살릴 수 있어요)" : "이 규칙 지우기";
+    del.setAttribute("aria-label", `${r.name} 규칙 지우기`);
+    del.onclick = () => { rules.splice(i, 1); render(); };
+
+    head.append(main, del);
+
+    // 정규식은 펼쳐야 보인다. 기본 규칙은 읽기만.
+    const det = el("details", "fn-regex");
+    det.append(el("summary", null, "정규식 보기"));
+    const ta = el("textarea");
+    ta.value = r.regex; ta.spellcheck = false; ta.readOnly = !!r.builtin;
+    ta.addEventListener("change", () => { r.regex = ta.value.trim(); render(); });
+    det.append(ta, el("p", "fn-err", check(r.regex).err || ""));
+    det.open = !!r.open;
+    det.addEventListener("toggle", () => (r.open = det.open));
+
+    li.append(head, det);
+    return li;
+  }));
+
+  // 지운 기본 규칙 되살리기
+  const gone = BUILTIN.filter((b) => !rules.some((r) => r.id === b.id));
+  const restore = $("fn-restore");
+  restore.hidden = !gone.length;
+  restore.textContent = `지운 기본 규칙 ${gone.length}개 되살리기`;
+  restore.title = gone.map((b) => b.name).join(", ");
+}
+
+function render() {
+  const results = SAMPLES.map((s) => ({ file: s.name, ...parse(s) }));
+  renderList(results);
+  $("fn-preview").replaceChildren(...results.map((r) => {
+    const tr = el("tr");
+    tr.append(el("td", "name", r.file));
+    const when = el("td", "when", r.when);
+    when.append(el("span", `fn-src ${r.cls}`, r.src));
+    if (r.others.length) {
+      const alt = el("span", "fn-alt", `다른 규칙 ${r.others.length}개도 맞아요`);
+      alt.title = `${r.others.map((o) => o.rule.name).join(", ")}\n그 가운데 파일 이름을 가장 빠짐없이 설명하는 '${r.src}' 규칙으로 읽었어요.`;
+      when.append(alt);
+    }
+    tr.append(when, el("td", null, r.name || "—"));
+    return tr;
+  }));
+  $("fn-prompt").textContent = prompt();
+}
+
+/** 아직 규칙으로 못 읽는 파일만 질문에 넣는다. */
+function unmatched() {
+  return SAMPLES.filter((s) => !parse(s).rule).slice(0, 10).map((s) => s.name);
+}
+
+function prompt() {
+  const names = unmatched();
+  return [
+    "아래 녹음 파일 이름들에서 녹음 날짜·시각과 사람 이름을 뽑아낼 정규식을 만들어 줘.",
+    "설명은 붙이지 말고, 한 줄에 \"규칙 이름 = 정규식\" 꼴로만 답해. 모양이 다른 이름이 섞여 있으면 여러 줄로 적어.",
+    "",
+    "조건",
+    "- 규칙 이름은 그 파일을 만든 앱이나 쓰임새를 짐작해 한국어로 짧게 지어 (예: 삼성 음성 녹음, 회의 녹음).",
+    "- 정규식은 확장자(.m4a 같은)를 뺀 이름 전체에 맞도록 ^로 시작하고 $로 끝내.",
+    "- 늘 같은 글자는 .+ 로 흘려보내지 말고 그대로 적어.",
+    "- 이름 붙은 그룹 (?<이름>...)을 써. 그룹 이름은 year(4자리나 2자리 연도), month, day, hour, minute, second, name(사람 이름이나 전화번호)만 써.",
+    "- year, month, day는 꼭 넣고, 나머지는 파일 이름에 있을 때만 넣어.",
+    "- 전방·후방 탐색((?=, (?<=)과 역참조(\\1)는 쓰지 마.",
+    "- 날짜가 없는 이름은 규칙을 만들지 마.",
+    "",
+    "예: 통화 녹음 홍길동_241213_153000.m4a",
+    `통화 녹음 = ${BUILTIN[0].regex}`,
+    "",
+    "파일 이름",
+    ...(names.length ? names : ["(지금은 모든 파일을 규칙으로 읽고 있어요)"]).map((n) => `- ${n}`),
+  ].join("\n");
+}
+
+/** AI 답을 줄마다 "이름 = 정규식"으로 읽어 목록 맨 위에 넣는다. */
+function addFromPaste() {
+  const lines = $("fn-paste").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  const added = [], bad = [];
+  lines.forEach((line, i) => {
+    line = line.replace(/^[-*•]\s*/, "").replace(/^`+|`+$/g, "");
+    const at = line.indexOf(" = ");
+    const name = at > 0 ? line.slice(0, at).trim() : `새 규칙 ${i + 1}`;
+    const regex = (at > 0 ? line.slice(at + 3) : line).trim().replace(/^`+|`+$/g, "");
+    const { err } = check(regex);
+    if (err) { bad.push(`${i + 1}번째 줄: ${err}`); return; }
+    const rule = { name: "", regex, builtin: false };
+    rules.splice(added.length, 0, rule); // AI 답의 순서를 지킨 채 맨 위에
+    rule.name = uniqueName(name, rule);
+    added.push(rule);
+  });
+  const note = $("fn-add-note");
+  note.className = `fn-note${bad.length ? " bad" : ""}`;
+  note.textContent = [added.length ? `규칙 ${added.length}개를 추가했어요.` : "", ...bad].filter(Boolean).join(" ");
+  if (added.length && !bad.length) $("fn-paste").value = "";
+  render();
+}
+
+$("fn-restore").addEventListener("click", () => {
+  for (const b of BUILTIN) if (!rules.some((r) => r.id === b.id)) rules.push({ ...b, builtin: true });
+  rules.sort((a, b) => (a.builtin ? 1 : 0) - (b.builtin ? 1 : 0)); // 내 규칙 위, 기본 규칙 아래
+  render();
+});
+$("fn-copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(prompt()); } catch {}
+  $("fn-copied").hidden = false;
+  setTimeout(() => ($("fn-copied").hidden = true), 1800);
+});
+$("fn-add").addEventListener("click", addFromPaste);
+$("mock-fill").addEventListener("click", () => { $("fn-paste").value = EXAMPLE_ANSWER; $("fn-paste").scrollIntoView({ block: "center" }); });
+$("fn-apply").addEventListener("click", () => {
+  const n = SAMPLES.filter((s) => parse(s).rule).length;
+  $("fn-apply-note").textContent = `녹음 ${SAMPLES.length}개 중 ${n}개의 시각과 이름을 지금 규칙으로 고쳤어요. (시안)`;
+});
+render();
+</script>
+</body>
+</html>

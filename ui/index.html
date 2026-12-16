@@ -22,9 +22,9 @@
 <body>
 <nav class="rail" aria-label="주 메뉴">
   <div class="rail-title">Easy Whisper</div>
-  <button class="nav-item" type="button" data-nav="detail" id="nav-calls">통화<span class="nav-count" id="nav-calls-count"></span></button>
+  <button class="nav-item" type="button" data-nav="detail" id="nav-calls">녹음<span class="nav-count" id="nav-calls-count"></span></button>
   <button class="nav-item" type="button" data-nav="search" id="nav-search">찾기<span class="nav-count"></span></button>
-  <button class="nav-item" type="button" data-nav="contacts" id="open-contacts">상대방<span class="nav-count" id="nav-contacts-count"></span></button>
+  <button class="nav-item" type="button" data-nav="contacts" id="open-contacts">사람<span class="nav-count" id="nav-contacts-count"></span></button>
   <button class="nav-item" type="button" data-nav="jobs" id="open-jobs">작업<span class="nav-count" id="jobs-badge"></span></button>
   <button class="nav-item" type="button" data-nav="guide" id="nav-guide">사용법<span class="nav-count"></span></button>
   <button class="nav-item" type="button" data-nav="settings" id="open-settings">설정<span class="nav-count"></span></button>
@@ -35,7 +35,7 @@
     <span class="bar"><span id="rail-status-bar"></span></span>
   </button>
   <div class="rail-foot">
-    <button id="rail-support" class="rail-support" type="button" title="브라우저에서 후원 페이지를 열어요">후원하기 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M8 7h9v9"></path></svg></button>
+    <button id="rail-support" class="rail-support" type="button" title="브라우저에서 후원 페이지를 열어요">후원하기</button>
   </div>
 </nav>
 
@@ -43,10 +43,10 @@
 <div id="notice" class="notice" hidden></div>
 
 <div class="shell">
-  <aside class="sidebar" aria-label="통화 목록">
+  <aside class="sidebar" aria-label="녹음 목록">
     <div class="sidebar-head">
       <div class="sidebar-title-row">
-        <h2 class="sidebar-title">통화</h2>
+        <h2 class="sidebar-title">녹음</h2>
         <button id="add" class="text-btn" type="button">녹음 넣기</button>
       </div>
       <div id="filters" class="filters" role="tablist" aria-label="보기"></div>
@@ -56,7 +56,7 @@
   </aside>
 
   <main id="views" class="views">
-    <!-- 통화 하나: 제목·메타 + 받아쓴 행 -->
+    <!-- 녹음 하나: 제목·메타 + 받아쓴 행 -->
     <section id="view-detail" class="view detail" data-view="detail">
       <div id="detail-head" class="detail-head" hidden>
         <div class="detail-title">
@@ -72,12 +72,12 @@
       </div>
       <div id="rows-scroll" class="rows-scroll" tabindex="-1">
         <ol id="rows" class="rows"></ol>
-        <p id="detail-empty" class="hint pad">왼쪽에서 통화를 골라 주세요.</p>
+        <p id="detail-empty" class="hint pad">왼쪽에서 녹음을 골라 주세요.</p>
       </div>
       <!-- 녹음이 하나도 없을 때 (시안 G) -->
       <div id="first-empty" class="first-empty" hidden>
         <div class="first-empty-body">
-          <h2>통화 녹음을 넣으면<br>바로 받아써 드릴게요</h2>
+          <h2>녹음을 넣으면<br>바로 받아써 드릴게요</h2>
           <p class="first-empty-lead">파일을 이 창에 끌어다 놓아도 돼요. 녹음은 이 컴퓨터 밖으로 나가지 않아요.</p>
           <div class="first-empty-actions">
             <button id="first-add" class="btn primary big" type="button">녹음 파일 고르기</button>
@@ -91,23 +91,23 @@
       </button>
     </section>
 
-    <!-- 모든 통화 검색 결과 -->
+    <!-- 모든 녹음 검색 결과 -->
     <section id="view-search" class="view search" data-view="search" hidden>
       <div class="search-field-wrap">
         <label class="search-field">
           <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-          <input id="search" type="search" placeholder="모든 통화에서 찾기" aria-label="모든 통화에서 찾기" autocomplete="off" spellcheck="false">
+          <input id="search" type="search" placeholder="모든 녹음에서 찾기" aria-label="모든 녹음에서 찾기" autocomplete="off" spellcheck="false">
         </label>
       </div>
       <div id="search-body" class="search-body">
         <div class="rows-scroll">
-          <p id="search-summary" class="hint pad">찾을 말을 적어 주세요. 모든 통화에서 찾아 드릴게요.</p>
+          <p id="search-summary" class="hint pad">찾을 말을 적어 주세요. 모든 녹음에서 찾아 드릴게요.</p>
           <ol id="search-rows" class="rows"></ol>
         </div>
       </div>
     </section>
 
-    <!-- 상대방별 보관함 (ui-search, js/search/contacts.js 가 채운다) -->
+    <!-- 사람별 보관함 (ui-search, js/search/contacts.js 가 채운다) -->
     <section id="view-contacts" class="view contacts" data-view="contacts" hidden></section>
     <!-- 받아쓰기 작업 현황 (ui-jobs, js/jobs/queue.js 가 채운다) -->
     <section id="view-jobs" class="view jobs" data-view="jobs" hidden></section>
@@ -121,28 +121,28 @@
 
     <div class="guide-text">
       <h2>녹음 넣기</h2>
-      <p>통화 녹음 파일을 창에 끌어다 놓거나, 통화 목록 위의 <b>녹음 넣기</b>로 고르면 돼요. 휴대폰 녹음이 컴퓨터의 한 폴더로 모인다면 <b>설정 → 녹음 폴더</b>에 그 폴더를 정해 두세요. 새 녹음이 생길 때마다 알아서 넣어요. 하위 폴더까지 살피고, 원본 파일은 옮기거나 지우지 않아요.</p>
+      <p>녹음 파일을 창에 끌어다 놓거나, 녹음 목록 위의 <b>녹음 넣기</b>로 고르면 돼요. 휴대폰 녹음이 컴퓨터의 한 폴더로 모인다면 <b>설정 → 녹음 폴더</b>에 그 폴더를 정해 두세요. 새 녹음이 생길 때마다 알아서 넣어요. 하위 폴더까지 살피고, 원본 파일은 옮기거나 지우지 않아요.</p>
 
       <h2>받아쓰기</h2>
-      <p>넣은 녹음은 차례대로 받아써요. 이 컴퓨터 안에서만 처리해서 녹음과 글이 인터넷으로 나가지 않아요. 걸리는 시간은 컴퓨터 성능에 따라 다르고, <b>작업</b> 탭에서 남은 시간을 보거나 잠깐 멈출 수 있어요. 글은 5분 단위로 생겨서, 짧은 통화는 끝날 때 한꺼번에 나와요.</p>
+      <p>넣은 녹음은 차례대로 받아써요. 이 컴퓨터 안에서만 처리해서 녹음과 글이 인터넷으로 나가지 않아요. 걸리는 시간은 컴퓨터 성능에 따라 다르고, <b>작업</b> 탭에서 남은 시간을 보거나 잠깐 멈출 수 있어요. 글은 5분 단위로 생겨서, 짧은 녹음은 끝날 때 한꺼번에 나와요.</p>
 
-      <h2>통화 보기</h2>
-      <p>받아쓴 줄을 누르면 그 자리부터 다시 들려요. 중요한 곳은 <b>북마크</b>로 표시하고, <b>태그 달기</b>로 통화를 묶어 둘 수 있어요. <b>글 복사하기</b>와 <b>내보내기</b>로 글을 다른 곳에 옮길 수 있어요.</p>
+      <h2>녹음 보기</h2>
+      <p>받아쓴 줄을 누르면 그 자리부터 다시 들려요. 중요한 곳은 <b>북마크</b>로 표시하고, <b>태그 달기</b>로 녹음을 묶어 둘 수 있어요. <b>글 복사하기</b>와 <b>내보내기</b>로 글을 다른 곳에 옮길 수 있어요.</p>
 
       <h2>글 고치기</h2>
       <p>잘못 받아쓴 줄은 그 자리에서 고칠 수 있어요. 같은 말을 여러 곳에서 고치려면 <b>찾아 바꾸기</b>(Ctrl+H)를, 자주 틀리는 낱말은 <b>설정 → 단어 교체 사전</b>에 적어 두세요.</p>
 
-      <h2>찾기와 상대방</h2>
-      <p><b>찾기</b>에서 모든 통화의 글을 낱말로 찾아요. <b>상대방</b>에서는 사람마다 통화를 모아 봐요. 상대방 이름은 녹음 파일 이름에서 알아내요.</p>
+      <h2>찾기와 사람</h2>
+      <p><b>찾기</b>에서 모든 녹음의 글을 낱말로 찾아요. <b>사람</b>에서는 사람마다 녹음을 모아 봐요. 사람 이름과 녹음 시각은 파일 이름에서 알아내요. 녹음 앱마다 이름 짓는 방식이 다르니, 잘 안 읽히면 <b>설정 → 파일 이름 규칙</b>에서 규칙을 더해 주세요. 이름이 없는 녹음은 파일 이름으로 묶어요.</p>
 
       <h2>받아쓴 글 폴더</h2>
-      <p><b>설정 → 받아쓴 글 폴더</b>를 정하면, 받아쓰기가 끝난 통화를 그 폴더에 텍스트 파일로 써 둬요. 줄마다 통화 속 시각이 붙어요. 앱에서 글을 고치면 파일도 다시 쓰고, 앱에서 통화를 지워도 파일은 남아요.</p>
+      <p><b>설정 → 받아쓴 글 폴더</b>를 정하면, 받아쓰기가 끝난 녹음을 그 폴더에 텍스트 파일로 써 둬요. 줄마다 녹음 속 시각이 붙어요. 앱에서 글을 고치면 파일도 다시 쓰고, 앱에서 녹음을 지워도 파일은 남아요.</p>
 
       <h2>보관함 사본</h2>
       <p>앱을 켤 때 하루에 한 번, 받아쓴 글과 태그·북마크가 든 보관함을 사본으로 남겨요. 최근 5개만 둬요. 잘못 고친 걸 되돌리려면 앱을 끄고, <b>설정</b> 맨 아래에 적힌 자료 폴더에서 <b>backups</b> 안의 사본 하나를 <b>library.db</b> 자리에 바꿔 넣어요. 옆에 <b>library.db-wal</b>, <b>library.db-shm</b> 파일이 있으면 같이 지워요.</p>
 
       <h2>빠르게 움직이기</h2>
-      <p>Ctrl+K로 빠른 이동 창을 열어 통화나 기능을 이름으로 찾을 수 있어요. 통화 안에서 낱말을 찾으려면 Ctrl+F를 눌러요.</p>
+      <p>Ctrl+K로 빠른 이동 창을 열어 녹음이나 기능을 이름으로 찾을 수 있어요. 녹음 안에서 낱말을 찾으려면 Ctrl+F를 눌러요.</p>
     </div>
 
     <section class="guide-support">
@@ -170,11 +170,10 @@
       </label>
       <label>글자 크기
         <select id="pref-font">
-          <option value="13">작게</option>
-          <option value="14">보통</option>
-          <option value="15">조금 크게</option>
-          <option value="16">크게</option>
-          <option value="18">아주 크게</option>
+          <option value="16">보통</option>
+          <option value="17">조금 크게</option>
+          <option value="18">크게</option>
+          <option value="20">아주 크게</option>
         </select>
       </label>
     </fieldset>
@@ -201,9 +200,48 @@
       <p id="watch-folders-empty" class="settings-note">아직 정한 폴더가 없어요.</p>
       <button class="btn" type="button" id="add-watch-folder">폴더 추가하기</button>
     </fieldset>
+    <fieldset id="settings-filenames">
+      <legend>파일 이름 규칙</legend>
+      <p class="settings-note">녹음 시각과 사람 이름을 파일 이름에서 읽어요. 여러 규칙이 맞으면 파일 이름을 가장 빠짐없이 설명하는 규칙으로 읽어요. 맞는 규칙이 없으면 파일에 적힌 녹음 시각이나 파일을 고친 시각을 써요.</p>
+      <ul class="fn-list" id="fn-list"></ul>
+      <button class="fn-restore" type="button" id="fn-restore" hidden></button>
+
+      <div class="fn-ai">
+        <p><b>새 규칙은 AI에게 만들어 달라고 하세요.</b></p>
+        <ol>
+          <li>아래 단추로 질문을 복사해요. 아직 못 읽는 파일 이름이 10개까지 함께 들어가요.</li>
+          <li>ChatGPT나 Claude 같은 AI에 붙여 넣어요.</li>
+          <li>AI의 답을 아래 칸에 붙여 넣고 <b>규칙 추가하기</b>를 눌러요. 규칙마다 이름이 붙어 목록에 들어가요.</li>
+        </ol>
+        <button class="btn primary" type="button" id="fn-copy">AI에게 물어볼 질문 복사하기</button>
+        <p class="fn-privacy">파일 이름에 사람 이름이 들어 있을 수 있어요. 녹음과 글은 보내지 않고, 복사한 파일 이름만 AI에 전해져요.</p>
+        <details>
+          <summary>복사될 질문 보기</summary>
+          <pre id="fn-prompt"></pre>
+        </details>
+        <div id="fn-paste-area" hidden>
+        <textarea id="fn-paste" class="fn-paste" spellcheck="false" wrap="off" aria-label="AI의 답" placeholder="AI의 답을 여기에 붙여 넣으세요"></textarea>
+        <div class="fn-row">
+          <button class="btn" type="button" id="fn-add">규칙 추가하기</button>
+          <span class="fn-note" id="fn-add-note"></span>
+        </div>
+        </div>
+      </div>
+
+      <p class="fn-sub">미리보기 <small id="fn-preview-count"></small></p>
+      <p class="settings-note" id="fn-preview-empty" hidden>녹음 폴더를 정하거나 녹음을 넣으면 여기서 미리 볼 수 있어요.</p>
+      <table class="fn-table" id="fn-table">
+        <thead><tr><th>파일 이름</th><th>녹음 시각</th><th>이름</th></tr></thead>
+        <tbody id="fn-preview"></tbody>
+      </table>
+      <div class="fn-row">
+        <button class="btn" type="button" id="fn-apply">이미 넣은 녹음에도 다시 적용하기</button>
+        <small id="fn-apply-note"></small>
+      </div>
+    </fieldset>
     <fieldset id="settings-transcripts">
       <legend>받아쓴 글 폴더</legend>
-      <p class="settings-note">받아쓰기가 끝난 통화를 이 폴더에 텍스트 파일로 써 둬요. 줄마다 통화 속 시각이 붙고, 앱에서 글을 고치면 파일도 다시 써요.</p>
+      <p class="settings-note">받아쓰기가 끝난 녹음을 이 폴더에 텍스트 파일로 써 둬요. 줄마다 녹음 속 시각이 붙고, 앱에서 글을 고치면 파일도 다시 써요.</p>
       <ul id="transcript-folder" class="folder-list"></ul>
       <p id="transcript-folder-empty" class="settings-note">아직 정한 폴더가 없어요. 정하지 않으면 파일을 만들지 않아요.</p>
       <button class="btn" type="button" id="pick-transcript-folder">폴더 정하기</button>
@@ -252,10 +290,10 @@
 
 <dialog id="backfill-dialog" class="confirm-dialog" aria-labelledby="backfill-title">
   <form method="dialog">
-    <h2 id="backfill-title">이미 받아쓴 통화도 넣을까요?</h2>
+    <h2 id="backfill-title">이미 받아쓴 녹음도 넣을까요?</h2>
     <p id="backfill-lead" class="hint"></p>
     <div class="actions">
-      <button class="btn" type="submit" value="close">새 통화만</button>
+      <button class="btn" type="submit" value="close">새 녹음만</button>
       <button id="backfill-confirm" class="btn primary" type="button">모두 넣기</button>
     </div>
   </form>
@@ -263,7 +301,7 @@
 
 <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
   <form method="dialog">
-    <h2 id="delete-title">이 통화를 지울까요?</h2>
+    <h2 id="delete-title">이 녹음을 지울까요?</h2>
     <p id="delete-lead" class="hint">받아쓴 글과 북마크도 함께 지워져요. 휴대폰에서 옮긴 원본 파일은 그대로 남아요.</p>
     <div class="actions">
       <button class="btn" type="submit" value="close">닫기</button>

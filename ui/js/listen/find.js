@@ -1,4 +1,4 @@
-// 이 통화에서 찾기(Ctrl+F): 본문 머리 아래 찾기 줄. 맞는 글을 강조하고, 파형 위에 위치를 표시하고,
+// 이 녹음에서 찾기(Ctrl+F): 본문 머리 아래 찾기 줄. 맞는 글을 강조하고, 파형 위에 위치를 표시하고,
 // Enter/F3 으로 다음, Shift+Enter 로 이전 곳에 간다. "바꾸기…" 는 찾아 바꾸기 창을 연다.
 import { $, el } from "../dom.js";
 import { on } from "../bus.js";
@@ -82,7 +82,7 @@ function updateCount() {
   const count = $("find-count");
   const q = `'${query}'`;
   if (!query) count.textContent = "";
-  else if (!matches.length) count.textContent = `${q}${josa(query, "은", "는")} 이 통화에 없어요.`;
+  else if (!matches.length) count.textContent = `${q}${josa(query, "은", "는")} 이 녹음에 없어요.`;
   else if (cursor >= 0) count.textContent = `${matches.length}번 중 ${cursor + 1}번째예요.`;
   else count.textContent = `${q}${josa(query, "이", "가")} ${matches.length}번 나와요.`;
   $("find-bar").classList.toggle("no-hit", !!query && !matches.length);
@@ -157,7 +157,7 @@ export function buildFindBar() {
   bar.setAttribute("role", "search");
   bar.innerHTML = `
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-    <input id="find-input" type="search" placeholder="이 통화에서 찾을 말" aria-label="이 통화에서 찾을 말" autocomplete="off" spellcheck="false">
+    <input id="find-input" type="search" placeholder="이 녹음에서 찾을 말" aria-label="이 녹음에서 찾을 말" autocomplete="off" spellcheck="false">
     <button id="find-prev" class="btn ghost icon-btn" type="button" title="앞에 나온 곳 (Shift+Enter)" aria-label="앞에 나온 곳으로 가요">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
     <button id="find-next" class="btn ghost icon-btn" type="button" title="다음에 나온 곳 (Enter, F3)" aria-label="다음에 나온 곳으로 가요">
@@ -196,7 +196,7 @@ export function initFind() {
   $("listen-find-open").addEventListener("click", () => openFind());
 
   const inDetail = () => currentView() === "detail" && selected();
-  bind("Ctrl+F", () => inDetail() && openFind(), { inInputs: true, description: "이 통화에서 찾기" });
+  bind("Ctrl+F", () => inDetail() && openFind(), { inInputs: true, description: "이 녹음에서 찾기" });
   bind("F3", () => inDetail() && step(1), { inInputs: true, description: "다음에 나온 곳으로 가기" });
   bind("Shift+F3", () => inDetail() && step(-1), { inInputs: true });
   bind("Ctrl+H", () => inDetail() && openReplace($("find-input").value.trim()), { inInputs: true, description: "찾아 바꾸기" });

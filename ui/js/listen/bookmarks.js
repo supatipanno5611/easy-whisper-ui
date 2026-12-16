@@ -9,7 +9,7 @@ import * as player from "../player.js";
 import { bind, listBindings } from "../shortcuts.js";
 import { goTo, hereMs, setMarkerSource, selected, listenPrefs, setListenPref } from "./common.js";
 
-let bookmarks = []; // 고른 통화의 북마크, 시각 순
+let bookmarks = []; // 고른 녹음의 북마크, 시각 순
 let loadedFor = null;
 let editingId = null; // 메모를 고치는 중인 북마크
 
@@ -161,7 +161,7 @@ function render() {
   if (!list) return;
   list.replaceChildren(...bookmarks.map(card));
   $("bm-empty").hidden = bookmarks.length > 0;
-  $("listen-panel").classList.toggle("idle", !selected()); // 통화를 고르기 전에는 숨긴다
+  $("listen-panel").classList.toggle("idle", !selected()); // 녹음을 고르기 전에는 숨긴다
   $("bm-count").textContent = bookmarks.length ? String(bookmarks.length) : "";
   $("bm-add").disabled = !selected() || (!player.hasAudio() && !state.segments.length);
   setMarkerSource(

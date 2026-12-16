@@ -44,7 +44,7 @@ function suffix(rec) {
 /** 이 파일이 붙인 덧말인지 (진행 행 끝 부분을 떼어 낼 때 쓴다) */
 const SUFFIX_RE = /(?: · | )?(?:나머지는 .*걸려요\.|곧 끝나요\.|전원을 꽂으면 .*\.|앞에 \d+개가 기다리고 있어요\.)$/;
 
-/** 목록의 받아쓰는 통화 막대·상태 칩을 추정값으로 고친다 (list.js 가 그린 뒤). */
+/** 목록의 받아쓰는 녹음 막대·상태 칩을 추정값으로 고친다 (list.js 가 그린 뒤). */
 function paintList() {
   const id = live.current;
   if (id == null) return;

@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf};
 
+use ewu_core::filename::{self, Rule, RuleSet};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -18,9 +19,12 @@ pub struct Settings {
     /// 녹음 폴더: 이 폴더들(하위 폴더 포함)에 생기는 녹음을 알아서 넣는다.
     #[serde(default)]
     pub watch_folders: Vec<PathBuf>,
-    /// 받아쓴 글 폴더: 받아쓰기가 끝난 통화를 이 폴더에 텍스트 파일로 써 둔다. 비워 두면 쓰지 않는다.
+    /// 받아쓴 글 폴더: 받아쓰기가 끝난 녹음을 이 폴더에 텍스트 파일로 써 둔다. 비워 두면 쓰지 않는다.
     #[serde(default)]
     pub transcript_folder: Option<PathBuf>,
+    /// 파일 이름 규칙. 한 번도 고치지 않았으면(None) 기본 규칙을 모두 쓴다.
+    #[serde(default)]
+    pub filename_rules: Option<Vec<Rule>>,
 }
 
 pub const DEFAULT_MODEL: &str = "ggml-large-v3-turbo-q5_0.bin";
@@ -46,11 +50,24 @@ impl Settings {
                 notify_on_done: true,
                 watch_folders: Vec::new(),
                 transcript_folder: None,
+                filename_rules: None,
             })
     }
 
     pub fn save(&self, data_dir: &Path) -> std::io::Result<()> {
         std::fs::write(Self::file(data_dir), serde_json::to_vec_pretty(self)?)
+    }
+
+    /// 지금 쓰는 파일 이름 규칙 (기본 규칙은 앱에 든 정규식으로).
+    pub fn rules(&self) -> Vec<Rule> {
+        match &self.filename_rules {
+            Some(saved) => filename::resolve(saved),
+            None => filename::builtins(),
+        }
+    }
+
+    pub fn rule_set(&self) -> RuleSet {
+        RuleSet::new(&self.rules())
     }
 
     pub fn ffmpeg(&self) -> PathBuf {

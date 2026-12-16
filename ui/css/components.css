@@ -4,7 +4,7 @@
   height: 40px; padding: 0 16px;
   border: 0; border-radius: var(--radius);
   background: var(--field); color: var(--text);
-  font-size: 0.933rem; font-weight: 500; white-space: nowrap;
+  font-size: 0.9375rem; font-weight: 500; white-space: nowrap;
 }
 .btn:hover { background: var(--nav-active); }
 .btn:disabled { opacity: 0.45; cursor: default; }
@@ -14,27 +14,27 @@
 .btn.ghost { background: transparent; color: var(--text-2); }
 .btn.ghost:hover { background: var(--field); color: var(--text); }
 .btn.round { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
-.btn.small { height: 32px; padding: 0 12px; font-size: 0.867rem; border-radius: 8px; }
+.btn.small { height: 32px; padding: 0 12px; font-size: 0.875rem; border-radius: 8px; }
 
 /* 글 단추: 상자 없이 파란 글씨 (보조 동작) */
-.text-btn { height: 36px; padding: 0; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 0.933rem; white-space: nowrap; }
+.text-btn { height: 36px; padding: 0; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 0.9375rem; white-space: nowrap; }
 .text-btn:hover { color: var(--accent-hover); }
 
 /* 탭·거르기: 글자만. 고른 것은 진하게 */
 .chip {
   display: inline-flex; align-items: center; gap: 4px;
   height: 32px; padding: 0; border: 0; background: transparent;
-  color: var(--muted); font-size: 0.933rem; font-weight: 500; white-space: nowrap;
+  color: var(--muted); font-size: 0.9375rem; font-weight: 500; white-space: nowrap;
 }
 .chip:hover { color: var(--text); }
 .chip[aria-pressed="true"], .chip[aria-selected="true"] { color: var(--text); font-weight: 700; }
-.chip .count { font-size: 0.867rem; }
+.chip .count { font-size: 0.875rem; }
 
 /* 머리글자 동그라미는 쓰지 않는다 (남은 코드가 만들어도 보이지 않게) */
 .avatar { display: none !important; }
 
 /* 상태: 알약 대신 글자색만 */
-.status { display: inline; padding: 0; background: none; font-size: 0.867rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.status { display: inline; padding: 0; background: none; font-size: 0.875rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .status[data-status="running"], .status[data-status="paused"] { color: var(--text-2); }
 .status[data-status="done"] { color: var(--muted); }
 .status[data-status="failed"] { color: var(--danger); font-weight: 700; }
@@ -53,7 +53,7 @@ input.switch:checked::after { left: 19px; }
 input.switch:disabled { opacity: 0.6; cursor: default; }
 
 kbd {
-  font-size: 0.8rem; padding: 1px 6px; border-radius: 6px;
+  font-size: 0.875rem; padding: 1px 6px; border-radius: 6px;
   background: var(--field); color: var(--text-2);
 }
 
@@ -61,16 +61,16 @@ kbd {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
   padding: 10px 16px; border-radius: var(--radius);
   background: var(--chip-on-bg); color: var(--chip-on-text); box-shadow: var(--shadow);
-  font-size: 0.933rem; z-index: 50; pointer-events: none;
+  font-size: 0.9375rem; z-index: 50; pointer-events: none;
 }
 .btn.ghost[aria-pressed="true"] { background: var(--field); color: var(--text); font-weight: 700; }
 
 /* 확인 창 (지우기 등): 왼쪽 "닫기", 오른쪽 할 일. 위험한 일은 빨간 단추 */
 .confirm-dialog { width: min(420px, 92vw); }
-.confirm-dialog h2 { margin: 0 0 8px; font-size: 1.333rem; font-weight: 800; }
+.confirm-dialog h2 { margin: 0 0 8px; font-size: 1.3125rem; font-weight: 800; }
 .confirm-dialog .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
 .confirm-dialog .actions .btn { height: 52px; border-radius: var(--radius-lg); font-size: 1rem; }
 .btn.delete-confirm { background: var(--danger); color: var(--bg); font-weight: 700; }
 .btn.delete-confirm:hover { background: var(--danger); opacity: 0.9; }
-/* 통화 머리의 "지우기"는 맨 끝, 회색 글 단추 */
+/* 녹음 머리의 "지우기"는 맨 끝, 회색 글 단추 */
 #detail-actions #delete-recording { order: 10; }

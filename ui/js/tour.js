@@ -9,29 +9,29 @@ const DONE_KEY = "ewu.tourShown";
 const STEPS = [
   {
     title: "Easy Whisper에 오신 걸 환영해요",
-    text: "통화 녹음을 이 컴퓨터 안에서 글로 바꿔 드려요. 어디에 무엇이 있는지 짧게 둘러볼게요.",
+    text: "녹음을 이 컴퓨터 안에서 글로 바꿔 드려요. 어디에 무엇이 있는지 짧게 둘러볼게요.",
   },
   {
     view: "detail",
     target: ["#add", "#first-add"],
     title: "녹음 넣기",
-    text: "통화 녹음 파일을 골라 넣어요. 창에 끌어다 놓아도 돼요. 넣으면 차례대로 받아써요.",
+    text: "녹음 파일을 골라 넣어요. 창에 끌어다 놓아도 돼요. 넣으면 차례대로 받아써요.",
   },
   {
     view: "detail",
     target: ["#nav-calls"],
-    title: "통화",
-    text: "받아쓴 통화가 날짜별로 모여요. 줄을 누르면 그 자리부터 다시 들을 수 있어요.",
+    title: "녹음",
+    text: "받아쓴 녹음이 날짜별로 모여요. 줄을 누르면 그 자리부터 다시 들을 수 있어요.",
   },
   {
     target: ["#nav-search"],
     title: "찾기",
-    text: "모든 통화의 글에서 낱말로 찾아요.",
+    text: "모든 녹음의 글에서 낱말로 찾아요.",
   },
   {
     target: ["#open-contacts"],
-    title: "상대방",
-    text: "사람마다 통화를 모아 봐요.",
+    title: "사람",
+    text: "사람마다 녹음을 모아 봐요.",
   },
   {
     target: ["#open-jobs"],
@@ -48,7 +48,7 @@ const STEPS = [
     view: "settings",
     target: ["#settings-transcripts"],
     title: "받아쓴 글 폴더",
-    text: "받아쓰기가 끝난 통화를 이 폴더에 텍스트 파일로 써 둬요. 다른 앱에서도 글을 볼 수 있어요.",
+    text: "받아쓰기가 끝난 녹음을 이 폴더에 텍스트 파일로 써 둬요. 다른 앱에서도 글을 볼 수 있어요.",
   },
   {
     view: "guide",

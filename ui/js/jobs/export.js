@@ -25,7 +25,7 @@ function openMenu() {
   menu.querySelector("button")?.focus();
 }
 
-/** 고른 통화를 format 으로 내보낸다. 취소하면 아무것도 하지 않는다. */
+/** 고른 녹음을 format 으로 내보낸다. 취소하면 아무것도 하지 않는다. */
 export async function exportSelected(format) {
   closeMenu();
   const id = state.selectedId;

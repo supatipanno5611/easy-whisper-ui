@@ -1,4 +1,4 @@
-// 본문(통화 하나): 제목·메타, 받아쓴 행, 현재 행, 받아쓰기 진행 행, 따라가기와 "현재 위치로".
+// 본문(녹음 하나): 제목·메타, 받아쓴 행, 현재 행, 받아쓰기 진행 행, 따라가기와 "현재 위치로".
 import { $, el, toast } from "./dom.js";
 import { on } from "./bus.js";
 import * as api from "./api.js";

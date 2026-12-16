@@ -5,6 +5,7 @@ mod data;
 mod folders;
 mod transcripts;
 mod jobs;
+mod names;
 mod settings;
 mod worker;
 
@@ -102,7 +103,10 @@ struct AddOutcome {
 
 #[tauri::command]
 fn add_files(app: State<App>, paths: Vec<String>) -> AddOutcome {
-    let ffmpeg = app.settings.lock().unwrap().ffmpeg();
+    let (ffmpeg, rules) = {
+        let settings = app.settings.lock().unwrap();
+        (settings.ffmpeg(), settings.rule_set())
+    };
     let db = app.db.lock().unwrap();
     let mut outcome = AddOutcome {
         added: 0,
@@ -110,7 +114,7 @@ fn add_files(app: State<App>, paths: Vec<String>) -> AddOutcome {
         failed: Vec::new(),
     };
     for path in paths {
-        match pipeline::register_file(&db, &ffmpeg, PathBuf::from(&path).as_path()) {
+        match pipeline::register_file(&db, &ffmpeg, PathBuf::from(&path).as_path(), &rules) {
             Ok((_, true)) => outcome.added += 1,
             Ok((_, false)) => outcome.duplicates += 1,
             Err(e) => outcome.failed.push((path, e.to_string())),
@@ -278,6 +282,10 @@ fn main() {
             open_support,
             transcripts::transcripts_held,
             transcripts::transcripts_backfill,
+            names::filename_rules,
+            names::check_filename_rule,
+            names::preview_filename_rules,
+            names::reapply_filename_rules,
         ])
         .run(tauri::generate_context!())
         .expect("앱을 시작할 수 없습니다");

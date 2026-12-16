@@ -1,5 +1,5 @@
 // 단어 교체 사전 창: 자주 틀리는 말(wrong)을 바른 말(right)로. 더하기·고치기·지우기,
-// 새로 받아쓴 글에 자동 적용 켜고 끄기, 이미 받아쓴 글에 미리보기 후 적용(이 통화 / 모든 통화).
+// 새로 받아쓴 글에 자동 적용 켜고 끄기, 이미 받아쓴 글에 미리보기 후 적용(이 녹음 / 모든 녹음).
 import { $, el, toast } from "../dom.js";
 import * as api from "../api.js";
 import { state } from "../state.js";
@@ -152,7 +152,7 @@ async function apply() {
 export async function openDictionary() {
   const rec = selected();
   $("dc-scope-one").disabled = !rec;
-  $("dc-scope-one-label").textContent = rec ? `이 통화 (${displayName(rec)})` : "이 통화";
+  $("dc-scope-one-label").textContent = rec ? `이 녹음 (${displayName(rec)})` : "이 녹음";
   if (!rec) $("dc-scope-all").checked = true;
   previewedKey = null;
   $("dc-summary").textContent = "";
@@ -188,8 +188,8 @@ export function buildDictionaryDialog() {
     <p id="dc-empty" class="hint">아직 넣은 말이 없어요.</p>
     <h3 class="dc-sub">이미 받아쓴 글도 바꾸기</h3>
     <div class="rp-scope" role="radiogroup" aria-label="범위">
-      <label class="check"><input type="radio" name="dc-scope" id="dc-scope-one" checked><span id="dc-scope-one-label">이 통화</span></label>
-      <label class="check"><input type="radio" name="dc-scope" id="dc-scope-all">모든 통화</label>
+      <label class="check"><input type="radio" name="dc-scope" id="dc-scope-one" checked><span id="dc-scope-one-label">이 녹음</span></label>
+      <label class="check"><input type="radio" name="dc-scope" id="dc-scope-all">모든 녹음</label>
       <button id="dc-preview" class="btn" type="button">미리 보기</button>
       <button id="dc-apply" class="btn primary" type="button" disabled>바꾸기</button>
     </div>

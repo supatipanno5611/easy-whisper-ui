@@ -1,5 +1,5 @@
 // 행 꾸미기와 행 고치기: 고친 행 표시·원문 보기·되돌리기, 더블클릭(또는 E)으로 고치기,
-// 잘 안 들린 행에 점선 밑줄, 화자(나/상대) 이름 표시와 행별 지정, 통화 전체 나/상대 바꾸기.
+// 잘 안 들린 행에 점선 밑줄, 화자(나/상대) 이름 표시와 행별 지정, 녹음 전체 나/상대 바꾸기.
 import { $, el, toast } from "../dom.js";
 import { on } from "../bus.js";
 import * as api from "../api.js";
@@ -66,10 +66,10 @@ export function decorateRow(li, segment, index) {
   });
 }
 
-/** "나", 상대 이름(연락처가 있으면) 또는 "상대". 화자를 모르면 "". */
+/** "화자 1", 상대 이름(통화 녹음이면) 또는 "화자 2". 화자를 모르면 "". */
 function speakerName(speaker) {
-  if (speaker === "me") return "나";
-  if (speaker === "other") return selected()?.contact || "상대";
+  if (speaker === "me") return "화자 1";
+  if (speaker === "other") return selected()?.contact || "화자 2";
   return "";
 }
 
@@ -225,7 +225,7 @@ async function swapAll() {
   try {
     const changed = await api.swapSpeakers(rec.id);
     await reloadSegments();
-    toast(`나와 상대를 서로 바꿨어요. 문장 ${changed}개가 바뀌었어요`);
+    toast(`화자 1과 화자 2를 서로 바꿨어요. 문장 ${changed}개가 바뀌었어요`);
   } catch (err) {
     toast(`바꾸지 못했어요: ${err}`);
   }

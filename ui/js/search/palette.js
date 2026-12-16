@@ -1,4 +1,4 @@
-// Ctrl+K 커맨드 팔레트: 통화 이동(이름·날짜), 상대방, 본문 검색으로 넘기기, 명령(단축키 표시)을 한곳에.
+// Ctrl+K 커맨드 팔레트: 녹음 이동(이름·날짜), 사람, 본문 검색으로 넘기기, 명령(단축키 표시)을 한곳에.
 // 다른 모듈은 registerCommand({ id, label, run, shortcut?, when?, keywords?, group? }) 로 명령을 더한다.
 import { $, el } from "../dom.js";
 import * as api from "../api.js";
@@ -18,7 +18,7 @@ const commands = new Map(); // id → command
  *   label     보이는 이름 ("작업 현황 열기")
  *   run       누르면 부를 함수 (팔레트를 닫은 뒤 불린다, async 가능)
  *   shortcut  단축키 표시 ("Ctrl+J"). 아직 아무 키에도 묶이지 않았으면 run 을 그 키에 함께 묶는다
- *   when      () => boolean. false 면 목록에서 뺀다 (예: 통화를 골랐을 때만)
+ *   when      () => boolean. false 면 목록에서 뺀다 (예: 녹음을 골랐을 때만)
  *   keywords  찾기용 낱말 ("대기열 queue")
  *   group     묶음 이름 (기본 "명령")
  * 돌려주는 함수를 부르면 명령을 뺀다.
@@ -137,7 +137,7 @@ function collect(query) {
   if (query.trim()) {
     items.push({
       group: "대화 내용에서 찾기",
-      label: `모든 통화에서 '${query.trim()}' 찾기`,
+      label: `모든 녹음에서 '${query.trim()}' 찾기`,
       kbd: null,
       icon: "search",
       run: () => {
@@ -153,7 +153,7 @@ function collect(query) {
   for (const rec of recs.slice(0, 8)) {
     const date = parseLocal(rec.recorded_at);
     items.push({
-      group: ws.length ? "통화" : "최근 통화",
+      group: ws.length ? "녹음" : "최근 녹음",
       label: displayName(rec),
       sub: `${date ? `${dayLabel(date)} ${timeOfDay(date)}` : "날짜 없음"} · ${clock(rec.duration_ms)}`,
       avatar: displayName(rec),
@@ -164,9 +164,9 @@ function collect(query) {
   if (ws.length) {
     for (const c of contacts.filter((c) => matchesAll(c.name, ws)).slice(0, 4)) {
       items.push({
-        group: "상대방",
+        group: "사람",
         label: c.name,
-        sub: `통화 ${c.recordings}개`,
+        sub: `녹음 ${c.recordings}개`,
         avatar: c.name,
         run: () => commands.get("contacts.open")?.run(c.name),
       });
@@ -239,7 +239,7 @@ function build() {
   const field = el("label", "pal-field");
   input = el("input");
   input.type = "text";
-  input.placeholder = "통화, 사람, 할 일을 찾아요";
+  input.placeholder = "녹음, 사람, 할 일을 찾아요";
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-controls", "pal-list");
   input.setAttribute("aria-expanded", "true");

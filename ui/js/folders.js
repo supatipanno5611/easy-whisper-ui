@@ -1,5 +1,5 @@
 // 녹음 폴더: 설정 탭의 목록(추가·빼기), 작업 탭의 요약, 첫 화면 단추,
-// 새로 넣었을 때 알림, 원본 파일이 사라진 통화의 알림.
+// 새로 넣었을 때 알림, 원본 파일이 사라진 녹음의 알림.
 // 폴더를 지켜보고 녹음을 넣는 일은 백엔드(src-tauri/src/folders.rs)가 한다.
 import { $, el, toast } from "./dom.js";
 import { emit, on } from "./bus.js";
@@ -94,7 +94,7 @@ export function folderSummary() {
   return box;
 }
 
-/** 고른 통화의 원본 파일이 사라졌으면 알린다. */
+/** 고른 녹음의 원본 파일이 사라졌으면 알린다. */
 async function paintSourceMissing() {
   const note = $("source-missing");
   const rec = selected();

@@ -36,8 +36,8 @@ impl Format {
 /// 화자를 알면 앞에 붙인다.
 fn speaker_prefix(s: &Segment) -> &'static str {
     match s.speaker.as_deref() {
-        Some("me") => "나: ",
-        Some("other") => "상대방: ",
+        Some("me") => "화자 1: ",
+        Some("other") => "화자 2: ",
         _ => "",
     }
 }
@@ -135,14 +135,14 @@ mod tests {
 
     #[test]
     fn txt() {
-        assert_eq!(render(&sample(), Format::Txt), "나: 여보세요\n상대방: 네 안녕하세요\n끝\n");
+        assert_eq!(render(&sample(), Format::Txt), "화자 1: 여보세요\n화자 2: 네 안녕하세요\n끝\n");
     }
 
     #[test]
     fn timestamped() {
         assert_eq!(
             render(&sample(), Format::Timestamped),
-            "[00:00] 나: 여보세요\n[01:05] 상대방: 네 안녕하세요\n[1:02:05] 끝\n"
+            "[00:00] 화자 1: 여보세요\n[01:05] 화자 2: 네 안녕하세요\n[1:02:05] 끝\n"
         );
     }
 
@@ -151,8 +151,8 @@ mod tests {
         let out = render(&sample()[..2], Format::Srt);
         assert_eq!(
             out,
-            "1\n00:00:00,000 --> 00:00:02,500\n나: 여보세요\n\n\
-             2\n00:01:05,000 --> 00:01:10,123\n상대방: 네 안녕하세요\n\n"
+            "1\n00:00:00,000 --> 00:00:02,500\n화자 1: 여보세요\n\n\
+             2\n00:01:05,000 --> 00:01:10,123\n화자 2: 네 안녕하세요\n\n"
         );
     }
 

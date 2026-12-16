@@ -1,4 +1,4 @@
-// 받아쓴 글 폴더: 설정 탭에서 폴더를 정하고 빼기, 이미 받아쓴 통화도 넣을지 묻기, 쓰지 못했을 때 알림.
+// 받아쓴 글 폴더: 설정 탭에서 폴더를 정하고 빼기, 이미 받아쓴 녹음도 넣을지 묻기, 쓰지 못했을 때 알림.
 // 파일을 쓰는 일은 백엔드(src-tauri/src/transcripts.rs)가 한다.
 import { $, el, toast } from "./dom.js";
 import * as api from "./api.js";
@@ -40,7 +40,7 @@ async function pickFolder() {
   const held = await api.transcriptsHeld();
   if (held > 0) {
     $("backfill-lead").textContent =
-      `이미 받아쓴 통화 ${held}개를 ${folderName(path)} 폴더에 넣을 수 있어요. 앞으로 받아쓰는 통화는 알아서 넣어요.`;
+      `이미 받아쓴 녹음 ${held}개를 ${folderName(path)} 폴더에 넣을 수 있어요. 앞으로 받아쓰는 녹음은 알아서 넣어요.`;
     $("backfill-confirm").disabled = false;
     $("backfill-dialog").showModal();
   } else {
@@ -54,7 +54,7 @@ async function backfill() {
   try {
     const n = await api.transcriptsBackfill();
     $("backfill-dialog").close();
-    toast(`통화 ${n}개를 ${folderName(folder || "")} 폴더에 넣었어요.`);
+    toast(`녹음 ${n}개를 ${folderName(folder || "")} 폴더에 넣었어요.`);
   } catch (err) {
     $("backfill-dialog").close();
     toast(String(err));

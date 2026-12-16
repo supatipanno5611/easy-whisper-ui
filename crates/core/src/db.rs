@@ -288,7 +288,22 @@ impl Db {
             .ok_or(Error::NotFound(id))
     }
 
-    /// 최근 통화부터.
+    /// 파일 이름에서 다시 읽은 사람 이름과 녹음 시각으로 바꾼다. 실제로 바뀌었는지 돌려준다.
+    pub fn set_name_and_time(
+        &self,
+        id: i64,
+        contact: Option<&str>,
+        recorded_at: &str,
+    ) -> Result<bool> {
+        let changed = self.conn.execute(
+            "UPDATE recordings SET contact = ?2, recorded_at = ?3
+             WHERE id = ?1 AND (contact IS NOT ?2 OR recorded_at IS NOT ?3)",
+            params![id, contact, recorded_at],
+        )?;
+        Ok(changed > 0)
+    }
+
+    /// 최근 녹음부터.
     pub fn recordings(&self) -> Result<Vec<Recording>> {
         let mut stmt = self.conn.prepare(&format!(
             "SELECT {RECORDING_COLS} FROM recordings

@@ -2,8 +2,8 @@
 //
 // 이벤트 이름 (payload):
 //   recordings      ()                          목록이 새로 왔다 (state.recordings)
-//   select          ({ id, seekMs })            통화를 골랐다, 구간을 받기 전
-//   segments        ()                          고른 통화의 구간을 새로 받았다 (state.segments)
+//   select          ({ id, seekMs })            녹음을 골랐다, 구간을 받기 전
+//   segments        ()                          고른 녹음의 구간을 새로 받았다 (state.segments)
 //   segments-added  ({ offset, segments })      받아쓰기 중 구간이 더 왔다
 //   progress        ({ id, doneMs })            받아쓰기 진행
 //   status          ()                          get_status 결과가 바뀌었다 (state.status)
