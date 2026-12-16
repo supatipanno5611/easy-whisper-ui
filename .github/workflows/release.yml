@@ -1,0 +1,55 @@
+name: Release
+
+# v0.1.3 같은 태그를 푸시하면 설치 파일을 빌드해 GitHub Release로 올린다.
+# 릴리스 노트의 "바뀐 것"은 docs/releases/<태그>.md 에서 가져오고, "설치" 안내는 여기서 붙인다.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag, version and notes
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          app=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "$version" != "$app" ]; then
+            echo "::error::태그($tag)와 앱 버전($app)이 달라요. src-tauri/tauri.conf.json 과 Cargo.toml 의 버전을 먼저 올려 주세요."
+            exit 1
+          fi
+          if [ ! -f "docs/releases/$tag.md" ]; then
+            echo "::error::릴리스 노트 docs/releases/$tag.md 가 없어요."
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test core
+        run: cargo test --release -p ewu-core
+      - name: Build installer
+        working-directory: src-tauri
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          exe=$(ls target/release/bundle/nsis/*_"$version"_x64-setup.exe)
+          asset="Easy.Whisper_${version}_x64-setup.exe"
+          cp "$exe" "$asset"
+          {
+            cat "docs/releases/$tag.md"
+            echo
+            echo "## 설치"
+            echo "아래 \`$asset\`를 받아 실행합니다. 이미 설치했다면 그대로 덮어 설치하면 되고, 녹음과 설정은 남습니다. 서명되지 않은 파일이라 \"PC 보호\" 경고가 뜨면 \"추가 정보 → 실행\"을 누릅니다."
+          } > notes.md
+          gh release create "$tag" "$asset" --title "Easy Whisper $version" --notes-file notes.md --verify-tag

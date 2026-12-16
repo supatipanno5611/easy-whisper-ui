@@ -81,6 +81,8 @@ export const folderStatus = () => invoke("folder_status");
 export const scanFoldersNow = () => invoke("scan_folders_now");
 export const transcriptsHeld = () => invoke("transcripts_held");
 export const openSupport = () => invoke("open_support");
+export const checkUpdate = () => invoke("check_update");
+export const openReleases = () => invoke("open_releases");
 export const transcriptsBackfill = () => invoke("transcripts_backfill");
 // 파일 이름 규칙 (src-tauri/src/names.rs)
 export const filenameRules = () => invoke("filename_rules");
