@@ -7,6 +7,7 @@ mod transcripts;
 mod jobs;
 mod names;
 mod settings;
+mod update;
 mod worker;
 
 use std::path::PathBuf;
@@ -53,14 +54,19 @@ struct Status {
     current: Option<i64>,
 }
 
-/// 후원 페이지. 앱에서 바깥으로 여는 주소는 이것 하나뿐이다.
+/// 후원 페이지. 앱이 브라우저로 여는 주소는 이것과 릴리스 페이지(update.rs)뿐이다.
 const SUPPORT_URL: &str = "https://dosakkhayo.cc/support/#work";
 
 /// 후원 페이지를 기본 브라우저로 연다.
 #[tauri::command]
 fn open_support() -> CmdResult<()> {
+    open_in_browser(SUPPORT_URL)
+}
+
+/// 정해 둔 주소를 기본 브라우저로 연다. 화면에서 받은 주소는 넘기지 않는다.
+fn open_in_browser(url: &str) -> CmdResult<()> {
     let mut cmd = std::process::Command::new("rundll32");
-    cmd.args(["url.dll,FileProtocolHandler", SUPPORT_URL]);
+    cmd.args(["url.dll,FileProtocolHandler", url]);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -280,6 +286,8 @@ fn main() {
             folders::scan_folders_now,
             folders::source_exists,
             open_support,
+            update::check_update,
+            update::open_releases,
             transcripts::transcripts_held,
             transcripts::transcripts_backfill,
             names::filename_rules,

@@ -225,6 +225,8 @@
     check_filename_rule: ({ regex }) => fakeNames.check(regex),
     preview_filename_rules: ({ rules }) => ({ from: "folders", rows: fakeNames.preview(fakeNames.resolve(rules)) }),
     reapply_filename_rules: () => 3,
+    check_update: () => ({ version: "0.1.4", current: "0.1.3" }),
+    open_releases: () => null,
     add_files: ({ paths }) => ({ added: paths.length, duplicates: 0, failed: [] }),
     list_recordings: () => db.recordings.map((r) => ({ ...r })),
     get_segments: ({ recordingId }) => segmentsFor(recordingId),

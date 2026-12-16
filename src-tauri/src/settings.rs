@@ -25,6 +25,9 @@ pub struct Settings {
     /// 파일 이름 규칙. 한 번도 고치지 않았으면(None) 기본 규칙을 모두 쓴다.
     #[serde(default)]
     pub filename_rules: Option<Vec<Rule>>,
+    /// 켤 때 GitHub에 최신 버전 번호를 물어 새 버전이 있으면 알린다.
+    #[serde(default = "yes")]
+    pub check_updates: bool,
 }
 
 pub const DEFAULT_MODEL: &str = "ggml-large-v3-turbo-q5_0.bin";
@@ -51,6 +54,7 @@ impl Settings {
                 watch_folders: Vec::new(),
                 transcript_folder: None,
                 filename_rules: None,
+                check_updates: true,
             })
     }
 

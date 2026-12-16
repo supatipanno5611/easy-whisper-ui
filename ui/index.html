@@ -41,6 +41,11 @@
 
 <div class="app-main">
 <div id="notice" class="notice" hidden></div>
+<div id="update-bar" class="notice update-bar" hidden>
+  <span id="update-text"></span>
+  <button class="btn primary" type="button" id="update-open">받으러 가기</button>
+  <button class="btn ghost" type="button" id="update-close">닫기</button>
+</div>
 
 <div class="shell">
   <aside class="sidebar" aria-label="녹음 목록">
@@ -256,6 +261,7 @@
       <label class="check"><input type="checkbox" checked disabled>받아쓰는 동안 절전 막기 <small>늘 켜져 있어요</small></label>
       <label class="check"><input id="set-power-only" type="checkbox">전원에 꽂혀 있을 때만 받아쓰기</label>
       <label class="check"><input id="set-notify" type="checkbox">다 끝나면 알려 주기</label>
+      <label class="check"><input id="set-check-updates" type="checkbox">새 버전이 나오면 알려 주기 <small>켤 때 GitHub에 최신 버전 번호만 물어봐요</small></label>
       <button class="btn" type="button" id="open-setup-wizard">처음 준비 다시 하기</button>
     </fieldset>
     <p id="data-dir" class="hint"></p>
