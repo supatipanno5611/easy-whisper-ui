@@ -35,6 +35,13 @@
 
 `main` 에 올라갈 때마다 GitHub Actions도 설치 파일을 만든다 (Actions 탭 → "Windows build" → Artifacts).
 
+새 버전을 낼 때는 `src-tauri/Cargo.toml`·`tauri.conf.json`의 버전을 올리고 `docs/releases/v<버전>.md`에 바뀐 것을 적어
+`main`에 머지한 뒤, 그 커밋에 태그를 붙여 푸시한다. 그러면 "Release" 액션이 설치 파일을 빌드해 Release로 올린다.
+
+```bash
+git tag v0.1.3 && git push origin v0.1.3
+```
+
 ## 직접 빌드
 
 Rust, CMake, LLVM(libclang), Visual Studio C++ 빌드 도구, Node.js가 필요하다.
