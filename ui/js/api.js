@@ -82,6 +82,11 @@ export const scanFoldersNow = () => invoke("scan_folders_now");
 export const transcriptsHeld = () => invoke("transcripts_held");
 export const openSupport = () => invoke("open_support");
 export const transcriptsBackfill = () => invoke("transcripts_backfill");
+// 파일 이름 규칙 (src-tauri/src/names.rs)
+export const filenameRules = () => invoke("filename_rules");
+export const checkFilenameRule = (regex) => invoke("check_filename_rule", { regex });
+export const previewFilenameRules = (rules) => invoke("preview_filename_rules", { rules });
+export const reapplyFilenameRules = () => invoke("reapply_filename_rules");
 export const sourceExists = (path) => invoke("source_exists", { path });
 export const exportFileName = (recordingId, format) => invoke("export_file_name", { recordingId, format });
 export const exportRecordingToFile = (recordingId, format, path) =>

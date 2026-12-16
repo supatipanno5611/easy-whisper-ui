@@ -12,23 +12,23 @@
 .setup-spacer { flex: 1; }
 .setup-link {
   height: 32px; padding: 0; border: 0; background: transparent;
-  color: var(--text-2); font-size: 0.933rem; font-weight: 700; white-space: nowrap;
+  color: var(--text-2); font-size: 0.9375rem; font-weight: 700; white-space: nowrap;
 }
 .setup-link:hover { color: var(--text); }
 
-.setup-count { font-size: 14px; font-weight: 700; color: var(--accent); }
-.setup-title { margin: 8px 0 0; font-size: 28px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; color: var(--text); }
+.setup-count { font-size: 0.875rem; font-weight: 700; color: var(--accent); }
+.setup-title { margin: 8px 0 0; font-size: 1.8125rem; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; color: var(--text); }
 .setup-lead { margin: 8px 0 0; color: var(--text-2); }
 
 .setup-body { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
 .setup-body:empty { display: none; }
-.setup-note { margin: 0; font-size: 14px; color: var(--muted); }
-.setup-note .setup-link { height: auto; font-size: 14px; }
+.setup-note { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.setup-note .setup-link { height: auto; font-size: 0.875rem; }
 .setup-note.error-text { color: var(--danger); }
 .setup-path { overflow-wrap: anywhere; }
 .setup-code {
   align-self: flex-start; padding: 10px 14px; border-radius: var(--radius);
-  background: var(--field); color: var(--text); font-size: 15px; user-select: all;
+  background: var(--field); color: var(--text); font-size: 0.9375rem; user-select: all;
 }
 
 /* 모델 고르기: 세로 목록 */
@@ -40,10 +40,10 @@
 .setup-option.on { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
 .setup-option:has(input:disabled) { cursor: default; }
 .setup-option-text { flex: 1; min-width: 0; }
-.setup-option-name { font-size: 17px; font-weight: 700; color: var(--text); }
-.setup-option-tag { margin-left: 8px; font-size: 14px; font-weight: 700; color: var(--accent); }
-.setup-option-desc { font-size: 14px; color: var(--text-2); }
-.setup-option-size { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.setup-option-name { font-size: 1.0625rem; font-weight: 700; color: var(--text); }
+.setup-option-tag { margin-left: 8px; font-size: 0.875rem; font-weight: 700; color: var(--accent); }
+.setup-option-desc { font-size: 0.875rem; color: var(--text-2); }
+.setup-option-size { font-size: 0.875rem; color: var(--muted); white-space: nowrap; }
 .setup-dialog .setup-option input[type="radio"] {
   width: 22px; height: 22px; margin: 0; padding: 0; flex: none; accent-color: var(--accent);
 }
@@ -51,7 +51,7 @@
 /* 내려받기 진행 */
 .setup-progress .bar { height: 8px; border-radius: 4px; }
 .setup-progress .bar > span { border-radius: 4px; }
-.setup-progress-text { margin-top: 8px; font-size: 14px; color: var(--text-2); }
+.setup-progress-text { margin-top: 8px; font-size: 0.875rem; color: var(--text-2); }
 
 /* 속도 재는 중: 끝을 모르는 막대 */
 .setup-busy { height: 8px; border-radius: 4px; }
@@ -62,11 +62,11 @@
 /* 아래: 언어 → 주요 단추 → 다른 길 */
 .setup-fill { flex: 1; min-height: 32px; }
 .setup-foot { display: flex; flex-direction: column; }
-.setup-lang { margin: 0 0 12px; font-size: 13px; color: var(--muted); text-align: center; }
-.setup-lang .setup-link { height: auto; font-size: 13px; }
+.setup-lang { margin: 0 0 12px; font-size: 0.875rem; color: var(--muted); text-align: center; }
+.setup-lang .setup-link { height: auto; font-size: 0.875rem; }
 .setup-lang select {
   height: 32px; margin: 0 0 0 6px; padding: 0 10px; border: 0; border-radius: 8px;
-  background: var(--field); color: var(--text); font-size: 13px;
+  background: var(--field); color: var(--text); font-size: 0.875rem;
 }
-.setup-foot .btn.setup-cta { width: 100%; height: 56px; border-radius: 16px; font-size: 17px; font-weight: 700; }
-.setup-foot .btn.setup-alt { width: 100%; height: 44px; margin-top: 4px; font-size: 14px; font-weight: 500; }
+.setup-foot .btn.setup-cta { width: 100%; height: 56px; border-radius: 16px; font-size: 1.0625rem; font-weight: 700; }
+.setup-foot .btn.setup-alt { width: 100%; height: 44px; margin-top: 4px; font-size: 0.875rem; font-weight: 500; }

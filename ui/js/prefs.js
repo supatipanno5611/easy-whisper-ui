@@ -2,8 +2,8 @@
 import { emit } from "./bus.js";
 
 const KEY = "ewu.prefs";
-export const DEFAULT_PREFS = { theme: "system", fontSize: 15 };
-export const FONT_SIZES = [13, 14, 15, 16, 18];
+export const DEFAULT_PREFS = { theme: "system", fontSize: 16 };
+export const FONT_SIZES = [16, 17, 18, 20]; // 가장 작은 글자(0.875rem)도 14px 이상
 
 export function loadPrefs() {
   try {

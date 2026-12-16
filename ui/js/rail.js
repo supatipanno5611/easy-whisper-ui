@@ -1,5 +1,5 @@
-// 왼쪽 메뉴: 통화 · 찾기 · 상대방 · 작업 · (받아쓰는 중) · 설정.
-// 지금 화면을 진하게 표시하고, 통화 목록은 "통화" 화면에서만 보인다.
+// 왼쪽 메뉴: 녹음 · 찾기 · 사람 · 작업 · (받아쓰는 중) · 설정.
+// 지금 화면을 진하게 표시하고, 녹음 목록은 "녹음" 화면에서만 보인다.
 import { $ } from "./dom.js";
 import * as api from "./api.js";
 import { on } from "./bus.js";
@@ -19,7 +19,7 @@ function paintNav() {
   }
   const none = loaded && state.recordings.length === 0;
   document.querySelector(".shell")?.classList.toggle("no-list", view !== "detail" || none);
-  // 녹음이 하나도 없으면 통화 화면 대신 첫 화면 문장을 보여 준다
+  // 녹음이 하나도 없으면 녹음 화면 대신 첫 화면 문장을 보여 준다
   $("view-detail").classList.toggle("is-empty", none);
   $("first-empty").hidden = !none;
 }
@@ -39,7 +39,7 @@ function paintStatus() {
   // 목록과 같은 추정값(조각 사이에도 흐르는 값)을 쓴다
   const est = estimate(rec.id);
   const pct = est && est.totalMs ? Math.min(100, Math.floor((est.doneMs / est.totalMs) * 100)) : percent(rec);
-  $("rail-status-name").textContent = `${displayName(rec)} 통화 ${pct}%`;
+  $("rail-status-name").textContent = `${displayName(rec)} 녹음 ${pct}%`;
   $("rail-status-bar").style.width = `${pct}%`;
   box.dataset.id = rec.id;
 }
@@ -63,7 +63,7 @@ export function initRail() {
   $("first-folder").addEventListener("click", async () => (await import("./folders.js")).openFolderSettings({ pick: true }));
   on("view", paintNav);
   on("recordings", () => {
-    // 고른 통화가 없으면(처음 열 때, 첫 녹음을 넣었을 때) 맨 위(가장 최근) 통화를 열어 둔다
+    // 고른 녹음이 없으면(처음 열 때, 첫 녹음을 넣었을 때) 맨 위(가장 최근) 녹음을 열어 둔다
     if (state.selectedId == null && state.recordings.length) selectRecording(state.recordings[0].id);
     loaded = true;
     paintNav();

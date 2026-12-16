@@ -28,7 +28,7 @@ export function setListenPref(key, value) {
 
 // ---------- 구간 ----------
 
-/** 고른 통화의 구간을 다시 받아 그린다(찾아 바꾸기·사전 적용·화자 바꾸기 뒤). 현재 행은 그대로. */
+/** 고른 녹음의 구간을 다시 받아 그린다(찾아 바꾸기·사전 적용·화자 바꾸기 뒤). 현재 행은 그대로. */
 export async function reloadSegments() {
   const id = state.selectedId;
   if (id == null) return;
@@ -68,7 +68,7 @@ export function goTo(ms, { play = false } = {}) {
 }
 
 // ---------- 파형 표시 ----------
-// 여러 모듈(북마크, 통화 안 찾기)이 자기 몫을 넣으면 합쳐서 player.setMarkers 로 넘긴다.
+// 여러 모듈(북마크, 녹음 안 찾기)이 자기 몫을 넣으면 합쳐서 player.setMarkers 로 넘긴다.
 
 const markerSources = new Map(); // name → [{ ms, kind, color }]
 
@@ -96,5 +96,5 @@ export function pushMarkers() {
   player.setMarkers(all);
 }
 
-/** 지금 고른 통화 (없으면 null) */
+/** 지금 고른 녹음 (없으면 null) */
 export { selected };

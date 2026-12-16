@@ -1,4 +1,4 @@
-// 모든 통화 검색: 상단 검색창 → 오른쪽 "search" 화면에 결과. 결과를 누르면 그 통화의 그 행으로.
+// 모든 녹음 검색: 상단 검색창 → 오른쪽 "search" 화면에 결과. 결과를 누르면 그 녹음의 그 행으로.
 // 2단계(ui-search)가 결과 묶음·필터 칩·커맨드 팔레트로 키운다. renderResults 를 바꿔 끼우면 된다.
 import { $, el } from "./dom.js";
 import * as api from "./api.js";
@@ -48,7 +48,7 @@ function where(hit) {
 export let renderResults = function (hits, query) {
   $("search-summary").textContent = hits.length
     ? `'${query}'를 ${hits.length}번 찾았어요`
-    : `'${query}'는 어느 통화에도 없어요.`;
+    : `'${query}'는 어느 녹음에도 없어요.`;
   $("search-rows").replaceChildren(
     ...hits.map((hit) => {
       const li = el("li", "row");
@@ -86,7 +86,7 @@ async function run() {
 
 export function initSearch() {
   const input = searchInput();
-  // 목록에서 통화를 고르면 검색을 접는다.
+  // 목록에서 녹음을 고르면 검색을 접는다.
   on("select", () => {
     if (currentView() === "search" || input.value) input.value = "";
   });

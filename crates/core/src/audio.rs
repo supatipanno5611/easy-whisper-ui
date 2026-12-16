@@ -58,14 +58,45 @@ fn stderr_tail(stderr: &[u8]) -> String {
     lines[lines.len().saturating_sub(3)..].join(" / ")
 }
 
-/// 음성 길이(ms). ffmpeg가 출력하는 `Duration:` 줄을 읽는다.
-pub fn probe_duration_ms(ffmpeg: &Path, input: &Path) -> Result<i64> {
+/// 파일을 한 번 열어 알아낸 것
+#[derive(Debug, Clone, PartialEq)]
+pub struct Probe {
+    pub duration_ms: i64,
+    /// 파일 안에 적힌 녹음 시각(`creation_time`, 현지 시각으로 바꾼 것). 없거나 엉터리면 None.
+    pub created: Option<chrono::NaiveDateTime>,
+}
+
+/// 음성 길이와 파일 안에 적힌 녹음 시각. ffmpeg가 출력하는 `Duration:`·`creation_time` 줄을 읽는다.
+pub fn probe(ffmpeg: &Path, input: &Path) -> Result<Probe> {
     let out = run(
         ffmpeg,
         command(ffmpeg).args(["-hide_banner", "-i"]).arg(input),
     )?;
     let text = String::from_utf8_lossy(&out.stderr);
-    parse_duration(&text).ok_or_else(|| Error::Ffmpeg(stderr_tail(&out.stderr)))
+    let duration_ms = parse_duration(&text).ok_or_else(|| Error::Ffmpeg(stderr_tail(&out.stderr)))?;
+    Ok(Probe {
+        duration_ms,
+        created: parse_creation_time(&text),
+    })
+}
+
+/// 음성 길이(ms).
+pub fn probe_duration_ms(ffmpeg: &Path, input: &Path) -> Result<i64> {
+    probe(ffmpeg, input).map(|p| p.duration_ms)
+}
+
+/// `creation_time   : 2025-01-10T08:12:00.000000Z` (UTC) → 현지 시각.
+/// 2000년 전(0으로 비워 둔 1970·1904년 같은 값)은 믿지 않는다.
+fn parse_creation_time(ffmpeg_stderr: &str) -> Option<chrono::NaiveDateTime> {
+    let value = ffmpeg_stderr
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("creation_time"))?
+        .trim_start()
+        .strip_prefix(':')?
+        .trim();
+    let utc = chrono::DateTime::parse_from_rfc3339(value).ok()?;
+    let local = utc.with_timezone(&chrono::Local).naive_local();
+    (chrono::Datelike::year(&local) >= 2000).then_some(local)
 }
 
 fn parse_duration(ffmpeg_stderr: &str) -> Option<i64> {
@@ -181,6 +212,15 @@ mod tests {
         assert_eq!(parse_duration(s), Some(14_462_500));
         assert_eq!(parse_duration("no such file"), None);
         assert_eq!(parse_duration("Duration: N/A, bitrate"), None);
+    }
+
+    #[test]
+    fn creation_time_line() {
+        let s = "  Metadata:\n    major_brand     : mp42\n    creation_time   : 2025-01-10T08:12:00.000000Z\n";
+        let utc = chrono::DateTime::parse_from_rfc3339("2025-01-10T08:12:00Z").unwrap();
+        assert_eq!(parse_creation_time(s), Some(utc.with_timezone(&chrono::Local).naive_local()));
+        assert_eq!(parse_creation_time("    creation_time   : 1970-01-01T00:00:00.000000Z"), None);
+        assert_eq!(parse_creation_time("no metadata"), None);
     }
 
     #[test]

@@ -38,15 +38,26 @@ pub fn hash_file(path: &Path) -> Result<String> {
 }
 
 /// 파일을 DB에 등록한다. 같은 내용의 파일이 이미 있으면 그 id를 돌려준다.
-pub fn register_file(db: &Db, ffmpeg: &Path, path: &Path) -> Result<(i64, bool)> {
+///
+/// 녹음 시각은 파일 이름 규칙 → 파일 안에 적힌 녹음 시각 → 파일을 고친 시각 순으로 정한다.
+pub fn register_file(
+    db: &Db,
+    ffmpeg: &Path,
+    path: &Path,
+    rules: &filename::RuleSet,
+) -> Result<(i64, bool)> {
     let hash = hash_file(path)?;
-    let duration_ms = audio::probe_duration_ms(ffmpeg, path)?;
+    let probe = audio::probe(ffmpeg, path)?;
+    let duration_ms = probe.duration_ms;
     let file_name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let parsed = filename::parse(&file_name);
-    let recorded_at = parsed.recorded_at.or_else(|| file_modified(path));
+    let parsed = rules.parse(&file_name);
+    let recorded_at = parsed
+        .recorded_at
+        .or(probe.created)
+        .or_else(|| file_modified(path));
     db.add_recording(&NewRecording {
         hash,
         source_path: path.to_string_lossy().into_owned(),
@@ -57,7 +68,7 @@ pub fn register_file(db: &Db, ffmpeg: &Path, path: &Path) -> Result<(i64, bool)>
     })
 }
 
-fn file_modified(path: &Path) -> Option<chrono::NaiveDateTime> {
+pub fn file_modified(path: &Path) -> Option<chrono::NaiveDateTime> {
     let modified = std::fs::metadata(path).ok()?.modified().ok()?;
     Some(chrono::DateTime::<chrono::Local>::from(modified).naive_local())
 }

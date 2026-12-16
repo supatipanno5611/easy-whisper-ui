@@ -115,6 +115,16 @@ fn walk(dir: &Path, depth: usize, out: &mut Vec<(PathBuf, Stamp)>) {
     }
 }
 
+/// 녹음 폴더의 녹음 파일 가운데 최근에 바뀐 것부터 `limit` 개 (파일 이름 규칙 미리보기용).
+pub fn newest_audio(folders: &[PathBuf], limit: usize) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    for folder in folders {
+        walk(folder, 0, &mut files);
+    }
+    files.sort_by(|a, b| b.1.modified.cmp(&a.1.modified));
+    files.into_iter().take(limit).map(|(path, _)| path).collect()
+}
+
 /// 한 번 훑는 동안의 기억 (앱이 켜져 있는 동안만)
 #[derive(Default)]
 struct Memory {
@@ -126,9 +136,9 @@ struct Memory {
 
 /// 폴더들을 한 번 훑어 다 받은 새 녹음을 넣는다. 돌려주는 값: (넣은 수, 아직 받는 중인 파일이 있는지)
 fn scan_once(handle: &AppHandle, app: &App, memory: &mut Memory) -> (usize, bool) {
-    let (folders, ffmpeg) = {
+    let (folders, ffmpeg, rules) = {
         let settings = app.settings.lock().unwrap();
-        (settings.watch_folders.clone(), settings.ffmpeg())
+        (settings.watch_folders.clone(), settings.ffmpeg(), settings.rule_set())
     };
     if folders.is_empty() {
         return (0, false);
@@ -167,7 +177,7 @@ fn scan_once(handle: &AppHandle, app: &App, memory: &mut Memory) -> (usize, bool
         if known_hashes.contains(&hash) {
             continue;
         }
-        let registered = pipeline::register_file(&app.db.lock().unwrap(), &ffmpeg, &path);
+        let registered = pipeline::register_file(&app.db.lock().unwrap(), &ffmpeg, &path, &rules);
         match registered {
             Ok((id, true)) => {
                 added += 1;

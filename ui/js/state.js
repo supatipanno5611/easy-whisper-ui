@@ -5,7 +5,7 @@ import { emit } from "./bus.js";
 export const state = {
   recordings: [],
   selectedId: null,
-  segments: [], // 고른 통화의 구간 (시작 시각 순)
+  segments: [], // 고른 녹음의 구간 (시작 시각 순)
   activeIndex: -1,
   status: null,
   filter: "all", // all | active | failed
@@ -25,14 +25,14 @@ export async function refreshRecordings() {
 }
 
 let selectSeq = 0;
-/** 통화를 고른다. seekMs 를 주면 그 시각의 행으로 옮긴다. */
+/** 녹음을 고른다. seekMs 를 주면 그 시각의 행으로 옮긴다. */
 export async function selectRecording(id, seekMs = null) {
   const seq = ++selectSeq;
   const changed = id !== state.selectedId;
   state.selectedId = id;
   emit("select", { id, seekMs, changed });
   const segments = await api.getSegments(id);
-  if (seq !== selectSeq) return; // 그사이 다른 통화를 골랐다
+  if (seq !== selectSeq) return; // 그사이 다른 녹음을 골랐다
   state.segments = segments;
   state.activeIndex = -1;
   emit("segments", { seekMs });

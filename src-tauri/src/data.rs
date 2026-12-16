@@ -284,7 +284,7 @@ pub fn export_file_name(app: State<App>, recording_id: i64, format: String) -> C
     let stem = std::path::Path::new(&rec.file_name)
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_else(|| format!("통화 {recording_id}"));
+        .unwrap_or_else(|| format!("녹음 {recording_id}"));
     Ok(format!("{stem}.{}", format.extension()))
 }
 

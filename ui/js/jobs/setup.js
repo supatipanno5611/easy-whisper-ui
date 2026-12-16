@@ -8,7 +8,7 @@ import { bytes, speedText } from "./fmt.js";
 
 const MODEL_INFO = {
   base: { label: "가볍게", desc: "오래된 노트북도 빨라요. 이름이나 지명은 자주 틀려요.", size: 142e6 },
-  "large-v3-turbo-q5_0": { label: "균형", tag: "추천", desc: "통화 녹음은 대부분 이걸로 충분해요.", size: 547e6 },
+  "large-v3-turbo-q5_0": { label: "균형", tag: "추천", desc: "녹음은 대부분 이걸로 충분해요.", size: 547e6 },
   "large-v3": { label: "정확하게", desc: "가장 정확해요. 대신 느리고 메모리를 많이 써요.", size: 3.1e9 },
 };
 const RECOMMENDED = "large-v3-turbo-q5_0";
@@ -276,11 +276,11 @@ function modelScreen() {
   });
 }
 
-/** 1시간 통화를 2시간 30분쯤 걸려 받아써요 */
+/** 1시간 녹음을 2시간 30분쯤 걸려 받아써요 */
 function hourSentence(ms) {
   if (ms == null || !isFinite(ms)) return "속도를 쟀어요";
-  if (ms < 60000) return "1시간 통화를 1분도 안 걸려 받아써요";
-  return `1시간 통화를 ${about(ms)} 걸려 받아써요`;
+  if (ms < 60000) return "1시간 녹음을 1분도 안 걸려 받아써요";
+  return `1시간 녹음을 ${about(ms)} 걸려 받아써요`;
 }
 
 // 3단계: 속도 재기 + 시작
@@ -315,7 +315,7 @@ function benchScreen() {
     const r = bench.result;
     const where =
       r.sample === "bundled"
-        ? "앱에 넣어 둔 11초 음성으로 쟀어요. 통화를 받아쓰면 실제 속도로 다시 맞춰요."
+        ? "앱에 넣어 둔 11초 음성으로 쟀어요. 녹음을 받아쓰면 실제 속도로 다시 맞춰요."
         : `${r.sample === "file" ? "고른 파일" : "최근 녹음"}의 앞 30초로 쟀어요.`;
     const speed = speedText(r.speed);
     bottom.push(
@@ -344,7 +344,7 @@ function benchScreen() {
   }
   return screen({
     title: "이 컴퓨터에서 얼마나 빠른지 재 볼까요?",
-    lead: "최근 녹음(없으면 앱에 넣어 둔 짧은 음성)으로 재고, 1시간 통화가 얼마나 걸릴지 알려 드려요.",
+    lead: "최근 녹음(없으면 앱에 넣어 둔 짧은 음성)으로 재고, 1시간 녹음이 얼마나 걸릴지 알려 드려요.",
     body,
     bottom,
   });

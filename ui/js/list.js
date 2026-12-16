@@ -1,4 +1,4 @@
-// 왼쪽 목록: 필터 칩(전체·진행 중·실패), 날짜 묶음, 통화 항목(아바타·길이·상태 칩·진행률 막대).
+// 왼쪽 목록: 필터 칩(전체·진행 중·실패), 날짜 묶음, 녹음 항목(아바타·길이·상태 칩·진행률 막대).
 import { $, el } from "./dom.js";
 import { on } from "./bus.js";
 import { state, selectRecording } from "./state.js";
@@ -32,7 +32,7 @@ function renderFilters() {
   );
 }
 
-/** 통화 항목 하나. 진행률 갱신 때 이 노드만 바꿔 끼운다. */
+/** 녹음 항목 하나. 진행률 갱신 때 이 노드만 바꿔 끼운다. */
 function item(rec) {
   const name = displayName(rec);
   const date = parseLocal(rec.recorded_at);
@@ -44,7 +44,7 @@ function item(rec) {
   const body = el("span", "rec-body"); // <button> 안이라 div 대신 span
   const top = el("span", "rec-line");
   top.append(el("span", "rec-name", name), el("span", "rec-dur", clock(rec.duration_ms)));
-  // 둘째 줄: 끝난 통화는 시각, 나머지는 상태를 말로
+  // 둘째 줄: 끝난 녹음은 시각, 나머지는 상태를 말로
   const when = date ? timeOfDay(date) : rec.file_name;
   const sub = el("span", "rec-sub" + (rec.status === "failed" ? " failed" : ""), rec.status === "done" ? when : statusText(rec));
   sub.dataset.status = rec.status;
@@ -84,7 +84,7 @@ function renderItems() {
   const empty = $("empty");
   empty.hidden = shown.length > 0;
   empty.textContent = state.recordings.length
-    ? "여기에 해당하는 통화가 없어요."
+    ? "여기에 해당하는 녹음이 없어요."
     : "녹음 파일을 넣거나 창에 끌어다 놓아 주세요.";
 }
 

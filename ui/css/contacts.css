@@ -1,11 +1,11 @@
-/* ui-search: 상대방별 보관함(시안 D). 왼쪽 상대방 목록 + 오른쪽 이름·요약·찾기·통화 목록. */
+/* ui-search: 사람별 보관함(시안 D). 왼쪽 사람 목록 + 오른쪽 이름·요약·찾기·녹음 목록. */
 
 .view.contacts { flex-direction: row; }
 
-/* 왼쪽: 상대방 목록 */
+/* 왼쪽: 사람 목록 */
 .ct-people { width: 280px; flex: none; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--bg); }
 .ct-people-head { padding: 24px 20px 8px; }
-.ct-people-count { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; }
+.ct-people-count { margin: 0; font-size: 1.375rem; font-weight: 800; line-height: 1.3; }
 .ct-filter { display: block; width: 100%; height: 40px; margin-top: 12px; padding: 0 12px; border: 0; border-radius: var(--radius); background: var(--field); color: var(--text); outline: none; }
 .ct-filter::placeholder { color: var(--muted); }
 .ct-filter:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -14,13 +14,13 @@
 .ct-person:hover { background: var(--row-hover); }
 .ct-person.selected { background: var(--field); }
 .ct-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ct-last { flex: none; font-size: 13px; color: var(--muted); }
+.ct-last { flex: none; font-size: 0.875rem; color: var(--muted); }
 .ct-last:empty { display: none; }
 
 /* 오른쪽 */
 .ct-main { flex: 1; min-width: 0; overflow-y: auto; padding: 28px 40px; outline: none; }
 .ct-wrap { max-width: 680px; }
-.ct-name-big { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.ct-name-big { margin: 0; font-size: 1.8125rem; font-weight: 800; line-height: 1.3; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .ct-summary { margin: 4px 0 0; color: var(--text-2); }
 .ct-empty { margin: 0; padding: 12px; color: var(--text-2); }
 .ct-main > .ct-empty { padding: 0; }
@@ -31,17 +31,17 @@
 .ct-find-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: var(--text); }
 .ct-find-input::placeholder { color: var(--muted); }
 
-/* 통화 목록 */
+/* 녹음 목록 */
 .ct-history { margin-top: 16px; }
 .ct-history > .ct-empty { padding: 20px 0; }
 .ct-call { display: block; width: calc(100% + 24px); margin: 0 -12px; padding: 20px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
 .ct-call:hover { background: var(--row-hover); }
 .ct-call-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.ct-date { font-size: 16px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ct-dur { flex: none; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ct-date { font-size: 1rem; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-dur { flex: none; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ct-preview { display: -webkit-box; margin-top: 4px; color: var(--text-2); line-height: 1.6; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ct-preview:empty { display: none; }
-.ct-tags { display: block; margin-top: 6px; font-size: 13px; color: var(--accent); }
+.ct-tags { display: block; margin-top: 6px; font-size: 0.875rem; color: var(--accent); }
 .ct-tags:empty { display: none; }
 
 @media (max-width: 900px) {

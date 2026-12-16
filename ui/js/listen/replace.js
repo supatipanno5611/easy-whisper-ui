@@ -1,4 +1,4 @@
-// 찾아 바꾸기 창: 이 통화 또는 모든 통화. 미리보기로 바뀔 행 수·곳 수와 예시를 보고 나서 적용한다.
+// 찾아 바꾸기 창: 이 녹음 또는 모든 녹음. 미리보기로 바뀔 행 수·곳 수와 예시를 보고 나서 적용한다.
 // 대소문자를 가린다(백엔드와 같다). 바꾼 행은 원문이 남아 행마다 되돌릴 수 있다.
 import { $, el, toast } from "../dom.js";
 import * as api from "../api.js";
@@ -40,7 +40,7 @@ function diffLine(text, needle, tag) {
 
 function where(sample) {
   const rec = recordingById(sample.recording_id);
-  const name = rec ? displayName(rec) : `통화 ${sample.recording_id}`;
+  const name = rec ? displayName(rec) : `녹음 ${sample.recording_id}`;
   return sample.recording_id === state.selectedId ? clock(sample.start_ms) : `${name} · ${clock(sample.start_ms)}`;
 }
 
@@ -84,7 +84,7 @@ async function apply() {
     const changed = await api.applyReplace($("rp-find").value, $("rp-replace").value, scopeId());
     $("listen-replace").close();
     await reloadSegments();
-    toast(`${all ? "모든 통화에서 " : ""}문장 ${changed}개를 바꿨어요. 문장마다 되돌릴 수 있어요`, 2600);
+    toast(`${all ? "모든 녹음에서 " : ""}문장 ${changed}개를 바꿨어요. 문장마다 되돌릴 수 있어요`, 2600);
   } catch (err) {
     toast(`바꾸지 못했어요: ${err}`);
   }
@@ -95,7 +95,7 @@ export function openReplace(prefill = "") {
   if (prefill) $("rp-find").value = prefill;
   const rec = selected();
   $("rp-scope-one").disabled = !rec;
-  $("rp-scope-one-label").textContent = rec ? `이 통화 (${displayName(rec)})` : "이 통화";
+  $("rp-scope-one-label").textContent = rec ? `이 녹음 (${displayName(rec)})` : "이 녹음";
   if (!rec) $("rp-scope-all").checked = true;
   else if (!$("rp-scope-all").checked) $("rp-scope-one").checked = true;
   previewed = null;
@@ -119,8 +119,8 @@ export function buildReplaceDialog() {
       <label>바꿀 말<input id="rp-replace" autocomplete="off" spellcheck="false"></label>
     </div>
     <div class="rp-scope" role="radiogroup" aria-label="범위">
-      <label class="check"><input type="radio" name="rp-scope" id="rp-scope-one" checked><span id="rp-scope-one-label">이 통화</span></label>
-      <label class="check"><input type="radio" name="rp-scope" id="rp-scope-all">모든 통화</label>
+      <label class="check"><input type="radio" name="rp-scope" id="rp-scope-one" checked><span id="rp-scope-one-label">이 녹음</span></label>
+      <label class="check"><input type="radio" name="rp-scope" id="rp-scope-all">모든 녹음</label>
       <button id="rp-preview" class="btn" type="button">미리 보기</button>
     </div>
     <p id="rp-summary" class="hint" aria-live="polite"></p>

@@ -538,8 +538,8 @@ fn notify_finished(handle: &AppHandle, done: u32, failed: u32) {
         return;
     }
     let body = match (done, failed) {
-        (done, 0) => format!("통화 {done}개의 받아쓰기를 마쳤습니다."),
-        (0, failed) => format!("통화 {failed}개를 받아쓰지 못했습니다."),
+        (done, 0) => format!("녹음 {done}개의 받아쓰기를 마쳤습니다."),
+        (0, failed) => format!("녹음 {failed}개를 받아쓰지 못했습니다."),
         (done, failed) => format!("받아쓰기 {done}개 완료, {failed}개 실패"),
     };
     if let Err(e) = handle

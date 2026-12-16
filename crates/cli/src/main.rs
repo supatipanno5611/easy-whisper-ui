@@ -29,10 +29,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let ffmpeg = ewu_core::audio::find_ffmpeg(None);
     let mut db = Db::open(&db_path)?;
-    let (id, added) = pipeline::register_file(&db, &ffmpeg, &input)?;
+    let (id, added) = pipeline::register_file(&db, &ffmpeg, &input, &ewu_core::filename::RuleSet::defaults())?;
     let rec = db.recording(id)?;
     eprintln!(
-        "{} (id {id}, {}) 상대방={:?} 시각={:?} 길이={} 진행={}",
+        "{} (id {id}, {}) 이름={:?} 시각={:?} 길이={} 진행={}",
         rec.file_name,
         if added { "새 파일" } else { "이미 등록됨" },
         rec.contact,

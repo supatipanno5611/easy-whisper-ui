@@ -4,9 +4,9 @@ dialog {
   width: min(560px, 92vw); padding: 24px 28px; box-shadow: var(--shadow);
 }
 dialog::backdrop { background: rgb(0 0 0 / 0.4); }
-dialog h2 { margin: 0 0 20px; font-size: 1.43rem; font-weight: 800; letter-spacing: -0.01em; }
+dialog h2 { margin: 0 0 20px; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.01em; }
 dialog fieldset { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
-dialog legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 700; color: var(--text); }
+dialog legend { padding: 0; margin-bottom: 12px; font-size: 1rem; font-weight: 700; color: var(--text); }
 dialog label { display: block; margin-bottom: 16px; font-weight: 500; color: var(--text); }
 dialog small { font-weight: 400; color: var(--muted); }
 
@@ -35,17 +35,17 @@ dialog select { display: block; margin-top: 6px; min-width: 14em; }
 #settings fieldset label.check small { margin-left: 2px; }
 #settings fieldset > .btn { margin-top: 8px; }
 
-#settings #data-dir { font-size: 0.867rem; color: var(--muted); overflow-wrap: anywhere; }
+#settings #data-dir { font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
 /* 설정 탭: 다른 탭처럼 오른쪽 화면 전체. 창 공통 모양(입력칸·묶음)을 그대로 쓴다. */
 .view.settings { background: var(--bg); }
 .settings-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .settings-page { max-width: 640px; padding: 32px 40px 48px; }
-.settings-page h1 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
-.settings-lead { margin: 6px 0 28px; color: var(--muted); font-size: 0.933rem; }
+.settings-page h1 { margin: 0; font-size: 1.5625rem; font-weight: 800; letter-spacing: -0.02em; }
+.settings-lead { margin: 6px 0 28px; color: var(--muted); font-size: 0.9375rem; }
 .settings-page fieldset { border: 0; margin: 0 0 32px; padding: 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
-.settings-page legend { padding: 0; margin-bottom: 12px; font-size: 1.067rem; font-weight: 800; color: var(--text); }
+.settings-page legend { padding: 0; margin-bottom: 12px; font-size: 1.0625rem; font-weight: 800; color: var(--text); }
 .settings-page label { display: block; margin-bottom: 16px; font-weight: 500; color: var(--text); }
 .settings-page small { font-weight: 400; color: var(--muted); }
 .settings-page input:not([type="checkbox"]):not([type="radio"]), .settings-page select {
@@ -62,9 +62,64 @@ dialog select { display: block; margin-top: 6px; min-width: 14em; }
 #settings-look { flex-direction: row; }
 
 /* 녹음 폴더 목록 */
-.settings-note { margin: -4px 0 12px; color: var(--muted); font-size: 0.933rem; }
+.settings-note { margin: -4px 0 12px; color: var(--muted); font-size: 0.9375rem; }
 .folder-list { list-style: none; margin: 0 0 8px; padding: 0; }
 .folder-list:empty { display: none; }
 .folder-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px 0 12px; margin-bottom: 4px; border-radius: var(--radius); background: var(--field); }
 .folder-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .folder-remove { flex: none; }
+
+/* 파일 이름 규칙 (js/filenames.js) */
+.fn-list { list-style: none; margin: 0 0 4px; padding: 0; }
+.fn-rule { padding: 12px 8px 10px 14px; margin-bottom: 6px; border-radius: var(--radius); background: var(--field); }
+.fn-head { display: flex; align-items: center; gap: 10px; }
+.fn-main { flex: 1; min-width: 0; }
+.fn-name { padding: 0 2px; margin: 0 -2px; border: 0; border-radius: 4px; background: none; color: var(--text); font: inherit; font-weight: 700; cursor: text; }
+.fn-name:hover { background: var(--bg); }
+.settings-page input.fn-name-input { width: 100%; height: 28px; padding: 0 6px; background: var(--bg); font-weight: 700; }
+.fn-badge { margin-left: 6px; padding: 1px 6px; border-radius: 4px; font-size: 0.875rem; font-weight: 600; background: var(--bg); color: var(--muted); vertical-align: 1px; }
+.fn-meta { margin-top: 2px; font-size: 0.875rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fn-meta.none { color: var(--low-conf); }
+.fn-trash { flex: none; width: 36px; height: 36px; padding: 0; color: var(--muted); }
+.fn-trash:hover { color: var(--danger); }
+.fn-trash .icon { width: 18px; height: 18px; }
+.fn-regex { margin: 6px 0 0; font-size: 0.875rem; }
+.fn-regex summary { cursor: pointer; color: var(--muted); width: max-content; }
+.fn-regex textarea {
+  display: block; width: 100%; min-height: 52px; margin-top: 6px; padding: 8px 10px; border: 0; border-radius: 8px;
+  background: var(--bg); color: var(--text); font: 0.875rem/1.6 Consolas, "Cascadia Mono", monospace; resize: vertical;
+}
+.fn-regex textarea[readonly] { color: var(--text-2); }
+.fn-err { margin: 4px 0 0; color: var(--danger); font-size: 0.875rem; }
+.fn-err:empty { display: none; }
+.fn-restore { align-self: flex-start; margin: 0 0 4px; padding: 4px 2px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.fn-restore:hover { text-decoration: underline; }
+
+.fn-ai { margin-top: 16px; padding: 16px; border-radius: var(--radius-lg); background: var(--panel); }
+.fn-ai p { margin: 0 0 10px; font-size: 0.9375rem; color: var(--text-2); }
+.fn-ai ol { margin: 0 0 12px; padding-left: 20px; font-size: 0.9375rem; color: var(--text-2); line-height: 1.7; }
+.fn-ai > .btn { align-self: flex-start; }
+.fn-ai p.fn-privacy { margin: 10px 0 0; font-size: 0.875rem; color: var(--muted); }
+.fn-ai details { margin-top: 12px; font-size: 0.875rem; }
+.fn-ai summary { cursor: pointer; color: var(--muted); }
+.fn-ai pre { white-space: pre-wrap; margin: 8px 0 0; padding: 12px; border-radius: var(--radius); background: var(--bg); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.6; color: var(--text-2); }
+.fn-paste {
+  display: block; width: 100%; min-height: 80px; margin: 14px 0 8px; padding: 10px 12px; border: 0; border-radius: var(--radius);
+  background: var(--bg); color: var(--text); font: 0.875rem/1.6 Consolas, "Cascadia Mono", monospace; resize: vertical; white-space: pre; overflow-x: auto;
+}
+.fn-paste:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.fn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fn-row small { color: var(--muted); }
+.fn-note { font-size: 0.875rem; color: var(--ok); }
+.fn-note.bad { color: var(--danger); }
+
+.fn-sub { margin: 20px 0 8px; font-size: 0.9375rem; font-weight: 700; color: var(--text); }
+.fn-table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; margin-bottom: 8px; }
+.fn-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 0.875rem; padding: 0 8px 6px 0; }
+.fn-table td { padding: 8px 8px 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.fn-table td.name { word-break: break-all; }
+.fn-table td.when { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fn-src { display: block; font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
+.fn-src.user { color: var(--accent); }
+.fn-src.miss { color: var(--low-conf); }
+.fn-alt { display: block; width: max-content; margin-top: 2px; font-size: 0.875rem; color: var(--muted); cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }

@@ -79,7 +79,7 @@ function whenText(rec) {
   return date ? `${dayLabel(date)} ${timeOfDay(date)}` : "";
 }
 
-/** 이름 누르면 그 통화를 연다 */
+/** 이름 누르면 그 녹음을 연다 */
 function nameNode(rec, cls = "job-name") {
   const name = el("div", cls, displayName(rec));
   name.title = "열어 보기";
@@ -117,13 +117,13 @@ function nowBlock() {
     return box;
   }
 
-  // 통화 이름을 누르면 그 통화를 연다 (아래 기다리는 목록의 이름과 같이)
+  // 녹음 이름을 누르면 그 녹음을 연다 (아래 기다리는 목록의 이름과 같이)
   const name = el("button", "now-name", displayName(rec));
   name.type = "button";
-  name.title = "이 통화 열기";
+  name.title = "이 녹음 열기";
   name.addEventListener("click", () => selectRecording(rec.id));
   const line = el("p", "now-line");
-  line.append(name, live.waitingPower ? " 통화는 전원을 꽂으면 이어서 받아써요" : " 통화를 받아쓰고 있어요");
+  line.append(name, live.waitingPower ? " 녹음은 전원을 꽂으면 이어서 받아써요" : " 녹음을 받아쓰고 있어요");
   box.append(line);
   const big = el("div", "now-big");
   const pct = el("span", "now-pct", `${Math.floor(nowPercent(rec))}%`);

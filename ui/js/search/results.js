@@ -1,5 +1,5 @@
-// 찾기 화면: 결과를 통화별로 묶고, 위에 결과를 한 문장으로 말하는 제목과 글자 고르기 단추(상대방·기간·태그·정확히 일치·정렬),
-// 오른쪽 회색 칸에 앞뒤 대화("여기부터 듣기", "통화 전체 열기"). ↑↓ 로 결과를 옮기고 Enter 로 연다.
+// 찾기 화면: 결과를 녹음별로 묶고, 위에 결과를 한 문장으로 말하는 제목과 글자 고르기 단추(사람·기간·태그·정확히 일치·정렬),
+// 오른쪽 회색 칸에 앞뒤 대화("여기부터 듣기", "녹음 전체 열기"). ↑↓ 로 결과를 옮기고 Enter 로 연다.
 // search.js 의 setSearchFetcher / setResultRenderer 로 기본 평평한 결과를 바꿔 끼운다.
 import { $, el } from "../dom.js";
 import * as api from "../api.js";
@@ -42,7 +42,7 @@ function anyFilter() {
   return !!(filters.contact || filters.period !== "all" || filters.tags.length || filters.exact);
 }
 
-/** 다른 모듈(상대방 보관함, 팔레트)이 필터를 바꾼다. 검색어가 있으면 다시 찾는다. */
+/** 다른 모듈(사람 보관함, 팔레트)이 필터를 바꾼다. 검색어가 있으면 다시 찾는다. */
 export function setFilters(patch) {
   Object.assign(filters, patch);
   renderChips();
@@ -163,7 +163,7 @@ function renderChips() {
       chipButton(filters.contact || "모든 사람", !!filters.contact, contactMenu, { menu: true }),
       !!filters.contact,
       () => setFilters({ contact: null }),
-      "상대방",
+      "사람",
     ),
     chipGroup(
       chipButton(period.label, period.key !== "all", periodMenu, { menu: true }),
@@ -217,7 +217,7 @@ async function contactMenu(anchor) {
   const input = el("input", "menu-filter");
   input.type = "search";
   input.placeholder = "이름이나 번호로 찾기";
-  input.setAttribute("aria-label", "상대방 찾기");
+  input.setAttribute("aria-label", "사람 찾기");
   const holder = el("div", "menu-scroll");
   box.append(input, holder);
   openPopover(anchor, box);
@@ -239,7 +239,7 @@ async function contactMenu(anchor) {
     holder.replaceChildren(
       menuList([
         { label: "모든 사람", on: !filters.contact, pick: pick(null) },
-        ...people.map((c) => ({ label: c.name, sub: `통화 ${c.recordings}개`, on: filters.contact === c.name, pick: pick(c.name) })),
+        ...people.map((c) => ({ label: c.name, sub: `녹음 ${c.recordings}개`, on: filters.contact === c.name, pick: pick(c.name) })),
       ]),
     );
   };
@@ -277,7 +277,7 @@ function tagMenu(anchor) {
   const tags = tagList();
   const box = el("div", "menu");
   if (!tags.length) {
-    box.append(el("p", "hint pad", "아직 단 태그가 없어요. 통화 위의 '태그 달기'로 달 수 있어요."));
+    box.append(el("p", "hint pad", "아직 단 태그가 없어요. 녹음 위의 '태그 달기'로 달 수 있어요."));
     openPopover(anchor, box);
     return;
   }
@@ -285,7 +285,7 @@ function tagMenu(anchor) {
     const list = menuList(
       tags.map((t) => ({
         label: `#${t.name}`,
-        sub: `통화 ${t.count}개`,
+        sub: `녹음 ${t.count}개`,
         on: filters.tags.some((x) => x.toLowerCase() === t.name.toLowerCase()),
         pick: () => {
           const on = filters.tags.some((x) => x.toLowerCase() === t.name.toLowerCase());
@@ -298,7 +298,7 @@ function tagMenu(anchor) {
       })),
       { multi: true },
     );
-    box.replaceChildren(el("p", "menu-note", "고른 태그가 모두 달린 통화만 보여요"), list);
+    box.replaceChildren(el("p", "menu-note", "고른 태그가 모두 달린 녹음만 보여요"), list);
   };
   draw();
   openPopover(anchor, box);
@@ -328,7 +328,7 @@ function sortMenu(anchor) {
 let last = null; // { res, query }
 let flat = []; // [{ group, match, node }]
 let selectedIndex = -1;
-const expanded = new Set(); // 모두 펼친 통화 id
+const expanded = new Set(); // 모두 펼친 녹음 id
 const SHOW = 3;
 
 function sortedGroups(groups) {
@@ -350,7 +350,7 @@ function card(group, query, exact) {
   const head = el("h2", "sr-group-head");
   const name = el("button", "sr-name", displayName(rec));
   name.type = "button";
-  name.title = "통화를 열어요";
+  name.title = "녹음을 열어요";
   name.addEventListener("click", () => openCall(rec.id, group.matches[0]?.segment.start_ms ?? null));
   head.append(name, el("span", "sr-when", whenText(rec)));
   node.append(head);
@@ -396,12 +396,12 @@ function render(res, query, keepScroll = false, keepSegmentId = null) {
   const cards = groups.map((g) => card(g, query, res.exact));
 
   if (groups.length) {
-    shell.summary.textContent = `통화 ${groups.length}개에서 ${res.total_matches}번 찾았어요`;
+    shell.summary.textContent = `녹음 ${groups.length}개에서 ${res.total_matches}번 찾았어요`;
     const nodes = [...cards];
     if (res.truncated) nodes.push(el("p", "sr-note", "너무 많아서 앞쪽 결과만 보여요. 말을 더 붙여 좁혀 볼까요?"));
     shell.list.replaceChildren(...nodes);
   } else {
-    shell.summary.textContent = `'${query}'${hasBatchim(query) ? "은" : "는"} 어느 통화에도 없어요`;
+    shell.summary.textContent = `'${query}'${hasBatchim(query) ? "은" : "는"} 어느 녹음에도 없어요`;
     const empty = el("div", "sr-empty");
     if (anyFilter()) {
       empty.append(el("p", "", "조건을 풀어 볼까요?"));
@@ -454,15 +454,14 @@ function hasBatchim(word) {
   return code % 28 !== 0;
 }
 
-/** "김민수와 통화" — 받침에 따라 와/과. 한글로 끝나지 않으면 이름만. */
+/** "김민수 녹음". 한글 이름일 때만 "녹음"을 붙인다(파일 이름이면 그대로). */
 function callTitle(name) {
-  const b = hasBatchim(name);
-  return b == null ? name : `${name}${b ? "과" : "와"} 통화`;
+  return hasBatchim(name) == null ? name : `${name} 녹음`;
 }
 
 function speakerName(s, rec) {
-  if (s.speaker === "me") return "나";
-  if (s.speaker === "other") return rec.contact || "상대방";
+  if (s.speaker === "me") return "화자 1";
+  if (s.speaker === "other") return rec.contact || "화자 2";
   return null;
 }
 
@@ -487,7 +486,7 @@ async function renderPreview(item) {
   const listen = el("button", "btn primary", "여기부터 듣기");
   listen.type = "button";
   listen.addEventListener("click", () => openCall(rec.id, seg.start_ms, { play: true }));
-  const open = el("button", "btn ghost", "통화 전체 열기");
+  const open = el("button", "btn ghost", "녹음 전체 열기");
   open.type = "button";
   open.addEventListener("click", () => openCall(rec.id, seg.start_ms));
   actions.append(listen, open);
@@ -509,20 +508,20 @@ async function renderPreview(item) {
       if (who) meta.append(el("b", "", who), " · ");
       meta.append(el("time", "", clock(s.start_ms)));
       li.append(meta, s.id === seg.id ? markWords(s.text, last.query, last.res.exact) : el("span", "text", s.text));
-      li.title = "여기부터 통화를 열어요";
+      li.title = "여기부터 녹음을 열어요";
       li.addEventListener("click", () => openCall(rec.id, s.start_ms));
       return li;
     }),
   );
 }
 
-/** 통화를 그 시각에서 연다. play 면 바로 듣는다. */
+/** 녹음을 그 시각에서 연다. play 면 바로 듣는다. */
 export async function openCall(id, ms, { play = false } = {}) {
   await selectRecording(id, ms);
   if (play && ms != null) player.seek(ms, { play: true });
 }
 
-/** Enter: 고른 결과의 통화를 그 행에서 연다. */
+/** Enter: 고른 결과의 녹음을 그 행에서 연다. */
 function openSelected() {
   const cur = flat[selectedIndex];
   if (cur) openCall(cur.group.recording.id, cur.match.segment.start_ms);

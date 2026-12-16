@@ -140,6 +140,78 @@
     })();
   }
 
+  // ---------- 파일 이름 규칙 흉내 ----------
+  const fakeNames = (() => {
+    const D2 = "(?<year>\\d{2})(?<month>\\d{2})(?<day>\\d{2})";
+    const D4 = "(?<year>\\d{4})(?<month>\\d{2})(?<day>\\d{2})";
+    const T6 = "(?<hour>\\d{2})(?<minute>\\d{2})(?<second>\\d{2})";
+    const BUILTIN = [
+      { id: "call", name: "통화 녹음", regex: `^통화 녹음 (?<name>.+)_${D2}_${T6}$` },
+      { id: "samsung", name: "삼성 음성 녹음", regex: `^음성 ${D2}_${T6}$` },
+      { id: "android", name: "안드로이드 녹음 앱", regex: `^.+_${D4}_${T6}$` },
+      { id: "dots", name: "날짜와 시각만 (점)", regex: "^(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2}) (?<hour>\\d{2})\\.(?<minute>\\d{2})\\.(?<second>\\d{2})$" },
+      { id: "plain", name: "날짜와 시각만 (붙여 씀)", regex: `^${D4}_${T6}$` },
+    ];
+    const FILES = [
+      { name: "통화 녹음 김민수_241214_143100.m4a" },
+      { name: "음성 250103_091522.m4a" },
+      { name: "Recording_20250105_183012.mp3" },
+      { name: "2025-01-07 10.15.33.m4a" },
+      { name: "김부장님 미팅 20250108-1400.m4a", modified: "2025-01-08 15:10" },
+      { name: "강의녹음_2025.01.09_1330.m4a", modified: "2025-01-09 15:02" },
+      { name: "새로운 녹음 12.m4a", embedded: "2025-01-10 08:12" },
+      { name: "REC_0007.wav", modified: "2025-01-11 21:40" },
+    ];
+    const resolve = (saved) => saved.flatMap((r) => {
+      if (!r.id) return [r];
+      const b = BUILTIN.find((x) => x.id === r.id);
+      return b ? [{ ...b, name: r.name }] : [];
+    });
+    const check = (regex) => {
+      try { new RegExp(regex); } catch { return "정규식이 올바르지 않아요."; }
+      if (/\(\?<[=!]/.test(regex)) return "정규식이 올바르지 않아요.";
+      return ["year", "month", "day"].every((k) => regex.includes(`(?<${k}>`)) ? null : "year, month, day 그룹이 모두 있어야 해요.";
+    };
+    const literals = (src) => {
+      let n = 0; const named = [];
+      for (let i = 0; i < src.length; i++) {
+        const c = src[i];
+        if (c === "\\") { if (!/[dDwWsSbB]/.test(src[i + 1]) && !named.includes(true)) n++; i++; }
+        else if (c === "[") { while (i < src.length && src[i] !== "]") i += src[i] === "\\" ? 2 : 1; }
+        else if (c === "(") { const isNamed = src.startsWith("(?<", i); named.push(isNamed); if (src.startsWith("(?", i)) i = isNamed ? src.indexOf(">", i) : i + 2; }
+        else if (c === ")") named.pop();
+        else if (c === "{") i = src.indexOf("}", i);
+        else if (!"^$.|+*?".includes(c) && !named.includes(true)) n++;
+      }
+      return n;
+    };
+    const tryRule = (rule, stem) => {
+      if (check(rule.regex)) return null;
+      const g = stem.match(new RegExp(rule.regex))?.groups;
+      if (!g?.year || !g.month || !g.day) return null;
+      const y = g.year.length === 2 ? 2000 + +g.year : +g.year;
+      const d = new Date(y, +g.month - 1, +g.day);
+      if (d.getMonth() !== +g.month - 1) return null;
+      const p = (n) => String(n).padStart(2, "0");
+      const vals = Object.values(g).filter((v) => v != null);
+      const lit = literals(rule.regex);
+      return {
+        rule, lit, groups: vals.length,
+        left: Math.max(0, stem.length - vals.reduce((a, v) => a + v.length, 0) - lit),
+        when: `${y}-${p(g.month)}-${p(g.day)} ${p(g.hour || 0)}:${p(g.minute || 0)}`,
+        contact: g.name?.trim() || null,
+      };
+    };
+    const preview = (rules) => FILES.map((f) => {
+      const stem = f.name.replace(/\.[^.]{1,5}$/, "");
+      const hits = rules.map((r) => tryRule(r, stem)).filter(Boolean).sort((a, b) => a.left - b.left || b.lit - a.lit || b.groups - a.groups);
+      const [best, ...others] = hits;
+      if (best) return { file: f.name, when: best.when, contact: best.contact, rule: best.rule.name, builtin: !!best.rule.id, others: others.map((o) => o.rule.name), source: "rule" };
+      return { file: f.name, when: f.embedded || f.modified || null, contact: null, rule: null, builtin: false, others: [], source: f.embedded ? "embedded" : f.modified ? "modified" : "none" };
+    });
+    return { BUILTIN, resolve, check, preview };
+  })();
+
   // ---------- 명령 ----------
   const commands = {
     get_status: () => ({ settings: { ...db.settings }, model_found: db.modelExists, ffmpeg_found: db.ffmpegFound, data_dir: "C:\\fake\\data", current: queueObj().current }),
@@ -148,6 +220,11 @@
       db.settings = { ...settings };
       if (settings.ffmpeg_path) db.ffmpegFound = true;
     },
+    // 파일 이름 규칙: 백엔드(crates/core/src/filename.rs)를 JS 로 대강 흉내 낸다
+    filename_rules: () => ({ rules: fakeNames.resolve(db.settings.filename_rules || fakeNames.BUILTIN), builtins: fakeNames.BUILTIN }),
+    check_filename_rule: ({ regex }) => fakeNames.check(regex),
+    preview_filename_rules: ({ rules }) => ({ from: "folders", rows: fakeNames.preview(fakeNames.resolve(rules)) }),
+    reapply_filename_rules: () => 3,
     add_files: ({ paths }) => ({ added: paths.length, duplicates: 0, failed: [] }),
     list_recordings: () => db.recordings.map((r) => ({ ...r })),
     get_segments: ({ recordingId }) => segmentsFor(recordingId),

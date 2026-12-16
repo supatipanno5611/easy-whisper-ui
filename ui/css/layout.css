@@ -1,9 +1,9 @@
-/* 큰 틀: 왼쪽 메뉴(rail) / 통화 목록(sidebar, 통화 화면에서만) / 오른쪽 화면(views). */
+/* 큰 틀: 왼쪽 메뉴(rail) / 녹음 목록(sidebar, 녹음 화면에서만) / 오른쪽 화면(views). */
 .rail {
   width: 200px; flex: none; display: flex; flex-direction: column;
   padding: 24px 12px 16px; background: var(--panel);
 }
-.rail-title { padding: 0 12px 20px; font-size: 1.133rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.rail-title { padding: 0 12px 20px; font-size: 1.125rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 .nav-item {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius);
@@ -11,7 +11,7 @@
 }
 .nav-item:hover { background: var(--nav-active); color: var(--text); }
 .nav-item[aria-current="page"] { background: var(--nav-active); color: var(--text); font-weight: 700; }
-.nav-count { font-size: 0.867rem; font-weight: 400; color: var(--muted); }
+.nav-count { font-size: 0.875rem; font-weight: 400; color: var(--muted); }
 .nav-count.failed { color: var(--danger); font-weight: 700; }
 .rail-spacer { flex: 1; }
 .rail-status {
@@ -19,19 +19,18 @@
   background: transparent; text-align: left;
 }
 .rail-status:hover { background: var(--nav-active); }
-.rail-status-label { display: block; font-size: 0.867rem; color: var(--text-2); }
-.rail-status-name { display: block; font-size: 0.933rem; font-weight: 700; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-status-label { display: block; font-size: 0.875rem; color: var(--text-2); }
+.rail-status-name { display: block; font-size: 0.9375rem; font-weight: 700; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rail-foot { margin: 4px 12px 0; padding-top: 10px; border-top: 1px solid var(--line); }
 .rail-support {
   display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0;
-  background: transparent; color: var(--muted); font-size: 0.867rem; cursor: pointer;
+  background: transparent; color: var(--muted); font-size: 0.875rem; cursor: pointer;
 }
 .rail-support:hover { color: var(--text); text-decoration: underline; }
-.rail-support .icon { width: 14px; height: 14px; }
 .rail-status .bar { display: block; height: 4px; margin-top: 8px; background: var(--line-strong); }
 
 .app-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.notice { padding: 12px 24px; background: var(--accent-soft); font-size: 0.933rem; flex: none; }
+.notice { padding: 12px 24px; background: var(--accent-soft); font-size: 0.9375rem; flex: none; }
 
 .shell { flex: 1; min-height: 0; display: flex; }
 .sidebar { width: 300px; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--bg); border-right: 1px solid var(--line); }
